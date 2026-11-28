@@ -36,7 +36,7 @@ body.fpl-compact-ui > .app > .main { width: auto; margin-inline: auto; }
   body.fpl-compact-ui { padding-bottom: 0 !important; }
 }
 
-body.fpl-team-dashboard #weekly-main { display: none !important; }
+body.fpl-team-dashboard #weekly-main > :not(#weekly-review-summary, #planner-context, #latest-snapshot-info, #personal-dashboard-workspace, #dashboard-saved-workspace, #dashboard-model-forecasts, #dashboard-model-explainer) { display: none !important; }
 #compact-team { max-width: 52rem; margin: 1.25rem auto 2rem; padding: 0 .75rem; }
 .compact-team-heading, .compact-team-summary { display: flex; align-items: baseline; gap: .75rem 1.25rem; flex-wrap: wrap; }
 .compact-team-heading { justify-content: space-between; }
@@ -67,11 +67,6 @@ body.fpl-compact-ui {
   color:var(--fpl-ink);
   font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-body.fpl-compact-ui #dashboard-saved-workspace,
-body.fpl-compact-ui #personal-dashboard-workspace,
-body.fpl-compact-ui #dashboard-team-news,
-body.fpl-compact-ui #dashboard-model-forecasts,
-body.fpl-compact-ui #dashboard-model-explainer { display:none !important; }
 body.fpl-compact-ui .fpl-primary-navigation {
   position:sticky; top:0; z-index:30;
   width:100%; max-width:none; justify-content:center;

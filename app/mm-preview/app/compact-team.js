@@ -24,7 +24,7 @@
     const forecast = context?.forecast;
     const gw = forecast?.gws?.[0];
     const heading = '<header class="compact-team-heading"><h1>Mit hold</h1>' +
-      '<a href="manager-state.html">Importér eller redigér hold</a></header>';
+      '<div><a href="#team">Opstilling og bænk</a> · <a href="manager-state.html">Importér eller redigér hold</a></div></header>';
     let html = heading;
     if (!state?.squad?.length) {
       html += '<p>Importér dit FPL-hold for at se truppen her.</p>';
@@ -82,10 +82,10 @@
       }
     }
     if (html !== rendered) {
-      const openAlerts = new Set([...root.querySelectorAll('details[open]')].map(item => item.closest('th').querySelector('a').href));
+      const openAlerts = new Set([...root.querySelectorAll('details[open]')].map(item => item.closest('.fpl-pitch-player').querySelector('a').href));
       root.innerHTML = html;
       for (const item of root.querySelectorAll('details')) {
-        item.open = openAlerts.has(item.closest('th').querySelector('a').href);
+        item.open = openAlerts.has(item.closest('.fpl-pitch-player').querySelector('a').href);
       }
       rendered = html;
     }

@@ -2,7 +2,6 @@
 // Read-only official FPL manager-ID -> verified private TS state.
 // Never infer prices/FT or activate the optimiser on incomplete public data.
 (function(root) {
-  const DEFAULT_ENTRY_ID = 7647524;
   const KEY = 'fpl-transfer-manager-id-sync-v1';
   const status = document.getElementById('transfer-manager-sync');
   const retry = document.getElementById('transfer-manager-sync-retry');
@@ -20,14 +19,15 @@
     const identity = [entryId, snapshot.forecast?.forecast_sha256, snapshot.state?.observed_at].join(':');
     if (sessionStorage.getItem(key) === identity) return;
     sessionStorage.setItem(key, identity); // no automatic retry loop if service is down
-    setStatus('Officielt hold fra ID ' + entryId + ' er hentet. Beregner transferforslag med TS v3 …');
+    setStatus('Officielt hold fra ID ' + entryId + ' er hentet. Beregner transferforslag med TS v3 og TS v4.1 …');
     try { await root.FplManagerClient.compute(); }
     catch (error) { setStatus('Holdet er hentet, men transferberegningen kunne ikke starte: ' + error.message, 'error'); }
   }
   async function sync(force = false) {
     if (busy) return;
     const entryId = Number(localStorage.getItem('fpl-history-entry-id') ||
-      localStorage.getItem('fpl-transfer-entry-id') || DEFAULT_ENTRY_ID);
+      localStorage.getItem('fpl-transfer-entry-id'));
+    if (!entryId && !force) return;
     if (!validId(entryId)) { setStatus('FPL-manager-ID mangler eller er ugyldigt.', 'error'); return; }
     if (!root.FplManagerClient || !root.FplOfficialManagerImport || !root.FplHistoryRefreshClient) {
       setStatus('Den officielle holdimport kan ikke indlæses.', 'error'); return;
