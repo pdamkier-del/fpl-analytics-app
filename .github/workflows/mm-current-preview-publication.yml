@@ -269,7 +269,7 @@ jobs:
           artifact_name: mm-current-preview-pages-${{ github.run_id }}
       - name: Confirm the served Pages UI and compute both plans with synthetic state
         if: ${{ github.event_name == 'push' }}
-        timeout-minutes: 9
+        timeout-minutes: 14
         env:
           OPENBLAS_NUM_THREADS: '1'
           DESKTOP_URL: https://pdamkier-del.github.io/fpl-analytics-app/mm-preview/app/
@@ -278,7 +278,7 @@ jobs:
           export BROWSER_PATH="$(command -v google-chrome)"
           export DASHBOARD_TEST_FIXTURE="$RUNNER_TEMP/unified-private-browser-fixture.json"
           python - <<'PY'
-          import hashlib, json, os, time
+          import hashlib, json, os, secrets, time
           from pathlib import Path
           from urllib.parse import urljoin
           import requests
@@ -300,16 +300,30 @@ jobs:
               raise SystemExit('Pages has not served this release and forecast')
 
           state = dict(fixture['state'], validation_only=True)
+          # Use distinct past GWs for used chips so the release probe measures
+          # normal TS plans independently of the optional chip optimizations.
+          half_start = 1 if state['gw'] <= 19 else 20
+          state['chips_used'] = {
+              chip: [half_start+index] if half_start+index < state['gw'] else []
+              for index, chip in enumerate(sorted(state['chips_used']))
+          }
           canonical = json.dumps(state, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()
           expected_state_sha = hashlib.sha256(canonical).hexdigest()
           headers = {'Origin': site_origin}
-          response = requests.post(backend+'/preview/plans', headers=headers, timeout=90, json={
+          body = {
               'state': state, 'forecast_policy':'latest_verified_snapshot_v1',
               'forecast_cutoff':fixture['result']['forecast_cutoff'], 'forecast_sha256':forecast_sha,
-          })
+              'request_id':secrets.token_hex(16), 'request_key':secrets.token_urlsafe(32),
+          }
+          started = time.monotonic()
+          for attempt in range(7):
+              response = requests.post(backend+'/preview/plans', headers=headers, timeout=90, json=body)
+              if response.status_code != 429:
+                  break
+              time.sleep(10)
           assert response.status_code == 202, f'Synthetic plan submission returned HTTP {response.status_code}'
           submitted = response.json()
-          for attempt in range(48):
+          for attempt in range(120):
               response = requests.get(backend+'/plans/'+submitted['id'],
                                       headers={**headers, 'X-Plan-Key':submitted['key']}, timeout=15)
               assert response.ok, f'Synthetic plan polling returned HTTP {response.status_code}'
@@ -320,7 +334,7 @@ jobs:
           assert result['status'] == 'completed', result['status']
           baseline = result['plan']
           candidate = baseline['research_ts']
-          assert baseline['validation_only'] is True
+          assert baseline['validation_only'] is True and baseline['chips_ran'] is True
           assert candidate['status'] == 'complete' and candidate['shortlist_rho'] == 0.6
           assert candidate['chips_enabled'] is False
           assert baseline['manager_state_sha256'] == candidate['manager_state_sha256'] == expected_state_sha
@@ -331,7 +345,7 @@ jobs:
               assert path[0]['free_transfers_before'] == state['free_transfers']
               assert all(abs(weight-rho**index) <= 1e-12 for index, weight in enumerate(plan['plan']['weights']))
               assert sum(row['role'] == 'C' for row in plan['lineup']) == 1
-          print('Live Render returned both six-GW plans for one synthetic request with common input hashes.')
+          print(f'Live Render returned both six-GW plans for one synthetic request in {time.monotonic()-started:.1f}s with common input hashes.')
           PY
           node analysis/verify_desktop_probabilities.cjs
   preflight:
