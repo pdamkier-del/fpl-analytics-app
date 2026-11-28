@@ -6,11 +6,14 @@ from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import URLError
 from flask import Flask,request,jsonify
+from service import neon_archive_hooks
 ROOT=Path(__file__).resolve().parents[1]
 ORIGIN='https://pdamkier-del.github.io'
 PUBLIC='https://pdamkier-del.github.io/fpl-analytics-app/'
 app=Flask(__name__);app.config['MAX_CONTENT_LENGTH']=32768
 jobs={};lock=threading.Lock();TTL=3600
+neon_archive_hooks.register(app, ORIGIN)
+neon_archive_hooks.initialize_background()
 
 def require_forecast_snapshot(forecast,expected):
     sys.path.insert(0,str(ROOT/'src'))
@@ -71,7 +74,7 @@ def headers(response):
     if request.headers.get('Origin')==ORIGIN:
         response.headers['Access-Control-Allow-Origin']=ORIGIN
         response.headers['Vary']='Origin'
-        response.headers['Access-Control-Allow-Headers']='Content-Type, X-Plan-Key'
+        response.headers['Access-Control-Allow-Headers']='Content-Type, X-Plan-Key, X-Archive-Key'
         response.headers['Access-Control-Allow-Methods']='GET, POST, OPTIONS'
     return response
 @lru_cache(maxsize=1)
@@ -101,6 +104,7 @@ def health():
             if history_ready:history_sha=fingerprint()
         except (ImportError,OSError,ValueError,KeyError):pass
     return jsonify(status='ready' if ready else 'unavailable',
+                   private_archive=neon_archive_hooks.public_status(),
                    runtime='original_locked_python',locked_model_active=False,
                    supports_idempotent_submit=True,
                    supports_mm_preview=True,
@@ -127,12 +131,21 @@ def create(preview=False):
     snapshot=preview and policy==POLICY
     if preview or body.get('forecast_sha256') is not None:
         if not isinstance(body.get('forecast_sha256'),str) or not re.fullmatch('[a-f0-9]{64}',body['forecast_sha256']):return jsonify(error='Forecastets indholds-id mangler. Opdatér appen og prøv igen.'),400
+    archive_tag=body.get('archive_tag')
+    archive_owner=None
+    if archive_tag is not None:
+        if not snapshot or not isinstance(archive_tag,str) or not neon_archive_hooks.RELEASE_TAG.fullmatch(archive_tag):
+            return jsonify(error='Archive capture requires a verified original snapshot'),400
+        try:archive_owner=neon_archive_hooks.authorize(request.headers.get('X-Archive-Key'))
+        except ValueError:return jsonify(error='Private archive access denied'),403
+        if neon_archive_hooks.STATUS['status']!='ready':return jsonify(error='Private archive unavailable'),503
     identifier=body.get('request_id');key=body.get('request_key')
     if identifier is not None or key is not None:
         if not isinstance(identifier,str) or not re.fullmatch('[a-f0-9]{32}',identifier) or not isinstance(key,str) or not re.fullmatch('[A-Za-z0-9_-]{43}',key):return jsonify(error='Ugyldig privat jobkvittering'),400
     else:identifier=secrets.token_hex(16);key=secrets.token_urlsafe(32)
     signature=hashlib.sha256(json.dumps({'state':body['state'],'forecast_cutoff':body['forecast_cutoff'],'forecast_sha256':body.get('forecast_sha256'),'preview':preview},sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
     if snapshot:signature=hashlib.sha256((signature+'|'+POLICY).encode()).hexdigest()
+    if archive_owner:signature=hashlib.sha256((signature+'|'+archive_owner+'|'+archive_tag).encode()).hexdigest()
     with lock:
         existing=jobs.get(identifier)
         if existing:
@@ -175,6 +188,8 @@ def create(preview=False):
                 # Presentation identity only; original worker/TS decisions stay unchanged.
                 result['forecast_sha256']=expected_content
                 result['forecast_variant']=forecast['model']
+            if archive_owner:
+                result['evaluation_capture']=neon_archive_hooks.save_plan(archive_tag,forecast,body['state'],result,archive_owner)
             (directory/'result.json').write_text(json.dumps(result,allow_nan=False))
             jobs[identifier]['status']='completed'
         except subprocess.TimeoutExpired:
