@@ -1,7 +1,7 @@
 {
-  "schema": "fpl.mm.catalog/0.2",
+  "schema": "fpl.mm.catalog/0.3",
   "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
-  "coverage": "partial; exact direct feature membership for upstream blocks verified; many detailed definitions, dependency edges and earlier baseline still pending",
+  "coverage": "partial; frozen baseline and duration, historical sequence/workload definitions inspected; live feature adapters and remaining performance/rating definitions and exact DAG pending",
   "groups": [
     {
       "id": "identity",
@@ -406,13 +406,12 @@
         },
         {
           "id": "role_band",
-          "meaning": "Kategoriseret rolle; grænser skal spores",
+          "meaning": "regular if role probability >=.8; rotation if >=.4; otherwise bench",
           "unit": "category",
           "origin": "derived",
           "time": "dynamic",
           "depends": [
-            "role_logit",
-            "role_exposure"
+            "role_logit"
           ]
         },
         {
@@ -1118,129 +1117,129 @@
       "variables": [
         {
           "id": "work_minutes_7d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Sum observed player minutes with age <= 7 days",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_minutes_14d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Sum observed player minutes with age <= 14 days",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_minutes_28d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Sum observed player minutes with age <= 28 days",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_starts_7d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Count observed player starts with age <= 7 days",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_starts_14d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Count observed player starts with age <= 14 days",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_decay_3d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Sum minutes*2^(-age_days/3) over known games",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_decay_7d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Sum minutes*2^(-age_days/7) over known games",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_player_rest_days",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Minimum days since positive minutes, capped/default 28",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "days",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_player_history_missing",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "1 until positive-minute history exists, else 0",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "bool",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_team_matches_7d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Count team games with age <= 7 days",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_team_matches_14d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Count team games with age <= 14 days",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_team_nonpl_matches_7d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Count non-PL team games age <=7d",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_team_rest_days",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Minimum days since team game, capped/default 28",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "days",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         },
         {
           "id": "work_missing_player_stats_14d",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Count team games age <=14d with incomplete player stats",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in WorkloadHistory.state; live adapter parity not independently checked"
         }
       ]
     },
@@ -1252,183 +1251,183 @@
       "variables": [
         {
           "id": "seq_hist_n",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "min(number of prior observations,5)",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_last_minutes",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Most recent minutes, fallback 0",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_prev_minutes",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Second-most recent minutes, fallback latest then 0",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_mean2_minutes",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Mean minutes over last 2 available prior observations; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_mean3_minutes",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Mean minutes over last 3 available prior observations; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_mean5_minutes",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Mean minutes over last 5 available prior observations; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_last_started",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Most recent start indicator, fallback 0",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "bool",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_start_share3",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Fraction of last 3 observations satisfying started; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "fraction",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_start_share5",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Fraction of last 5 observations satisfying started; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "fraction",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_sub_share3",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Fraction of last 3 observations satisfying nonstart and minutes > 0; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "fraction",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_sub_share5",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Fraction of last 5 observations satisfying nonstart and minutes > 0; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "fraction",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_zero_share3",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Fraction of last 3 observations satisfying minutes = 0; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "fraction",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_zero_share5",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Fraction of last 5 observations satisfying minutes = 0; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "fraction",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_trend_2_vs_prev3",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Mean last 2 minutes minus mean preceding up to 3; 0 if no preceding observations",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_minutes_slope5",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "OLS slope of last up to 5 minutes versus observation index; 0 if fewer than 2",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "min/observation",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_start_streak",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Trailing starts, at most 8 observations",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_nonstart_streak",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Trailing nonstarts, at most 8 observations",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "count",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_60plus_share3",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Fraction of last 3 observations satisfying minutes >= 60; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "fraction",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_60plus_share5",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Fraction of last 5 observations satisfying minutes >= 60; 0 if empty",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "fraction",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         },
         {
           "id": "seq_changed_state_last",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
-          "origin": "derived_or_estimated_pending",
+          "meaning": "Last two three-state labels differ",
+          "origin": "derived",
           "time": "dynamic",
-          "unit": null,
+          "unit": "bool",
           "depends": null,
-          "verification": "membership verified; definition pending"
+          "verification": "definition inspected in add_sequence_features; live adapter parity pending"
         }
       ]
     },
@@ -1876,6 +1875,204 @@
           "verification": "definition inspected; field dependencies pending"
         }
       ]
+    },
+    {
+      "id": "baseline",
+      "name": "Frozen v2 baseline",
+      "source": "scripts/build_locked_live_v2_baseline.py",
+      "fn": "build",
+      "variables": [
+        {
+          "id": "baseline.fast",
+          "meaning": "GW-lag weighted start share, half-life 3 GW, fallback .25",
+          "unit": "fraction",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "gw"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.slow",
+          "meaning": "GW-lag weighted start share, half-life 10 GW, fallback .25",
+          "unit": "fraction",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "gw"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.recent_mins",
+          "meaning": "GW-lag weighted minutes/90, half-life 3 GW, fallback .25",
+          "unit": "fraction",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "gw"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.last_start",
+          "meaning": "Previous GW start mean, else fast",
+          "unit": "fraction",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "gw",
+            "baseline.fast"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.last_mins",
+          "meaning": "Previous GW minutes mean /90, else recent_mins",
+          "unit": "fraction",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "gw",
+            "baseline.recent_mins"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.pos_DEF",
+          "meaning": "Position indicator DEF",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "pos"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.pos_FWD",
+          "meaning": "Position indicator FWD",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "pos"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.pos_GK",
+          "meaning": "Position indicator GK",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "pos"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.pos_GKP",
+          "meaning": "Position indicator GKP",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "pos"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.pos_MID",
+          "meaning": "Position indicator MID",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "pos"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.raw_p",
+          "meaning": "Sigmoid of frozen coefficient dot product",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "baseline.fast",
+            "baseline.slow",
+            "baseline.recent_mins",
+            "baseline.last_start",
+            "baseline.last_mins",
+            "pos"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "baseline.projected_p",
+          "meaning": "Common logit shift per fixture/team to total 11",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "baseline.raw_p",
+            "fixture_uuid",
+            "team_id"
+          ],
+          "verification": "definition inspected"
+        }
+      ]
+    },
+    {
+      "id": "baseline_duration",
+      "name": "Frozen duration priors",
+      "source": "src/fpl_v1_1_model/minutes.py",
+      "fn": "project_minutes",
+      "variables": [
+        {
+          "id": "start_minutes_mean",
+          "meaning": "Weighted starter minutes; observation-index half-life .32192611540889443; fallback 78",
+          "unit": "min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "minutes"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "cameo_minutes_mean",
+          "meaning": "Weighted positive nonstarter minutes; same duration half-life; fallback 16",
+          "unit": "min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "minutes"
+          ],
+          "verification": "definition inspected"
+        },
+        {
+          "id": "p_cameo_given_bench",
+          "meaning": "Weighted nonstarter appearance fraction; observation-index half-life 1.3150986300759975; fallback .20",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "minutes"
+          ],
+          "verification": "definition inspected"
+        }
+      ]
     }
   ],
   "designs": {
@@ -1897,7 +2094,18 @@
       ],
       "C": 1,
       "role_half_life_days": 42,
-      "source": "src/fpl_v1_1_model/experimental_mm_research.py"
+      "source": "src/fpl_v1_1_model/experimental_mm_research.py",
+      "priors": {
+        "population_strength": 20,
+        "club_strength": 40,
+        "personal_start_strength": 8,
+        "personal_duration_strength": 5,
+        "role_band_thresholds": [
+          0.4,
+          0.8
+        ],
+        "note": "Population priors use .55 start,78 starter minutes,.45 cameo,18 cameo minutes; club+position and player+position shrinkage. Role band, not continuous role fields, enters selected PR4 fit."
+      }
     },
     "PR9": {
       "numeric": [
@@ -1964,6 +2172,38 @@
       "recent_squads": 5,
       "min_complete_squads": 3,
       "novelty_shrinkage": 5
+    },
+    "baseline": {
+      "source": "analysis/results/v2-reproduced/metrics.json",
+      "coefficients": {
+        "intercept": -3.007469665032996,
+        "fast": -2.223721940335079,
+        "slow": 1.5813870988456418,
+        "recent_mins": 4.849516256455685,
+        "last_start": -1.6896450160008776,
+        "last_mins": 4.212643043108148,
+        "pos_DEF": -0.47636838809654425,
+        "pos_FWD": -0.598979964536301,
+        "pos_GK": -0.7352321597598499,
+        "pos_MID": -0.4605718141495054,
+        "pos_GKP": 0
+      },
+      "half_lives_GW": {
+        "fast": 3,
+        "slow": 10,
+        "minutes": 3
+      },
+      "conditional_duration": {
+        "source": "scripts/reproduce_pstart_v2_fixture_minutes.py",
+        "role_half_life_observations": 1.3150986300759975,
+        "duration_half_life_observations": 0.32192611540889443,
+        "start_logit_intercept": 0.03186876473704488,
+        "start_logit_slope": 0.6645162300313383,
+        "note": "The old start-logit parameters are passed to project_minutes but its p_start is discarded by this live baseline; only duration and cameo priors are consumed.",
+        "fallback_start_minutes": 78,
+        "fallback_cameo_minutes": 16,
+        "fallback_cameo_probability": 0.2
+      }
     }
   },
   "physical": {
@@ -1977,10 +2217,9 @@
     "max_windows": 3
   },
   "open": [
-    "Trace baseline feature producer and frozen starter-duration function, component_inputs and rating feature definitions",
-    "Exact per-field definitions for newly catalogued upstream feature groups",
-    "PR4 role_band thresholds and exact dependency edges",
-    "Stage-qualified p/q/s/c and role q/H; field dependency DAG and source anchors",
+    "Inspect live sequence/performance producer and training adapters for parity of semantics with historical functions",
+    "Complete performance, rating and XI feature definitions, role feature versions and conditional component input list",
+    "Stage-qualified p/q/s/c, role q/H and full field dependency DAG; source anchors",
     "Validate against archived input schema and numerical parity before executable adapter"
   ],
   "research_backlog": [
