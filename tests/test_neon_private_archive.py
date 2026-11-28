@@ -133,3 +133,62 @@ def test_authorized_capture_links_original_without_copying_forecast():
     assert record['original_model_output'] == baseline
     assert record['forecast_reference'] == reference and 'forecast' not in record
     assert archive.recover(duplicate['capture_id'], archive.digest(secrets.token_bytes(32)), connection) is None
+
+
+def test_observation_arms_persist_separate_frozen_transitions():
+    from dataclasses import asdict
+
+    url = os.environ.get('FPL_TEST_POSTGRES_URL')
+    if not url:
+        pytest.skip('requires a disposable local PostgreSQL instance')
+    import pandas as pd
+    import psycopg
+    from fpl_xpts.season_replay import OwnedPlayer, ReplayState, valid_squad
+    from fpl_xpts.transfer_planner import (PlannerResult, TransferAction, clone_state,
+                                           execute_first_action, next_free_transfers, transfer_penalties)
+
+    def connection():
+        return psycopg.connect(url)
+
+    archive.initialize(connection)
+    owner = archive.digest(secrets.token_bytes(32))
+    positions = ['GKP'] * 2 + ['DEF'] * 5 + ['MID'] * 5 + ['FWD'] * 3 + ['DEF', 'MID']
+    prices = [50] * 15 + [54, 55]
+    catalogue = pd.DataFrame([{'id': i, 'position': position, 'team': i//3 + 1,
+                              'price_tenths': price, 'web_name': f'Synthetic {i}'}
+                             for i, (position, price) in enumerate(zip(positions, prices), 1)])
+    seed = ReplayState({i: OwnedPlayer(i, 50) for i in range(1, 16)}, bank=100, free_transfers=1)
+    source = asdict(seed)
+    source['squad'] = list(source['squad'].values())
+    scenario = {'schema': 'synthetic-observation/v1', 'duration_gws': 16, 'start_gw': None}
+    with archive.transaction(owner, connection) as cur:
+        experiment = archive.put(cur, owner, 'observation', 'experiment', scenario)['record_id']
+        state_id = archive.put(cur, owner, 'observation', 'manager_state', source)['record_id']
+        arms = {}
+        for name, rho, outgoing, incoming, bank_after in (
+            ('TS v3', .6, (), (), 100), ('TS v4.1', .9, (3, 8), (16, 17), 91),
+        ):
+            state = clone_state(seed)
+            transfers = len(outgoing)
+            hit, risk = transfer_penalties(state.free_transfers, transfers, 1)
+            next_ft = next_free_transfers(state.free_transfers, transfers)
+            action = TransferAction(13, outgoing, incoming, transfers, hit, risk, 40.,
+                                    40. - hit - risk, state.free_transfers, next_ft, state.bank, bank_after)
+            weights = tuple(rho**i for i in range(6))
+            plan = PlannerResult(13, tuple(range(13, 19)), weights, action.utility_this_gw, [action])
+            execute_first_action(state, plan, catalogue)
+            assert valid_squad(catalogue, state.squad)
+            decision_id = archive.put(cur, owner, 'observation', 'recommendation', asdict(action))['record_id']
+            team = {'experiment_id': experiment, 'arm': name, 'rho': rho, 'shortlist_rho': .6,
+                    'common_initial_state': state_id, 'decision_id': decision_id,
+                    'bank': state.bank, 'free_transfers': state.free_transfers, 'squad': sorted(state.squad)}
+            arms[name] = archive.put(cur, owner, 'observation', 'virtual_team', team)['record_id']
+    with archive.transaction(owner, connection) as cur:
+        a = archive.get(cur, owner, 'observation', 'virtual_team', arms['TS v3'])
+        b = archive.get(cur, owner, 'observation', 'virtual_team', arms['TS v4.1'])
+        assert a['common_initial_state'] == b['common_initial_state'] == state_id
+        assert a['squad'] != b['squad'] and a['decision_id'] != b['decision_id']
+        assert (a['bank'], b['bank'], a['free_transfers'], b['free_transfers']) == (100, 91, 2, 1)
+        assert archive.get(cur, owner, 'observation', 'recommendation', b['decision_id'])['official_hit_points'] == 4
+        assert archive.get(cur, owner, 'production', 'virtual_team', arms['TS v4.1']) is None
+    assert (seed.bank, seed.free_transfers, set(seed.squad)) == (100, 1, set(range(1, 16)))
