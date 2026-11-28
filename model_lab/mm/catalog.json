@@ -1,0 +1,1084 @@
+{
+  "schema": "fpl.mm.catalog/0.1",
+  "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
+  "coverage": "partial; source-verified fields, dependency lists illustrative/incomplete; not executable",
+  "groups": [
+    {
+      "id": "identity",
+      "name": "Identitet og tid",
+      "source": "scripts/build_current_b_inputs.py",
+      "fn": "build",
+      "variables": [
+        {
+          "id": "player_uuid",
+          "meaning": "Kanonisk spilleridentitet",
+          "unit": "id",
+          "origin": "observed",
+          "time": "stable",
+          "depends": []
+        },
+        {
+          "id": "fpl_element",
+          "meaning": "Sæsonens FPL-id",
+          "unit": "id",
+          "origin": "observed",
+          "time": "piecewise",
+          "depends": []
+        },
+        {
+          "id": "season",
+          "meaning": "Sæson",
+          "unit": "id",
+          "origin": "observed",
+          "time": "piecewise",
+          "depends": []
+        },
+        {
+          "id": "team_id",
+          "meaning": "Klub",
+          "unit": "id",
+          "origin": "observed",
+          "time": "piecewise",
+          "depends": []
+        },
+        {
+          "id": "pos",
+          "meaning": "FPL-position",
+          "unit": "category",
+          "origin": "observed",
+          "time": "piecewise",
+          "depends": []
+        },
+        {
+          "id": "fixture_uuid",
+          "meaning": "Kampidentitet",
+          "unit": "id",
+          "origin": "observed",
+          "time": "stable",
+          "depends": []
+        },
+        {
+          "id": "gw",
+          "meaning": "Gameweek",
+          "unit": "index",
+          "origin": "observed",
+          "time": "piecewise",
+          "depends": []
+        },
+        {
+          "id": "target_kickoff",
+          "meaning": "Planlagt kampstart",
+          "unit": "UTC",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "cutoff",
+          "meaning": "Informationsgrænse",
+          "unit": "UTC",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        }
+      ]
+    },
+    {
+      "id": "observations",
+      "name": "Historiske observationer",
+      "source": "scripts/build_current_b_inputs.py",
+      "fn": "current_observations",
+      "variables": [
+        {
+          "id": "minutes",
+          "meaning": "Observerede PL-minutter",
+          "unit": "min",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "started",
+          "meaning": "Startindikator",
+          "unit": "bool",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "goals",
+          "meaning": "Mål",
+          "unit": "count",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "fpl_assists",
+          "meaning": "FPL-assists",
+          "unit": "count",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "kickoff_at",
+          "meaning": "Historisk kampstart",
+          "unit": "UTC",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "known_at",
+          "meaning": "Observationens kendt-tid",
+          "unit": "UTC",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "confirmed_squad",
+          "meaning": "Bekræftet kamptrup",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "fixture_uuid",
+            "player_uuid"
+          ]
+        },
+        {
+          "id": "verified_available",
+          "meaning": "Bekræftet trup eller deltagelse",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "confirmed_squad",
+            "minutes",
+            "started"
+          ]
+        },
+        {
+          "id": "role_available",
+          "meaning": "Rolleegnet historik efter nyhedskontrol",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "verified_available",
+            "news_state"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "name": "Frosne upstream-input (oprindelse endnu ikke fuldt sporet)",
+      "source": "scripts/build_current_b_inputs.py",
+      "fn": "build",
+      "variables": [
+        {
+          "id": "new_p_start",
+          "meaning": "Alias for p_start i frosset PM-input",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "new_q_sub",
+          "meaning": "Alias for mm_q_sub",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "new_start_minutes",
+          "meaning": "Alias for start_minutes_mean",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "new_sub_minutes",
+          "meaning": "Alias for mm_sub_minutes",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "team_news_availability_cap",
+          "meaning": "Upstream nyhedsgrænse",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": []
+        }
+      ]
+    },
+    {
+      "id": "prefix",
+      "name": "PR4 historiske features (før overskrivninger)",
+      "source": "scripts/audit_mm_components.py",
+      "fn": "prefix_features",
+      "variables": [
+        {
+          "id": "pr4.history_n",
+          "meaning": "Antal tidligere klubkampe; default 0",
+          "unit": "count",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "known_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "start_share6",
+          "meaning": "Startandel seneste 6 historiske kampe; default 0",
+          "unit": "fraction",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started"
+          ]
+        },
+        {
+          "id": "pr4.last_started",
+          "meaning": "Seneste startindikator; default 0",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started"
+          ]
+        },
+        {
+          "id": "start_streak",
+          "meaning": "Sammenhængende starter",
+          "unit": "count",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "started"
+          ]
+        },
+        {
+          "id": "days_since_play",
+          "meaning": "Dage siden deltagelse; default 60",
+          "unit": "days",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "kickoff_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "pr4.team_rest_days",
+          "meaning": "Dage siden holdkamp; default 60",
+          "unit": "days",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "kickoff_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "pr4.minutes_14d",
+          "meaning": "Historiske klubminutter i 14 dage",
+          "unit": "min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "kickoff_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "start_history_mean",
+          "meaning": "Gennemsnit starterminutter; default 78",
+          "unit": "min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "started"
+          ]
+        },
+        {
+          "id": "sub_history_mean",
+          "meaning": "Gennemsnit indskiftningsminutter; default 16",
+          "unit": "min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "started"
+          ]
+        },
+        {
+          "id": "prior_goals_assists90",
+          "meaning": "90*(mål+assists)/minutter; default 0; ikke direkte PR4-design",
+          "unit": "count/90min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "goals",
+            "fpl_assists",
+            "minutes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "role",
+      "name": "PR4 rolleprofil",
+      "source": "scripts/pr4_individual_mm.py",
+      "fn": "role_features",
+      "variables": [
+        {
+          "id": "role_logit",
+          "meaning": "Rollebaseret startlogit",
+          "unit": "logit",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "verified_available",
+            "started",
+            "new_p_start"
+          ]
+        },
+        {
+          "id": "role_exposure",
+          "meaning": "Vægtet start/bench-evidens",
+          "unit": "weight",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "verified_available",
+            "known_at"
+          ]
+        },
+        {
+          "id": "role_duration",
+          "meaning": "Smoothed startervarighed",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "started",
+            "new_start_minutes"
+          ]
+        },
+        {
+          "id": "role_cameo",
+          "meaning": "Smoothed cameo-sandsynlighed",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "minutes",
+            "new_q_sub"
+          ]
+        },
+        {
+          "id": "role_cameo_minutes",
+          "meaning": "Smoothed cameo-varighed",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "minutes",
+            "new_sub_minutes"
+          ]
+        },
+        {
+          "id": "role_band",
+          "meaning": "Kategoriseret rolle; grænser skal spores",
+          "unit": "category",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "role_logit",
+            "role_exposure"
+          ]
+        },
+        {
+          "id": "p_role",
+          "meaning": "PR4 fitted start efter partition",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "new_p_start",
+            "role_band",
+            "pos",
+            "pr4.history_n",
+            "start_share6",
+            "pr4.last_started",
+            "start_streak",
+            "days_since_play",
+            "pr4.team_rest_days",
+            "pr4.minutes_14d",
+            "start_history_mean",
+            "team_news_availability_cap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "availability",
+      "name": "PR8 og fremtidig tilgængelighed",
+      "source": "scripts/experimental_role_injury_mm.py",
+      "fn": "bounded_news / carry_normal_role",
+      "variables": [
+        {
+          "id": "news_state",
+          "meaning": "Normaliseret FPL-nyhedsstatus",
+          "unit": "category",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "news_eligible",
+          "meaning": "Nyhed gælder origin-runde",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "gw"
+          ]
+        },
+        {
+          "id": "news_chance",
+          "meaning": "Officiel chance i procent",
+          "unit": "percent",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "news_effective_at",
+          "meaning": "Kildekvittering",
+          "unit": "UTC",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "news_medical_out",
+          "meaning": "Medicinsk OUT fra status/tekst",
+          "unit": "bool",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "news_state"
+          ]
+        },
+        {
+          "id": "normal_role_p",
+          "meaning": "Sidste kendte normale rolle",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "p_role",
+            "news_state"
+          ]
+        },
+        {
+          "id": "normal_role_s",
+          "meaning": "Sidste kendte normale startervarighed",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "new_start_minutes",
+            "news_state"
+          ]
+        },
+        {
+          "id": "normal_role_asof",
+          "meaning": "Tidspunkt for latent rolle",
+          "unit": "UTC",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "cutoff",
+            "news_state"
+          ]
+        },
+        {
+          "id": "availability_cap",
+          "meaning": "Samlet marginal deltagelsesgrænse",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "news_state",
+            "news_chance",
+            "news_eligible",
+            "persistent_availability_cap",
+            "medical_return_cap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "physical",
+      "name": "Fysisk belastning (endelige overskrivninger)",
+      "source": "scripts/b_physical_workload.py",
+      "fn": "features",
+      "variables": [
+        {
+          "id": "rest_days",
+          "meaning": "Dage siden seneste kendte spillede kamp",
+          "unit": "days",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "kickoff_at",
+            "known_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "team_rest_days",
+          "meaning": "Dage siden seneste kendte holdkamp",
+          "unit": "days",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "team_id",
+            "kickoff_at",
+            "known_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "minutes_7d",
+          "meaning": "Sum kendte fysiske minutter seneste 7 dage",
+          "unit": "min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "kickoff_at",
+            "known_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "minutes_14d",
+          "meaning": "Sum kendte fysiske minutter seneste 14 dage",
+          "unit": "min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minutes",
+            "kickoff_at",
+            "known_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "physical_last_known_at",
+          "meaning": "Seneste fysiske kendt-tid",
+          "unit": "UTC",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "known_at",
+            "cutoff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "PR9 B-kalibrering",
+      "source": "scripts/current_b_features.py",
+      "fn": "prior_features",
+      "variables": [
+        {
+          "id": "logit_p",
+          "meaning": "Logit af upstream PR8 p, klippet 1e-6",
+          "unit": "logit",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "p_role",
+            "news_state",
+            "news_chance"
+          ]
+        },
+        {
+          "id": "logit_q",
+          "meaning": "Logit af upstream PR8 q, klippet 1e-6",
+          "unit": "logit",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "new_q_sub",
+            "news_state",
+            "news_chance"
+          ]
+        },
+        {
+          "id": "normal_p",
+          "meaning": "normal_role_p ellers p_role",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "normal_role_p",
+            "p_role"
+          ]
+        },
+        {
+          "id": "stable_p",
+          "meaning": "(8*normal_p+vægtede starter)/(8+history_n)",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "normal_p",
+            "started",
+            "history_n"
+          ]
+        },
+        {
+          "id": "history_n",
+          "meaning": "Sum 180-dages vægte for rolleegnet historik",
+          "unit": "weight",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "role_available",
+            "known_at",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "start_n",
+          "meaning": "Vægtet antal starter",
+          "unit": "weight",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "role_available",
+            "started",
+            "known_at"
+          ]
+        },
+        {
+          "id": "cameo_n",
+          "meaning": "Vægtet antal cameoer",
+          "unit": "weight",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "role_available",
+            "started",
+            "minutes",
+            "known_at"
+          ]
+        },
+        {
+          "id": "starter_mean",
+          "meaning": "Vægtet startervarighed; NaN uden data",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "start_n",
+            "minutes"
+          ]
+        },
+        {
+          "id": "cameo_mean",
+          "meaning": "Vægtet cameo-varighed; NaN uden data",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "cameo_n",
+            "minutes"
+          ]
+        },
+        {
+          "id": "last_start_minutes",
+          "meaning": "Seneste rolleegnede startvarighed",
+          "unit": "min",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "minutes",
+            "role_available"
+          ]
+        },
+        {
+          "id": "last_started",
+          "meaning": "Seneste rolleegnede startindikator",
+          "unit": "bool",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": [
+            "started",
+            "role_available"
+          ]
+        },
+        {
+          "id": "role_jump",
+          "meaning": "normal_p minus tidligere tilgængelig prognoses p; ellers 0",
+          "unit": "probability difference",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "normal_p",
+            "news_state"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horizon",
+      "name": "Horisonttilgængelighed",
+      "source": "scripts/b_horizon_eligibility.py",
+      "fn": "annotate / constrain",
+      "variables": [
+        {
+          "id": "persistent_absence_kind",
+          "meaning": "Permanent exit, sæsonlån eller tvetydig u-status",
+          "unit": "category",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "news_state"
+          ]
+        },
+        {
+          "id": "persistent_availability_cap",
+          "meaning": "0 ved persistent fravær ellers 1",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "persistent_absence_kind"
+          ]
+        },
+        {
+          "id": "eligibility_known_at",
+          "meaning": "Kildekvittering",
+          "unit": "UTC",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": [
+            "news_effective_at"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medical",
+      "name": "Dateret retur",
+      "source": "scripts/b_medical_return.py",
+      "fn": "annotate / probability",
+      "variables": [
+        {
+          "id": "medical_expected_at",
+          "meaning": "Forventet returdato fra tekst",
+          "unit": "UTC",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "medical_return_cap",
+          "meaning": "Betinget første-PL-deltagelse; minimum 20 i risikosæt; fallback 1",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "medical_expected_at",
+            "target_kickoff",
+            "cutoff",
+            "minutes"
+          ]
+        },
+        {
+          "id": "medical_return_status",
+          "meaning": "Fitted/Not Available/not_applicable",
+          "unit": "category",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "medical_return_cap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tactics",
+      "name": "Fælles rollefordeling",
+      "source": "scripts/joint_role_bridge.py",
+      "fn": "apply_assignment",
+      "variables": [
+        {
+          "id": "formation",
+          "meaning": "Observeret historisk formation",
+          "unit": "category",
+          "origin": "observed",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "final_role",
+          "meaning": "Historisk klassificeret rolle",
+          "unit": "category",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": []
+        },
+        {
+          "id": "formation_weights",
+          "meaning": "Normaliserede historiske formationsvægte",
+          "unit": "distribution",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "formation",
+            "known_at"
+          ]
+        },
+        {
+          "id": "target_importance",
+          "meaning": "MI for kendt PL-stage; neutral modstander/prioritet",
+          "unit": "scalar",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "gw",
+            "cutoff"
+          ]
+        },
+        {
+          "id": "lineup_components",
+          "meaning": "Fælles rolle-/startfordeling",
+          "unit": "distribution",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "formation_weights",
+            "target_importance",
+            "final_role",
+            "availability_cap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "name": "Endelig fysisk minutoperator",
+      "source": "src/fpl_v1_1_model/experimental_physical_timeline.py",
+      "fn": "PhysicalKernel",
+      "variables": [
+        {
+          "id": "p",
+          "meaning": "Startermarginal",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "lineup_components",
+            "availability_cap"
+          ]
+        },
+        {
+          "id": "q",
+          "meaning": "Betinget cameo efter fysisk proces",
+          "unit": "probability",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "p",
+            "new_q_sub"
+          ]
+        },
+        {
+          "id": "s",
+          "meaning": "Betinget startervarighed efter fysisk proces",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "p",
+            "new_start_minutes"
+          ]
+        },
+        {
+          "id": "c",
+          "meaning": "Betinget cameo-varighed efter fysisk proces",
+          "unit": "min",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "q",
+            "new_sub_minutes"
+          ]
+        },
+        {
+          "id": "minute_pmf",
+          "meaning": "Marginal minutmasse 0..90",
+          "unit": "distribution",
+          "origin": "estimated",
+          "time": "dynamic",
+          "depends": [
+            "p",
+            "q",
+            "s",
+            "c",
+            "lineup_components"
+          ]
+        },
+        {
+          "id": "xmins",
+          "meaning": "Forventet minutmasse",
+          "unit": "min",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minute_pmf"
+          ]
+        },
+        {
+          "id": "p_play",
+          "meaning": "1-P(M=0)",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minute_pmf"
+          ]
+        },
+        {
+          "id": "p60",
+          "meaning": "P(M>=60)",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minute_pmf"
+          ]
+        },
+        {
+          "id": "p90",
+          "meaning": "P(M=90)",
+          "unit": "probability",
+          "origin": "derived",
+          "time": "dynamic",
+          "depends": [
+            "minute_pmf"
+          ]
+        },
+        {
+          "id": "timeline",
+          "meaning": "Fælles (minutter,start,slut) pr spiller pr scenarie",
+          "unit": "joint distribution",
+          "origin": "simulated",
+          "time": "dynamic",
+          "depends": [
+            "lineup_components",
+            "p",
+            "q",
+            "s",
+            "c"
+          ]
+        }
+      ]
+    }
+  ],
+  "designs": {
+    "PR4": {
+      "numeric": [
+        "baseline_logit",
+        "start_share6",
+        "pr4.last_started",
+        "start_streak",
+        "pr4.history_n",
+        "days_since_play",
+        "pr4.team_rest_days",
+        "pr4.minutes_14d",
+        "start_history_mean"
+      ],
+      "categorical": [
+        "pos",
+        "role_band"
+      ],
+      "C": 1,
+      "role_half_life_days": 42,
+      "source": "src/fpl_v1_1_model/experimental_mm_research.py"
+    },
+    "PR9": {
+      "numeric": [
+        "logit_p",
+        "logit_q",
+        "normal_p",
+        "stable_p",
+        "starter_mean",
+        "cameo_mean",
+        "history_n",
+        "start_n",
+        "cameo_n",
+        "last_start_minutes",
+        "last_started",
+        "rest_days",
+        "team_rest_days",
+        "minutes_7d",
+        "minutes_14d",
+        "role_jump"
+      ],
+      "missing_indicators": 16,
+      "position_indicators": 4,
+      "C": 0.1,
+      "source": "scripts/mm_candidate_forecast.py"
+    }
+  },
+  "physical": {
+    "states": 128,
+    "sobol_seed": 20261024,
+    "match_draws": 400,
+    "base_seed": 93000000,
+    "normal_outfield_minutes": 900,
+    "keeper_minutes": 90,
+    "max_substitutions": 5,
+    "max_windows": 3
+  },
+  "open": [
+    "Upstream original p/q/s/c producer and its exact active features",
+    "PR4 role_band thresholds and exact dependency edges",
+    "GK duration and solo policy full catalog",
+    "Joint role importance/history/assignment internal variables",
+    "Distinguish intermediate p/q/s/c from final moments and remove conceptual dependency cycles before executable graph",
+    "Exact per-field line anchors and provenance, validation against archived input schema"
+  ],
+  "research_backlog": [
+    "Compare overlapping workload windows after infrastructure complete",
+    "Investigate shared MM/PM inputs only after both catalogued"
+  ]
+}
