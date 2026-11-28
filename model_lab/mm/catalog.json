@@ -1,7 +1,7 @@
 {
-  "schema": "fpl.mm.catalog/0.1",
+  "schema": "fpl.mm.catalog/0.2",
   "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
-  "coverage": "partial; source-verified fields, dependency lists illustrative/incomplete; not executable",
+  "coverage": "partial; exact direct feature membership for upstream blocks verified; many detailed definitions, dependency edges and earlier baseline still pending",
   "groups": [
     {
       "id": "identity",
@@ -1011,6 +1011,871 @@
           ]
         }
       ]
+    },
+    {
+      "id": "upstream_role",
+      "name": "Oprindelige rollefeatures",
+      "source": "scripts/build_reproducible_role_benchmark.py",
+      "fn": "ROLE_FEATURES",
+      "variables": [
+        {
+          "id": "base_logit",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_fit_fast",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_h_fast",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_qmax_fast",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_evidence_fast",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_fit_slow",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_h_slow",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_qmax_slow",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_evidence_slow",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "role_started_last_gw",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        }
+      ]
+    },
+    {
+      "id": "upstream_workload",
+      "name": "Oprindelige belastningsfeatures",
+      "source": "src/fpl_v1_1_model/workload.py",
+      "fn": "WORKLOAD_FEATURES",
+      "variables": [
+        {
+          "id": "work_minutes_7d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_minutes_14d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_minutes_28d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_starts_7d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_starts_14d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_decay_3d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_decay_7d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_player_rest_days",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_player_history_missing",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_team_matches_7d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_team_matches_14d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_team_nonpl_matches_7d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_team_rest_days",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "work_missing_player_stats_14d",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        }
+      ]
+    },
+    {
+      "id": "upstream_sequence",
+      "name": "Oprindelige sekvensfeatures",
+      "source": "scripts/run_v4_three_state_sequence_experiment.py",
+      "fn": "SEQ_FEATURES",
+      "variables": [
+        {
+          "id": "seq_hist_n",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_last_minutes",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_prev_minutes",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_mean2_minutes",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_mean3_minutes",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_mean5_minutes",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_last_started",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_start_share3",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_start_share5",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_sub_share3",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_sub_share5",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_zero_share3",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_zero_share5",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_trend_2_vs_prev3",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_minutes_slope5",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_start_streak",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_nonstart_streak",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_60plus_share3",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_60plus_share5",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "seq_changed_state_last",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        }
+      ]
+    },
+    {
+      "id": "upstream_performance",
+      "name": "Oprindelige præstationsfeatures",
+      "source": "scripts/run_v4_performance_rating_experiment.py",
+      "fn": "LAST_FEATURES",
+      "variables": [
+        {
+          "id": "perf_hist_n",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_minutes",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_goal_assist",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_xgi",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_sot",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_chances",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_dribbles",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_def_actions",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_pass_acc",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_gk_actions",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_goals_prevented",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_goals_conceded",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_dispossessed",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "perf_last_rating_proxy",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        }
+      ]
+    },
+    {
+      "id": "upstream_xi",
+      "name": "Oprindelige XI-residualfeatures",
+      "source": "scripts/run_mm_v2_xi_rating_experiment.py",
+      "fn": "ASSIGN_FEATURES",
+      "variables": [
+        {
+          "id": "xi_selected_map",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "xi_assignment_score",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "xi_q_role",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "xi_hierarchy",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "xi_score_margin",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "xi_role_competitors",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        },
+        {
+          "id": "xi_formation_score_gap",
+          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "origin": "derived_or_estimated_pending",
+          "time": "dynamic",
+          "unit": null,
+          "depends": null,
+          "verification": "membership verified; definition pending"
+        }
+      ]
+    },
+    {
+      "id": "gk_detail",
+      "name": "Målmandsoperator",
+      "source": "scripts/gk_joint_bridge.py",
+      "fn": "DurationHistory / prepare / marginals",
+      "variables": [
+        {
+          "id": "gk.prior",
+          "meaning": "180-day weighted population starter-duration PMF",
+          "unit": "distribution",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.personal_counts",
+          "meaning": "Weighted player-club starter-duration counts",
+          "unit": "weighted counts",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.start_pmf",
+          "meaning": "(5*prior+personal_counts)/(5+sum(counts))",
+          "unit": "distribution",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.start_weights",
+          "meaning": "Capped exclusive starter weights",
+          "unit": "probability vector",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.missing",
+          "meaning": "Unlisted start mass",
+          "unit": "probability",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.reserve_weight",
+          "meaning": "max(B cameo q, B p_start) for viable keeper; selection weight not cameo probability",
+          "unit": "weight",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.minute_pmf",
+          "meaning": "Unconditional PMF from starter and replacement process",
+          "unit": "distribution",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        }
+      ]
+    },
+    {
+      "id": "gk_solo",
+      "name": "Etableret målmandsrolle",
+      "source": "scripts/gk_solo_role.py",
+      "fn": "SoloRolePolicy",
+      "variables": [
+        {
+          "id": "gk.known_candidates",
+          "meaning": "Recent confirmed squads and prior 90-day starters",
+          "unit": "set",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.available_known",
+          "meaning": "Known candidates not excluded by cap",
+          "unit": "set",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.global_rate",
+          "meaning": "(outside starts + 0.5)/(contexts+1)",
+          "unit": "probability",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.alpha",
+          "meaning": "sole outsider starts + 5*global_rate",
+          "unit": "weight",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.beta",
+          "meaning": "sole non-outsider starts + 5*(1-global_rate)",
+          "unit": "weight",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.risk",
+          "meaning": "alpha/(alpha+beta)",
+          "unit": "probability",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "gk.other_risk_credible90",
+          "meaning": "Beta 5% and 95% quantiles",
+          "unit": "interval",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        }
+      ]
+    },
+    {
+      "id": "tactical_detail",
+      "name": "Taktisk historik og matching",
+      "source": "src/fpl_v1_1_model/role_history.py",
+      "fn": "RoleHistory.state; assignment implementation separate",
+      "variables": [
+        {
+          "id": "tactical.q",
+          "meaning": "Smoothed role-minute shares (not cameo q)",
+          "unit": "distribution",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.H",
+          "meaning": "Role-specific hierarchy from weighted starts and capacity",
+          "unit": "vector",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.capacity",
+          "meaning": "Weighted observed role starts / game weight",
+          "unit": "count",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.evidence",
+          "meaning": "Sum weighted role-minute mass",
+          "unit": "weight",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.disagreement_share",
+          "meaning": "Weighted disagreement / appearance evidence",
+          "unit": "fraction",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.compatibility",
+          "meaning": "0.02+0.78*q_exact+0.20*q_family",
+          "unit": "scalar",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.reference",
+          "meaning": "1/max(10, roster size)",
+          "unit": "scalar",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.score",
+          "meaning": "log(compatibility)+importance*log((.05+H)/(.05+reference))",
+          "unit": "scalar",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.assignment",
+          "meaning": "Entropy transport assignment matrix",
+          "unit": "matrix",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        },
+        {
+          "id": "tactical.lineup_weight",
+          "meaning": "Birkhoff-decomposed formation mixture weight",
+          "unit": "probability",
+          "origin": "derived_or_estimated",
+          "time": "dynamic",
+          "depends": null,
+          "verification": "definition inspected; field dependencies pending"
+        }
+      ]
     }
   ],
   "designs": {
@@ -1057,6 +1922,48 @@
       "position_indicators": 4,
       "C": 0.1,
       "source": "scripts/mm_candidate_forecast.py"
+    },
+    "upstream": {
+      "source": "scripts/run_mm_unified_official_roles.py",
+      "base": [
+        "base_logit",
+        "ROLE_FEATURES",
+        "WORKLOAD_FEATURES"
+      ],
+      "start_C": 1,
+      "performance_family": "last",
+      "performance_L2": 0.5,
+      "cameo_C": 4,
+      "cameo_logit_blend": 0.75,
+      "sub_ridge": 80,
+      "sub_blend": 0.5,
+      "starter_duration": "unchanged start_minutes_mean",
+      "XI_residual_L2": 0.5,
+      "news_policy": "soft_0.5_0.1",
+      "rating_config": {
+        "gamma": 0.02,
+        "rel_w": 0.65,
+        "self_w": 0.25,
+        "trend_w": 0.1
+      },
+      "medical_return_logit": 0
+    },
+    "tactical": {
+      "strength": 0.5,
+      "history_half_life_games": 10,
+      "q_importance_scale": 0.25,
+      "h_importance_scale": 1,
+      "formation_last_games": 12,
+      "formation_half_life_games": 5
+    },
+    "goalkeeper": {
+      "duration_half_life_days": 180,
+      "duration_prior_strength": 5,
+      "min_prior_starts": 100,
+      "sole_context_days": 90,
+      "recent_squads": 5,
+      "min_complete_squads": 3,
+      "novelty_shrinkage": 5
     }
   },
   "physical": {
@@ -1070,12 +1977,11 @@
     "max_windows": 3
   },
   "open": [
-    "Upstream original p/q/s/c producer and its exact active features",
+    "Trace baseline feature producer and frozen starter-duration function, component_inputs and rating feature definitions",
+    "Exact per-field definitions for newly catalogued upstream feature groups",
     "PR4 role_band thresholds and exact dependency edges",
-    "GK duration and solo policy full catalog",
-    "Joint role importance/history/assignment internal variables",
-    "Distinguish intermediate p/q/s/c from final moments and remove conceptual dependency cycles before executable graph",
-    "Exact per-field line anchors and provenance, validation against archived input schema"
+    "Stage-qualified p/q/s/c and role q/H; field dependency DAG and source anchors",
+    "Validate against archived input schema and numerical parity before executable adapter"
   ],
   "research_backlog": [
     "Compare overlapping workload windows after infrastructure complete",
