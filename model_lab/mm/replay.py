@@ -1,5 +1,6 @@
 """Replay the reviewed MM/PM match runner on recovered, immutable origin files."""
 import argparse
+from contextlib import nullcontext
 from datetime import datetime
 import gzip
 import hashlib
@@ -15,7 +16,8 @@ MOMENTS = dict(p='p_start', q='p_sub_given_not_start', s='start_minutes', c='sub
                x='xmins', p60='p_60_plus', p90='p_90', p_play='p_play', pmf='minute_pmf')
 
 
-def replay(frozen, origin, companion, archive, fixture_ids=None):
+def replay(frozen, origin, companion, archive, fixture_ids=None, *,
+           batch_runner=run_shared_match_batch, observe=None, compare=None):
     frozen = assert_runtime(frozen)
     from fpl_v1_1_model.experimental_physical_timeline import PhysicalKernel
     from gk_joint_bridge import observations
@@ -119,14 +121,18 @@ def replay(frozen, origin, companion, archive, fixture_ids=None):
         require(counts == {'draws': len(ids)*400, 'kernels': len(ids)}, 'Incomplete shared timeline replay')
         return value, dict(**counts, timeline_sha256=timelines.hexdigest(), joint_xi_gk_sha256=lineup_sets.hexdigest()), time.monotonic()-started
 
-    direct, direct_trace, direct_seconds = instrument(lambda: run(
-        frames, pred, keeper_obs, distributions=True, chain=True, conditional_penalties=True, physical_minutes=True,
-        event_conservation=True, offsets={s.fixture_id: s.ordinal for s in scenarios}, **shared))
-    candidate, candidate_trace, candidate_seconds = instrument(lambda: run_shared_match_batch(
-        frozen, adapter_frame[adapter_frame.fixture_uuid.isin(ids)], adapter_pred, keeper_obs, scenarios, **shared))
+    with observe('original') if observe else nullcontext():
+        direct, direct_trace, direct_seconds = instrument(lambda: run(
+            frames, pred, keeper_obs, distributions=True, chain=True, conditional_penalties=True, physical_minutes=True,
+            event_conservation=True, offsets={s.fixture_id: s.ordinal for s in scenarios}, **shared))
+    with observe('adapter') if observe else nullcontext():
+        candidate, candidate_trace, candidate_seconds = instrument(lambda: batch_runner(
+            frozen, adapter_frame[adapter_frame.fixture_uuid.isin(ids)], adapter_pred, keeper_obs, scenarios, **shared))
     require(direct_trace == candidate_trace and direct[1] == candidate[1] and direct[2] == candidate[2],
             'Operator trace or MM/GK audit mismatch')
     assert_frame_equal(direct[0], candidate[0], check_exact=True)
+    if compare is not None:
+        compare(fc, direct[0], direct[2])
     errors = dict.fromkeys(MOMENTS.values(), 0.0)
     for key, moments in direct[1].items():
         for short, field in MOMENTS.items():

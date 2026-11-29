@@ -1,6 +1,6 @@
-# MM i Model Lab
+# MM og PM i Model Lab
 
-Kataloget beskriver den aktive B-minutkæde ved `161b67b6fb8786a38e78c245b92a03ad841575d8`. Versionsstyrede definitioner, direkte afhængigheder, tidslag, parametre og forskningsspørgsmål ligger i `mm/catalog.json`. `mm/operator.json` beskriver stadierne og den frosne kontrakt. Værktøjet afleder indirekte input, kildefunktionsindeks og en offentlig biblioteksvisning fra de samme poster. P, Q, S og C er kvalificeret pr. stadium. Taktisk rolle-q og målmandsreservevægt har egne identiteter.
+Biblioteket beskriver den aktive B-minut- og pointkæde ved `161b67b6fb8786a38e78c245b92a03ad841575d8`. Versionsstyrede definitioner, direkte afhængigheder, tidslag, parametre og forskningsspørgsmål ligger i `mm/catalog.json`. `mm/operator.json` beskriver stadierne og den frosne kontrakt. Værktøjet afleder indirekte input, kildefunktionsindeks og en offentlig biblioteksvisning fra de samme poster. P, Q, S og C er kvalificeret pr. stadium. Taktisk rolle-q og målmandsreservevægt har egne identiteter.
 
 Arbejdet beskriver den frosne matematik, afgrænser dens datakilder og tester en offline Python-adapter. Genberegningen bruger offentlig historik og de ægte mellemprodukter fra v2, PR4 og PR8, genestimerer PR9 og anvender den oprindelige taktiske, fysiske og fælles MM/PM-vej. Den mulige oversættelse fra regulært kampur til FPL-minutter og providerens generiske tackle-alias er eksplicit ukendte. Kataloget klassificerer funktionelle relationer. Det indfører ingen ny antagelse om statistisk uafhængighed.
 
@@ -12,24 +12,31 @@ PR9-inputforberedelsen blev også kørt uafhængigt via adapteren og den direkte
 
 ## Reproducer originalen
 
-Den permanente GW13-udgivelse identificeres af `mm/evidence.json`. Brug den eksisterende verificerede `integration/research-data/releases.py`-læser til at hente dens manifest og indhold. Gem originalens `publication.json` separat i ledsagermappen. Hent ligeledes publiceringens `gk-mm.json`, `forecast.json`, `index.json` og `evidence.json` fra den uforanderlige Pages-kilde `8c61c34f6df75f5382dc9b8294b47cb7c5fae76c` under `app/mm-preview/gk/`. Kontrollen kræver samme rå forecastbytes i begge kilder. [Forecast og kvittering](https://github.com/pdamkier-del/fpl-analytics-app/releases/tag/fpl-forecast-2026-27-gw13-b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164)
+Den permanente GW13-forecastudgivelse identificeres af `mm/evidence.json`. Brug den eksisterende verificerede `integration/research-data/releases.py`-læser til at hente dens manifest og indhold. Gem originalens `publication.json` separat i ledsagermappen. Hent ligeledes publiceringens `gk-mm.json`, `forecast.json`, `index.json` og `evidence.json` fra den uforanderlige Pages-kilde `8c61c34f6df75f5382dc9b8294b47cb7c5fae76c` under `app/mm-preview/gk/`. Kontrollen kræver samme rå forecastbytes i begge kilder. [Forecast og kvittering](https://github.com/pdamkier-del/fpl-analytics-app/releases/tag/fpl-forecast-2026-27-gw13-b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164)
 
-Det originale offentlige inputartefakt hedder `current-B-origin-input-evidence` (artefakt 15282746401 fra run 46191586235). ZIP-arkivets SHA-256 er `1c723a02214baf67df818d3e4514bc99b7b95bc6b0e3a54ddbcaa22236709375`. Alle ni inputhashes i forecastet verificeres igen. Målmandskvitteringen, den komprimerede nonpenalty-vægtfil og målmandstrupper kontrolleres mod forecastet. Actions har registreret udløb 28. december 2026. Den permanente Release rummer output, officielle snapshots og inputchecksums. Den indeholder ingen komplet rå inputpakke til denne genberegning. [Oprindeligt producer-run](https://github.com/pdamkier-del/fpl-analytics-app/actions/runs/46191586235)
+Det originale offentlige inputartefakt hedder `current-B-origin-input-evidence` (artefakt 15282746401 fra run 46191586235). ZIP-arkivets SHA-256 er `1c723a02214baf67df818d3e4514bc99b7b95bc6b0e3a54ddbcaa22236709375`. Alle ni inputhashes i forecastet verificeres igen. Målmandskvitteringen, den komprimerede nonpenalty-vægtfil og målmandstrupper kontrolleres mod forecastet. Actions har registreret udløb 28. december 2026. Forecast-Releasen rummer output, officielle snapshots og inputchecksums. Den separate input-Release bevarer nu de originale ZIP-bytes og checksumkvitteringen. [Oprindeligt producer-run](https://github.com/pdamkier-del/fpl-analytics-app/actions/runs/46191586235)
 
-Fra en ren Python 3.12-installation med den frosne revisions `requirements-model-checkpoint.txt` og `pytest` kan kontrollerne køres med nedenstående stier. Udtræk det verificerede inputartefakt i `$LAB_TMP/origin`, den verificerede Release i `$LAB_TMP/release` og ledsagerfilerne i `$LAB_TMP/companion`.
+Den separate input-Release har 34 filer, en erklæret ZIP-checksum og de ni forecastlinkede inputchecksums. Den blev uafhængigt genhentet over HTTPS og verificeret før PM-kørslen. Brug `archive_input` til både checksum-, format- og kildekontrol før udtræk. [Permanent input-Release](https://github.com/pdamkier-del/fpl-analytics-app/releases/tag/fpl-replay-input-2026-27-gw13-b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164)
+
+Med Python 3.12, den frosne revisions `requirements-model-checkpoint.txt` og `pytest` kan kontrollerne køres med nedenstående stier. Gem det hentede inputarkiv og manifestet i `$LAB_TMP`, den verificerede forecast-Release i `$LAB_TMP/release` og ledsagerfilerne i `$LAB_TMP/companion`.
 
 ```sh
 FROZEN=/path/to/frozen-161b67b6
 LAB_TMP=/path/to/model-lab-work
+TAG=fpl-replay-input-2026-27-gw13-b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164
+gh release download "$TAG" --repo pdamkier-del/fpl-analytics-app --dir "$LAB_TMP"
+python -m model_lab.pm.archive_input --zip "$LAB_TMP/gw13-original-public-b-inputs.zip" \
+  --forecast-manifest "$LAB_TMP/release/manifest.json" --extract "$LAB_TMP/origin" --out "$LAB_TMP/input-readback.json"
+cmp "$LAB_TMP/input-manifest.json" "$LAB_TMP/input-readback.json"
 python "$FROZEN/scripts/restore_core_checkpoint.py" --out "$LAB_TMP/origin/work/core.sqlite3"
 export PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 export OPENBLAS_CORETYPE=NEHALEM TZ=UTC
 export NPY_DISABLE_CPU_FEATURES=AVX,AVX2,FMA3,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL
-FPL_FROZEN_MM="$FROZEN" python -m pytest -q model_lab/mm/test_operator.py
+FPL_FROZEN_MM="$FROZEN" python -m pytest -q model_lab/mm/test_operator.py model_lab/pm/test_pm_operator.py
 python -m model_lab.mm.conformance --frozen "$FROZEN" --release "$LAB_TMP/release" \
   --companion "$LAB_TMP/companion" --out "$LAB_TMP/archive-check.json"
-python -m model_lab.mm.replay --frozen "$FROZEN" --release "$LAB_TMP/release" \
-  --origin "$LAB_TMP/origin" --companion "$LAB_TMP/companion" --out "$LAB_TMP/replay-check.json"
+python -m model_lab.pm.replay --frozen "$FROZEN" --release "$LAB_TMP/release" \
+  --origin "$LAB_TMP/origin" --companion "$LAB_TMP/companion" --out "$LAB_TMP/pm-replay-check.json"
 ```
 
 En målrettet kontrol kan vælge `--fixture live-2026-27-fpl-121`. Den anvender stadig kampens ordinal fra det fulde originale vindue og samme RNG-sekvens inden for kampen. Sammenlign de lagrede receipter uden de blotte wall-clock-målinger. `mm/replay-evidence.json` viser aktuelle resultater, tolerancer, inputdækning samt identiteten af opstillingsblandinger og fulde tidslinjer. Analytisk MM og de diskrete PM-draws deler scenarieindeks. Publicerede fordelinger er empiriske modeloutput. Prædiktiv kalibrering og samtidige prospektive forsøg ligger uden for denne leverance.
@@ -42,11 +49,19 @@ Biblioteket validerer samtlige kildeankre mod den frosne checkout og kontrollere
 mkdir -p "$LAB_TMP/site"
 python -m model_lab.catalog --frozen "$FROZEN" --out "$LAB_TMP/library.json"
 npm install --prefix "$LAB_TMP/math" --cache "$LAB_TMP/npm-cache" --ignore-scripts katex@0.16.27
-NODE_PATH="$LAB_TMP/math/node_modules" node model_lab/site/build.cjs "$LAB_TMP/library.json" "$LAB_TMP/site/library.json"
-cp model_lab/site/index.html model_lab/site/lab.css model_lab/site/lab.js "$LAB_TMP/site/"
+NODE_PATH="$LAB_TMP/math/node_modules" node model_lab/site/build.cjs "$LAB_TMP/library.json" "$LAB_TMP/site"
 python -m http.server 18081 --bind 127.0.0.1 --directory "$LAB_TMP/site"
 ```
 
 Kør `node model_lab/site/test.cjs` med Playwright på `NODE_PATH`. Sæt `BROWSER_PATH` hvis Chromium har en anden sti. `LAB_URL` kan pege på den publicerede rute. Testen kontrollerer desktop, mobil, søgning, gruppe/type, MathML, grafnavigation, kildeankre, ukendte poster, paneler, sidebredde og GET-only-adfærd.
 
-V1 ligger under `app/model-lab/mm/` på Pages-branchen. Den tidligere lokale Model Lab-side med skrivende backend-kald har en separat rute. Den nye publicering følger den eksisterende Pages-workflows release- og freshness-kontroller.
+Model Lab ligger under `app/model-lab/` på Pages-branchen med ruterne `/model-lab/mm/` og `/model-lab/pm/`. Alle ruter bruger samme CSS, JavaScript og JSON-eksport. Den tidligere lokale Model Lab-side med skrivende backend-kald har en separat rute. Den nye publicering følger den eksisterende Pages-workflows release- og freshness-kontroller.
+
+
+## PM-resultat og katalogdækning
+
+PM har 301 opslag i 24 grupper og 13 beregningsstadier. Der er 11 frosne parameterfiler med verificerede paths, checksums og valgte værdier. MM har 268 opslag og 16 stadier. Den fælles graf har 515 entydige definitioner og 1.801 direkte afhængigheder. 70 definitioner er fælles, herunder otte matematiske funktioner. Fem definitioner er eksplicit ukendte på tværs af bibliotekerne. [Fælles bibliotek](shared.json) · [PM-katalog](pm/catalog.json)
+
+På alle 60 originalkampe var den frosne runner og PM-adapteren eksakt ens på 30 deltager-, hændelses- og scorefelter i 24.000 kampscenarier og 1.665.600 spillertræk inklusive målmandspuljen. Identiteten dækker tidslinjer, ordnede mål, assists, straffehændelser, redninger, DefCon, kort, selvmål, clean sheets, BPS, bonus og pointkomponenter. Alle 4.044 arkiverede spiller–kamp-rækker og deres minut-/pointvektorer matchede med nul afvigelse. Den direkte og adapterbaserede kørsel tog henholdsvis 272,5 og 296,8 sekunder i denne kontrol med hændelsesregistrering. [PM-kvittering](pm/replay-evidence.json) · [Fælles komposition](composition-gw13.json)
+
+MM/PM-kørslen genberegner PR9, taktisk tildeling, målmandsvalg, minutprocessen og den frosne fælles kamp- og pointkernel. Holdintensiteter, individuelle rater, strafparametre, BPS-baggrund, de oprindelige MM-eksponeringer og færdige nonpenalty-vægte anvendes fra den originale arkiverede origin. Kataloget følger upstream-estimaterne til kilderne. Paritetstesten træner dem ikke igen. Eksakte rå BPS-/providerobservationer ud over inputkapslen ville kræve det fulde originale kildesnapshot til rådata-rebuild. [Inputkvittering](pm/input-archive.json)

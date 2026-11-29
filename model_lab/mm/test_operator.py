@@ -14,8 +14,8 @@ pytestmark = pytest.mark.skipif(not FROZEN, reason='requires pristine pinned MM 
 
 def test_catalogue_graph_closure_and_unknowns():
     catalogue = load_public_library(FROZEN)
-    variables = {row['id']: row for row in catalogue['variables']}
-    assert len(variables) == 267
+    variables = {row['id']: row for row in catalogue['variables'] if 'mm' in row['model_groups']}
+    assert len(variables) == 268
     assert 'pr9.p' in variables['minute_pmf']['indirect_dependencies']
     assert 'physical.starter_mixture' not in variables['minute_pmf']['indirect_dependencies']
     assert variables['unknown.provider_tackles_alias']['direct_dependencies'] is None

@@ -1,9 +1,10 @@
-"""Validate source-anchored operator metadata and export the public library."""
+"""Validate and export one source-anchored MM/PM mathematical library."""
 import argparse
 import ast
 from collections import Counter
 from functools import lru_cache
 from graphlib import TopologicalSorter
+import hashlib
 import json
 from pathlib import Path
 
@@ -40,30 +41,101 @@ def keyed(items, label):
     return result
 
 
+def read(relative):
+    return json.loads((LAB / relative).read_bytes())
+
+
+def factors(value, parts, model, source=None):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield from factors(child, (*parts, key), model, source)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from factors(child, (*parts, str(index)), model, source)
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        estimated = source is not None or parts[:2] == ('baseline', 'coefficients') or (
+            parts[:2] == ('baseline', 'conditional_duration') and ('half_life' in parts[-1] or 'start_logit' in parts[-1]))
+        yield dict(id='.'.join(parts), value=value, model=model, kind='estimated_frozen' if estimated else 'fixed', source=source)
+
+
+def check_subset(expected, actual):
+    if isinstance(expected, dict):
+        return isinstance(actual, dict) and all(key in actual and check_subset(value, actual[key]) for key, value in expected.items())
+    return actual == expected
+
+
+def parameter_library(root, mm, pm, variables):
+    out = [*factors(mm['designs'], (), 'mm'), *factors(mm['physical'], ('physical',), 'mm')]
+    params = pm['parameters']
+    out.extend(factors({k: v for k, v in params.items() if k != 'frozen_models'}, (), 'pm'))
+    for key, frozen in params['frozen_models'].items():
+        source = (root / frozen['source']).resolve()
+        if not source.is_relative_to(root):
+            raise ValueError('Parameter path outside the frozen checkout')
+        raw = source.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != frozen['sha256'] or set(frozen['consumers']) - variables.keys():
+            raise ValueError('Invalid PM parameter-file identity: ' + key)
+        data = json.loads(raw)
+        for level in frozen['json_path']:
+            data = data[level]
+        if not check_subset(frozen['value'], data):
+            raise ValueError('Catalogued PM parameter values drifted: ' + key)
+        out.extend(factors(frozen['value'], (key,), 'pm', frozen['source']))
+    return out
+
+
+def check_composition(composition, forecast_hash):
+    recorded = composition['composition_sha256']
+    identity = {k: v for k, v in composition.items() if k != 'composition_sha256'}
+    if recorded != fingerprint(identity) or composition['forecast_sha256'] != forecast_hash:
+        raise ValueError('Composition identity mismatch')
+
+
 def load_public_library(root):
     root = assert_runtime(root)
-    mm = LAB / 'mm'
-    read = lambda name: json.loads((mm / name).read_text())
-    catalogue = read('catalog.json')
-    operator = read('operator.json')
-    evidence = read('evidence.json')
-    replay = read('replay-evidence.json')
-    composition = read('composition-gw13.json')
-    if len({catalogue['source_revision'], operator['source_revision'], evidence['source_revision'], replay['source_revision']}) != 1:
+    mm, pm = read('mm/catalog.json'), read('pm/catalog.json')
+    shared = read('shared.json')
+    mm_operator, pm_operator = read('mm/operator.json'), read('pm/operator.json')
+    evidence = read('mm/evidence.json')
+    replay = read('mm/replay-evidence.json')
+    pm_replay = read('pm/replay-evidence.json')
+    archive = read('pm/input-archive.json')
+    composition = read('mm/composition-gw13.json')
+    joint_composition = read('composition-gw13.json')
+    if len({item['source_revision'] for item in (mm, pm, shared, mm_operator, pm_operator, evidence, replay, pm_replay)}) != 1:
         raise ValueError('Mixed source revisions')
-    if replay['forecast_sha256'] != evidence['forecast_sha256'] or replay['fixtures'] > evidence['comparisons']['fixtures']:
-        raise ValueError('Replay is not bound to the original evidence')
-    composition_hash = composition['composition_sha256']
-    if (composition_hash != evidence['composition_sha256'] or composition_hash != fingerprint({
-            k: v for k, v in composition.items() if k != 'composition_sha256'})):
-        raise ValueError('Composition checksum mismatch')
-    groups = keyed(catalogue['groups'], 'group')
-    variables = keyed([dict(v, group=g['id']) for g in groups.values() for v in g['variables']], 'variable')
-    stage_map = keyed(operator['stages'], 'stage')
-    layers = catalogue['time_layers']
-    # Closure through all represented links is separate from the direct inputs.
+    if any(r['forecast_sha256'] != evidence['forecast_sha256'] or r['fixtures'] > evidence['comparisons']['fixtures']
+           for r in (replay, pm_replay)) or archive['original_tag'] != evidence['forecast_reference']:
+        raise ValueError('Replay is not bound to the original forecast')
+    check_composition(composition, evidence['forecast_sha256'])
+    check_composition(joint_composition, evidence['forecast_sha256'])
+    if composition['composition_sha256'] != evidence['composition_sha256'] or joint_composition['input_archive_sha256'] != archive['sha256']:
+        raise ValueError('Composition is disconnected from its archived context')
+
+    all_groups = [(model, group) for model, catalog in (('mm', mm), ('pm', pm), ('shared', shared)) for group in catalog['groups']]
+    groups = keyed([dict(id=g['id'], name=g.get('name', g['id']), model=model) for model, g in all_groups], 'group')
+    common = keyed(shared['variables'], 'shared definition')
+    original = keyed([v for _, group in all_groups for v in group['variables'] if 'id' in v], 'model definition')
+    if set(common) & set(original):
+        raise ValueError('Shared definition owned twice')
+    variables = {key: dict(value, model_groups={}) for key, value in (original | common).items()}
+    for model, group in all_groups:
+        ids = set()
+        for row in group['variables']:
+            if 'ref' in row:
+                identifier = row['ref']
+                if identifier not in common or set(row) != {'ref'}:
+                    raise ValueError('Invalid shared reference: ' + identifier)
+            else:
+                identifier = row['id']
+            if identifier in ids or model in variables[identifier]['model_groups']:
+                raise ValueError('Duplicate definition in scope: ' + identifier)
+            ids.add(identifier)
+            variables[identifier]['model_groups'][model] = group['id']
+
+    layers = mm['time_layers'] | pm['time_layers']
     graph = {}
-    edges = 0
+    direct_edges = 0
     for name, v in variables.items():
         check_anchor(root, v['source'])
         if v['status'] not in ('source_verified', 'unknown') or v['information_set'] not in layers:
@@ -78,7 +150,7 @@ def load_public_library(root):
         elif v['status'] == 'source_verified' and not v['unit']:
             raise ValueError('Unresolved verified unit: ' + name)
         graph[name] = {edge['id'] for edge in dependencies}
-        edges += len(dependencies)
+        direct_edges += len(dependencies)
         if graph[name] - variables.keys() or len(graph[name]) != len(dependencies):
             raise ValueError('Dangling or duplicate dependency: ' + name)
         for edge in dependencies:
@@ -93,13 +165,21 @@ def load_public_library(root):
         closure[name] = direct.union(*(closure[dep] for dep in direct))
     for name, v in variables.items():
         v['indirect_dependencies'] = None if v['direct_dependencies'] is None else sorted(closure[name] - graph[name])
-    for stage in stage_map.values():
-        if (set(stage['groups']) - groups.keys() or set(stage['outputs']) - variables.keys()
-                or set(stage['requires']) - stage_map.keys()):
-            raise ValueError('Unresolved operator stage: ' + stage['id'])
-        check_anchor(root, dict(file=stage['source'], symbol=stage['symbol'], lines=stage['lines']))
-    tuple(TopologicalSorter({k: v['requires'] for k, v in stage_map.items()}).static_order())
-    for question in catalogue['research_backlog']:
+        v['group'] = next(iter(v['model_groups'].values()))
+        v['shared'] = name in common
+        v.setdefault('lifecycle', 'active' if v['status'] == 'source_verified' else 'unsupported')
+
+    for operator in (mm_operator, pm_operator):
+        stage_map = keyed(operator['stages'], 'operator stage')
+        for stage in stage_map.values():
+            if (set(stage['groups']) - groups.keys() or set(stage['outputs']) - variables.keys()
+                    or set(stage['requires']) - stage_map.keys()):
+                raise ValueError('Unresolved operator stage: ' + stage['id'])
+            check_anchor(root, dict(file=stage['source'], symbol=stage['symbol'], lines=stage['lines']))
+        tuple(TopologicalSorter({k: v['requires'] for k, v in stage_map.items()}).static_order())
+
+    research = [*mm['research_backlog'], *pm['research_backlog']]
+    for question in research:
         if set(question['references']) - variables.keys():
             raise ValueError('Unresolved research reference: ' + question['id'])
 
@@ -107,25 +187,16 @@ def load_public_library(root):
     for v in variables.values():
         source = v['source']
         function_id = source['file'] + '#' + source['symbol']
-        function = functions.setdefault(function_id, dict(id=function_id, source=source, entries=[]))
-        function['entries'].append(v['id'])
-
-    def parameters(value, parts):
-        if isinstance(value, dict):
-            for key, child in value.items():
-                yield from parameters(child, (*parts, key))
-        elif isinstance(value, (int, float)):
-            estimated = parts[:2] == ('baseline', 'coefficients') or parts[:2] == ('baseline', 'conditional_duration') and (
-                'half_life' in parts[-1] or 'start_logit' in parts[-1])
-            yield dict(id='.'.join(parts), value=value, kind='estimated_frozen' if estimated else 'fixed')
-
+        functions.setdefault(function_id, dict(id=function_id, source=source, entries=[]))['entries'].append(v['id'])
     constraints = [
-        ('information_cutoff', 'Historiske kilde- og labeltider skal være strengt før cutoff.', ['cutoff', 'known_at']),
+        ('information_cutoff', 'Kilde- og labeltider følger det dokumenterede cutoff i hver upstream kontrakt.', ['cutoff', 'known_at', 'pm.available_at']),
         ('exclusive_starters', 'Én målmand og ti markspillere i hver startopstilling.', ['gk.start_weights', 'physical.starter_mixture']),
         ('marginal_availability', 'Start og cameo deler det marginale deltagelsesloft.', ['availability_cap', 'joint.p', 'joint.q']),
-        ('physical_budget', '900 markspillerminutter plus 90 målmandsminutter i regulær normal-tidslinje.', ['timeline']),
-        ('substitutions', 'Højst fem indskiftninger og tre vinduer ud over pausen i den modellerede normalproces.', ['physical.conditional_ensemble']),
-        ('shared_draws', 'Fælles draw-identitet inden for kamp. Hold- og spillerafhængigheder bevares.', ['physical.rng', 'physical.shared_minutes']),
+        ('physical_budget', '900 markspillerminutter og 90 målmandsminutter pr. normaliseret tidslinje.', ['timeline']),
+        ('substitutions', 'Højst fem indskiftninger og tre vinduer ud over pausen.', ['physical.conditional_ensemble']),
+        ('shared_draws', 'Fælles fixture-, spiller- og draw-identitet inde i MM/PM-kørslen.', ['physical.rng', 'physical.shared_minutes', 'pm.scenarios']),
+        ('goal_budget', 'Inklusivt målbudget deles mellem ordinære mål, straffemål og selvmål.', ['pm.ordinary_intensity', 'pm.goal_event']),
+        ('score', 'Pointkomponenterne summerer med bonus. Diagnostisk strafmiss tælles én gang via negative point.', ['pm.points', 'pm.penalty_miss_pts']),
     ]
     statistical_components = [
         ('performance_offset', 'Regulariseret logistisk performance-offset', 'upstream.pre_xi_p'),
@@ -134,17 +205,23 @@ def load_public_library(root):
         ('keeper_pool', 'Eksklusiv målmandsblanding med reservepulje', 'gk.minute_pmf'),
         ('formation_support', 'Fælles opstillingsblanding', 'lineup_components'),
         ('normal_physical', 'Betinget regulær tidslinje og fælles draw-indeks', 'timeline'),
+        ('inclusive_intensity', 'Regulariseret holdintensitet', 'pm.lambda_home_goals'),
+        ('penalty', 'Aktive takere og betinget konvertering', 'pm.conditional_penalty_conversion'),
+        ('defcon', 'NB2 med kalibreret tærskel', 'pm.dc.p_cal'),
+        ('bps', 'Fælles sæson-BPS og rangering', 'pm.bonus'),
     ]
-    return dict(schema='fpl.model-lab.library/1.0', source_revision=catalogue['source_revision'],
-                groups=[dict(id=g['id'], name=g['name']) for g in groups.values()],
-                variables=list(variables.values()), functions=list(functions.values()),
-                parameters=[*parameters(catalogue['designs'], ()), *parameters(catalogue['physical'], ('physical',))],
+    statistics = dict(variables=len(variables), direct_edges=direct_edges, shared=len(common),
+                      shared_functions=sum(v['mathematical_type'] == 'function' for v in common.values()),
+                      status=Counter(v['status'] for v in variables.values()), latex=sum(v['latex'] is not None for v in variables.values()),
+                      stages=len(mm_operator['stages']) + len(pm_operator['stages']),
+                      by_model=Counter(model for v in variables.values() for model in v['model_groups']))
+    return dict(schema='fpl.model-lab.library/2.0', source_revision=mm['source_revision'], groups=list(groups.values()),
+                variables=list(variables.values()), functions=list(functions.values()), parameters=parameter_library(root, mm, pm, variables),
                 constraints=[dict(id=i, definition=d, entries=e) for i, d, e in constraints],
                 statistical_components=[dict(id=i, definition=d, entry=e) for i, d, e in statistical_components],
-                statistics=dict(variables=len(variables), direct_edges=edges, status=Counter(v['status'] for v in variables.values()),
-                                latex=sum(v['latex'] is not None for v in variables.values()), stages=len(stage_map)),
-                time_layers=layers, operators=[operator], compositions=[composition], evidence=evidence, replay=replay,
-                research_log=catalogue['research_backlog'], gaps=catalogue['open'])
+                statistics=statistics, time_layers=layers, operators=[mm_operator, pm_operator],
+                compositions=[composition, joint_composition], evidence=evidence, replay=replay, pm_replay=pm_replay,
+                input_archive=archive, research_log=research, gaps=[*mm['open'], *pm['limitations']])
 
 
 def main():
