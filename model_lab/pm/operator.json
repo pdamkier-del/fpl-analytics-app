@@ -1,0 +1,128 @@
+{
+  "schema": "fpl.pm.operator-map/0.1",
+  "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
+  "status": "partial descriptive stage DAG, not executable",
+  "stages": [
+    {
+      "id": "data",
+      "label": "Known observations and forecast context",
+      "requires": [],
+      "source": "scripts/verify_canonical_raw_rebuild.py"
+    },
+    {
+      "id": "control_mm",
+      "label": "Original exposure priors",
+      "requires": [
+        "data"
+      ],
+      "source": "scripts/run_live_vfinal_player_components.py"
+    },
+    {
+      "id": "team",
+      "label": "Inclusive team goal means",
+      "requires": [
+        "data"
+      ],
+      "source": "src/fpl_v1_1_model/vfinal_replay_state.py"
+    },
+    {
+      "id": "attack",
+      "label": "Player attack/DC/discipline rates",
+      "requires": [
+        "data",
+        "control_mm"
+      ],
+      "source": "src/fpl_v1_1_model/deadline_components.py"
+    },
+    {
+      "id": "penalty",
+      "label": "Penalty attempts, weights and conversions",
+      "requires": [
+        "data",
+        "attack"
+      ],
+      "source": "scripts/run_live_vfinal_penalty_state.py"
+    },
+    {
+      "id": "saves",
+      "label": "Keeper save opportunities",
+      "requires": [
+        "data",
+        "team"
+      ],
+      "source": "scripts/run_live_vfinal_keeper_saves.py"
+    },
+    {
+      "id": "bps",
+      "label": "Background BPS distribution",
+      "requires": [
+        "data"
+      ],
+      "source": "scripts/run_live_vfinal_bps.py"
+    },
+    {
+      "id": "input",
+      "label": "Frozen joint fixture input",
+      "requires": [
+        "team",
+        "attack",
+        "penalty",
+        "saves",
+        "bps",
+        "control_mm"
+      ],
+      "source": "src/fpl_v1_1_model/fixture_input.py"
+    },
+    {
+      "id": "np",
+      "label": "B nonpenalty allocation",
+      "requires": [
+        "data",
+        "input"
+      ],
+      "source": "scripts/nonpenalty_goal_bridge.py"
+    },
+    {
+      "id": "mm",
+      "label": "B joint physical timeline",
+      "requires": [
+        "data",
+        "input"
+      ],
+      "source": "src/fpl_v1_1_model/experimental_physical_timeline.py"
+    },
+    {
+      "id": "events",
+      "label": "Conserved shared match events",
+      "requires": [
+        "input",
+        "np",
+        "mm"
+      ],
+      "source": "src/fpl_v1_1_model/b_event_simulator.py"
+    },
+    {
+      "id": "score",
+      "label": "Per-draw point accounting and joint bonus",
+      "requires": [
+        "events"
+      ],
+      "source": "src/fpl_v1_1_model/point_accounting.py"
+    },
+    {
+      "id": "aggregate",
+      "label": "Shared scenario aggregation",
+      "requires": [
+        "score",
+        "mm"
+      ],
+      "source": "src/fpl_v1_1_model/joint_simulator.py"
+    }
+  ],
+  "notes": [
+    "Original control exposure used upstream differs from final B physical timeline.",
+    "Point accounting and BPS happen within event simulation; separation here conceptual.",
+    "Exact active adapter paths, fitted parameter files and field-level dependencies pending.",
+    "No independent player draws or altered model math."
+  ]
+}
