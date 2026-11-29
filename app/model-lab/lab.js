@@ -2,7 +2,11 @@
 
 const repository = 'https://github.com/pdamkier-del/fpl-analytics-app';
 const $ = (id) => document.getElementById(id);
-const state = {view: 'variables', selection: '', limit: 18};
+const root = document.body.dataset.root;
+const pageScope = document.body.dataset.scope;
+const requestedView = new URL(location.href).searchParams.get('view');
+const state = {scope: pageScope === 'all' && requestedView === 'shared' ? 'shared' : pageScope,
+  selection: '', limit: 18};
 
 const labels = Object.freeze({
   probability: 'Sandsynlighed', proportion: 'Andel', distribution: 'Fordeling',
@@ -13,7 +17,9 @@ const labels = Object.freeze({
   estimated: 'Estimeret', stable: 'Stabil', fixed: 'Fast', estimated_frozen: 'Estimeret, frosset',
   player: 'Spiller', observed_player_fixture: 'Observeret spiller–kamp', player_fixture: 'Spiller–kamp',
   team_fixture: 'Hold–kamp', player_role: 'Spiller–rolle', fixture: 'Kamp', forecast_origin: 'Forecast-origin',
-  dataset: 'Datasæt',
+  dataset: 'Datasæt', function: 'Funktion', event: 'Hændelse', definition: 'Matematisk definition',
+  active: 'Aktiv', diagnostic: 'Diagnostik', legacy_diagnostic: 'Historisk diagnostik',
+  optional_inactive: 'Valgfri, inaktiv', unsupported: 'Ukendt eller utilgængelig', frozen: 'Frossen',
 });
 const display = (value) => labels[value] || value || 'Ukendt';
 const count = new Intl.NumberFormat('da-DK');
@@ -60,15 +66,20 @@ function selectVariable(id, focus = true) {
 function validateSearchText(text) {
   return String(text).toLocaleLowerCase('da-DK');
 }
+function belongs(row) {
+  return state.scope === 'all' || (state.scope === 'shared' ? row.shared : row.model_groups[state.scope]);
+}
 function drawResults() {
   const words = validateSearchText($('query').value).split(/\s+/).filter(Boolean);
-  const results = library.variables.filter((row) => {
-    const exactGroup = !$('group').value || row.group === $('group').value;
+  const available = library.variables.filter(belongs);
+  const results = available.filter((row) => {
+    const exactGroup = !$('group').value || Object.values(row.model_groups).includes($('group').value);
     const exactType = !$('type').value || row.mathematical_type === $('type').value;
-    const text = validateSearchText([row.id, row.meaning, row.source.file, row.source.symbol, row.legacy_id].join(' '));
-    return exactGroup && exactType && words.every((word) => text.includes(word));
+    const exactLifecycle = !$('lifecycle').value || row.lifecycle === $('lifecycle').value;
+    const text = validateSearchText([row.id, row.meaning, row.source.file, row.source.symbol, row.legacy_id, row.code_name].join(' '));
+    return exactGroup && exactType && exactLifecycle && words.every((word) => text.includes(word));
   });
-  $('hits').textContent = count.format(results.length) + ' af ' + count.format(library.variables.length);
+  $('hits').textContent = count.format(results.length) + ' af ' + count.format(available.length);
   $('more').hidden = results.length <= state.limit;
   if (!results.some((row) => row.id === state.selection)) state.selection = results[0]?.id || '';
   const items = results.slice(0, state.limit).map((row) => {
@@ -128,7 +139,7 @@ function renderDetail() {
   }
   const good = row.status === 'source_verified';
   const facts = [
-    ['Gruppe', groups.get(row.group)], ['Type', display(row.mathematical_type)],
+    ['Gruppe', groups.get(row.model_groups[state.scope] || row.group)], ['Type', display(row.mathematical_type)],
     ['Enhed', display(row.unit)], ['Entitet', display(row.entity)],
     ['Oprindelse', display(row.origin)], ['Tid', display(row.time)],
   ];
@@ -140,6 +151,10 @@ function renderDetail() {
     element('p', library.time_layers[row.information_set], 'muted'),
   ];
   if (row.latex) content.push(formula(row));
+  if (row.lifecycle !== 'active' || row.shared) {
+    content.push(element('p', [row.shared ? 'Fælles definition' : null,
+      row.lifecycle === 'active' ? null : display(row.lifecycle)].filter(Boolean).join(' · '), 'muted'));
+  }
   if (row.note) content.push(element('p', row.note));
   content.push(append(element('p', undefined, 'source'), sourceLink(row.source)));
   content.push(dependencyGraph(row));
@@ -149,9 +164,9 @@ function openEntry(id) {
   $('query').value = '';
   $('group').value = '';
   $('type').value = '';
-  state.selection = id;
+  $('lifecycle').value = '';
   openView('variables');
-  $('detail').focus();
+  selectVariable(id);
 }
 function rowList(items) {
   return append(element('ul', undefined, 'rows'), ...items.map(([key, value]) =>
@@ -161,31 +176,56 @@ function contextPanel(title, ...children) {
   return append(element('article', undefined, 'panel'), element('h2', title), ...children);
 }
 function operatorView() {
-  const mm = library.operators[0];
-  const stages = mm.stages.map((stage) => {
-    const source = {file: stage.source, symbol: stage.symbol, lines: stage.lines};
-    return append(element('details'), element('summary', stage.label),
-      element('p', stage.definition), append(element('p', undefined, 'source'), sourceLink(source)),
-      ...stage.outputs.map((id) => toggleButton(id, () => openEntry(id), 'graph-button')));
+  const selected = library.operators.filter((row) => ['all', 'shared'].includes(state.scope) || row.id.startsWith(state.scope + '.'));
+  const panels = selected.map((operator) => {
+    const stages = operator.stages.map((stage) => {
+      const source = {file: stage.source, symbol: stage.symbol, lines: stage.lines};
+      return append(element('details'), element('summary', stage.label),
+        element('p', stage.definition), append(element('p', undefined, 'source'), sourceLink(source)),
+        ...stage.outputs.map((id) => toggleButton(id, () => openEntry(id), 'graph-button')));
+    });
+    return contextPanel((operator.id.startsWith('mm.') ? 'MM' : 'PM') + '-operator',
+      element('p', operator.id + '@' + operator.version), ...stages);
   });
   const constraints = library.constraints.map((constraint) => append(element('details'),
     element('summary', constraint.definition),
     ...constraint.entries.map((id) => toggleButton(id, () => openEntry(id), 'graph-button'))));
-  return [
-    contextPanel('MM-operator', element('p', mm.id + '@' + mm.version), ...stages),
-    contextPanel('Statistiske komponenter', ...library.statistical_components.map((component) =>
-      toggleButton(component.definition, () => openEntry(component.entry), 'graph-button'))),
-    contextPanel('Matematiske begrænsninger', ...constraints),
-  ];
+  return [...panels,
+    contextPanel('Statistiske komponenter', ...library.statistical_components
+      .filter((component) => belongs(variables.get(component.entry)))
+      .map((component) => toggleButton(component.definition, () => openEntry(component.entry), 'graph-button'))),
+    contextPanel('Matematiske begrænsninger', ...constraints)];
 }
 function functionsView() {
-  return [contextPanel('Kildefunktioner', ...library.functions.map((row) =>
-    append(element('details'), element('summary', row.source.symbol), sourceLink(row.source),
-      ...row.entries.map((id) => toggleButton(id, () => openEntry(id), 'graph-button')))))];
+  return [
+    contextPanel('Fælles matematiske funktioner', ...library.variables
+      .filter((row) => row.shared && row.mathematical_type === 'function')
+      .map((row) => toggleButton(row.meaning, () => openEntry(row.id), 'graph-button'))),
+    contextPanel('Kildefunktioner', ...library.functions.map((row) =>
+      ({...row, entries: row.entries.filter((id) => belongs(variables.get(id)))}))
+      .filter((row) => row.entries.length).map((row) =>
+        append(element('details'), element('summary', row.source.symbol), sourceLink(row.source),
+          ...row.entries.map((id) => toggleButton(id, () => openEntry(id), 'graph-button')))))
+  ];
 }
 function parametersView() {
-  return [contextPanel('Parametre og koefficienter',
-    rowList(library.parameters.map((row) => [row.id, String(row.value) + ' · ' + display(row.kind)])))];
+  const rows = library.parameters.filter((row) => ['all', 'shared'].includes(state.scope) || row.model === state.scope);
+  const items = rows.map((row) => append(element('li'), element('code', row.id),
+    element('span', String(row.value) + ' · ' + display(row.kind)),
+    ...(row.source ? [link('Frossen parameterkilde', repository + '/blob/' + library.source_revision + '/' + row.source)] : [])));
+  return [contextPanel('Parametre og koefficienter', append(element('ul', undefined, 'rows'), ...items))];
+}
+function homeView() {
+  const destinations = [
+    ['MM · Minutmodellen', 'Fælles startopstillinger og fysiske minutfordelinger.', 'mm/'],
+    ['PM · Pointmodellen', 'Mål, assists, redninger, forsvarsaktioner og fælles pointtræk.', 'pm/'],
+    ['Fælles variabelbibliotek', 'Identiteter, observationer og afledte variable på tværs af MM og PM.', '?view=shared'],
+    ['Fælles funktionsbibliotek', 'Vægtning, shrinkage, standardisering og sandsynligheder.', '?view=functions'],
+    ['Operatorbibliotek', 'Frosne operatorkontrakter, delkomponenter og matematiske begrænsninger.', '?view=operator'],
+    ['Forskningslog', 'Åbne spørgsmål om data og modelstruktur.', '?view=research'],
+  ];
+  return [append(element('div', undefined, 'destinations'), ...destinations.map(([title, description, href]) =>
+    contextPanel(title, element('p', description), link('Åbn ' + title, root + href))))];
 }
 function evidenceView() {
   const receipt = library.evidence;
@@ -202,6 +242,12 @@ function evidenceView() {
   return [
     contextPanel('Verificeret GW13-arkiv', rowList(measurements),
       link('Original forecast og kvittering', repository + '/releases/tag/' + receipt.forecast_reference)),
+    contextPanel('PM og fælles scenarier', rowList([
+      ['Kampe', count.format(library.pm_replay.fixtures)],
+      ['Fælles kampscenarier', count.format(library.pm_replay.pm.coverage.draws)],
+      ['Identiske deltager-, hændelses- og scorefelter', count.format(library.pm_replay.pm.identical_fields)],
+      ['Største arkivafvigelse', String(Math.max(...Object.values(library.pm_replay.pm.archived_max_abs)))],
+    ]), link('Permanent originalt inputarkiv', repository + '/releases/tag/' + library.input_archive.release_tag)),
     contextPanel('Katalogets dækning',
       element('p', count.format(coverage.status.source_verified) + ' kildeverificerede poster og '
         + count.format(coverage.status.unknown) + ' ukendte. ' + coverage.stages + ' beregningsstadier.')),
@@ -221,7 +267,6 @@ function researchView() {
     ...row.references.map((id) => toggleButton(id, () => openEntry(id), 'graph-button')))))];
 }
 function openView(name) {
-  state.view = name;
   for (const tab of document.querySelectorAll('[data-view]')) {
     if (tab.dataset.view === name) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
@@ -230,16 +275,16 @@ function openView(name) {
   $('other').hidden = name === 'variables';
   if (name === 'variables') drawResults();
   else {
-    const views = {operator: operatorView, functions: functionsView, parameters: parametersView,
+    const views = {home: homeView, operator: operatorView, functions: functionsView, parameters: parametersView,
       evidence: evidenceView, research: researchView};
     $('other').replaceChildren(...views[name]());
   }
 }
 async function load() {
-  const response = await fetch('library.json');
+  const response = await fetch(root + 'library.json');
   if (!response.ok) throw new Error('Missing catalogue');
   library = await response.json();
-  if (library.schema !== 'fpl.model-lab.library/1.0') throw new Error('Unsupported catalogue');
+  if (library.schema !== 'fpl.model-lab.library/2.0') throw new Error('Unsupported catalogue');
   variables = new Map(library.variables.map((row) => [row.id, row]));
   groups = new Map(library.groups.map((row) => [row.id, row.name]));
   consumers = new Map();
@@ -254,11 +299,15 @@ async function load() {
     option.value = key;
     select.append(option);
   }
-  for (const [group, name] of groups) addOption($('group'), group, name);
+  const available = library.variables.filter(belongs);
+  const visibleGroups = new Set(available.flatMap((row) =>
+    ['all', 'shared'].includes(state.scope) ? Object.values(row.model_groups) : [row.model_groups[state.scope]]));
+  for (const [group, name] of groups) if (visibleGroups.has(group)) addOption($('group'), group, name);
   for (const type of new Set([...variables.values()].map((row) => row.mathematical_type))) {
     addOption($('type'), type, display(type));
   }
-  for (const id of ['query', 'group', 'type']) $(id).addEventListener(id === 'query' ? 'input' : 'change', () => {
+  for (const stage of new Set(available.map((row) => row.lifecycle))) addOption($('lifecycle'), stage, display(stage));
+  for (const id of ['query', 'group', 'type', 'lifecycle']) $(id).addEventListener(id === 'query' ? 'input' : 'change', () => {
     state.limit = 18;
     drawResults();
   });
@@ -271,8 +320,20 @@ async function load() {
   $('revision').textContent = 'Kilde ' + library.source_revision.slice(0, 8) + ' ↗';
   $('revision').hidden = false;
   $('load').hidden = true;
-  state.selection = 'minute_pmf';
-  openView('variables');
+  const content = {
+    mm: ['Minutmodellen', 'Fra kendte kampdata til fælles startopstillinger og spilleres minutfordelinger.', 'minute_pmf'],
+    pm: ['Pointmodellen', 'Fra fælles minutter og kamphændelser til FPL-point, bonus og scenarier.', 'pm.xPts'],
+    shared: ['Fælles variabelbibliotek', 'Definitioner med samme betydning og enhed i MM og PM.', 'math.shrinkage'],
+  }[state.scope];
+  if (content) {
+    const [title, description, selection] = content;
+    $('lab-title').textContent = title;
+    $('lab-description').textContent = description;
+    state.selection = selection;
+    openView('variables');
+  } else {
+    openView(['functions', 'operator', 'parameters', 'evidence', 'research'].includes(requestedView) ? requestedView : 'home');
+  }
 }
 load().catch(() => {
   $('load').textContent = 'Kataloget kunne ikke åbnes. Prøv at genindlæse siden.';
