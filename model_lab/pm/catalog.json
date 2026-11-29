@@ -1,7 +1,7 @@
 {
-  "schema": "fpl.pm.catalog/0.1",
+  "schema": "fpl.pm.catalog/0.2",
   "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
-  "scope": "Frozen vFinal plus active B conserved-event and nonpenalty adapters; partial inventory, not executable",
+  "scope": "Source-pinned partial inventory; central formulas and exact selected parameter files recorded, not executable or numerical parity verified",
   "groups": [
     {
       "id": "shared",
@@ -378,47 +378,63 @@
         },
         {
           "id": "goal_mu",
-          "meaning": "Original normalized goal allocation input; conversion audit pending",
+          "meaning": "team lambda * original goal share (legacy inclusive; B ordinary weights override later)",
           "unit": "expected goals",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "attack.goal_share",
+            "lambda_home_goals",
+            "lambda_away_goals"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
           "id": "assist_mu",
-          "meaning": "Original normalized assist allocation input; conversion audit pending",
+          "meaning": "team lambda * assist_probability_per_goal * assist share",
           "unit": "expected assists",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "attack.assist_share",
+            "assist_probability_per_goal",
+            "lambda_home_goals",
+            "lambda_away_goals"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
           "id": "goal_weight",
-          "meaning": "Active ordinary scorer relative weight (B NP override)",
+          "meaning": "B ordinary_goal_weight replaces original goal_mu*90/control exposure; original retained for penalty fallback",
           "unit": "weight",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "ordinary_goal_weight",
+            "goal_mu",
+            "control.expected_minutes"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
           "id": "assist_weight",
-          "meaning": "Active assister relative weight",
+          "meaning": "assist_mu*90/control exposure if positive and exposure>1e-9; else 0",
           "unit": "weight",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "assist_mu",
+            "control.expected_minutes"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
           "id": "assist_probability_per_goal",
-          "meaning": "Ordinary-goal assist occurrence probability",
+          "meaning": "clip(sum historical FPL assists/sum historical player goals,.5,1); fallback .7",
           "unit": "probability",
           "origin": "estimated",
           "entity": "fixture",
@@ -428,32 +444,40 @@
         },
         {
           "id": "np_last_xg",
-          "meaning": "NP allocation feature; precise transformation pending",
+          "meaning": "Latest played prior PL NP xG, fallback 0",
           "unit": "xG",
           "origin": "derived",
           "entity": "player",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "np.xg"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
           "id": "np_recent3_xg",
-          "meaning": "NP allocation feature; precise transformation pending",
+          "meaning": "Weighted last up to 3 played PL NP xG; .25,.5,1; fallback 0",
           "unit": "xG",
           "origin": "derived",
           "entity": "player",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "np.xg"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
           "id": "ordinary_goal_weight",
-          "meaning": "B NP-only scorer weight",
+          "meaning": "max(NP rate90,1e-12)*exp(clip(standardized NP feature dot frozen coef,-4,4))",
           "unit": "weight",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "np.nonpenalty_rate90",
+            "np_last_xg",
+            "np_recent3_xg"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         }
       ]
@@ -485,22 +509,27 @@
         },
         {
           "id": "mu_dc",
-          "meaning": "Control expected minutes/90 * dc_rate90 * factor",
+          "meaning": "Final calibrated count mean at control exposure; earlier stages qualified dc.mu_role/dc.mu_soft",
           "unit": "actions",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "dc.mu_cal"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
           "id": "dc_mu_90",
-          "meaning": "Simulator DC intensity parameter; adapter audit pending",
+          "meaning": "mu_dc*90/control exposure if exposure>1e-9; otherwise 0",
           "unit": "actions/90min",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "mu_dc",
+            "control.expected_minutes"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
@@ -562,12 +591,15 @@
         },
         {
           "id": "p_own_goal",
-          "meaning": "Own goal probability conditional on appearance; source producer pending",
+          "meaning": "1-exp(-og.rate90*min(90,control exposure)/90); sampled for appearing players in B",
           "unit": "probability",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "og.rate90",
+            "control.expected_minutes"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         }
       ]
@@ -679,12 +711,12 @@
         },
         {
           "id": "p_penalty_save_given_miss",
-          "meaning": "Keeper save conditional on miss; producer audit pending",
+          "meaning": "Frozen .7333333333333333",
           "unit": "probability",
           "origin": "parameter",
           "entity": "model",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
@@ -726,12 +758,15 @@
         },
         {
           "id": "lambda_saves",
-          "meaning": "Predicted full match save opportunities",
+          "meaning": "clip(exp(save intercept+home coefficient*attacker_home)*lambda_source_sot^exponent,.01,12)",
           "unit": "saves/match",
           "origin": "estimated",
           "entity": "fixture_side",
           "time": "dynamic",
-          "dependencies": null,
+          "dependencies": [
+            "lambda_source_sot",
+            "keeper.attacker_home"
+          ],
           "verification": "source definition inspected; full dependency audit pending"
         },
         {
@@ -1373,6 +1408,1783 @@
           "verification": "source definition inspected; full dependency audit pending"
         }
       ]
+    },
+    {
+      "id": "raw_performance",
+      "name": "Rå providerstatistik og fælles performancefunktioner",
+      "source": "scripts/build_locked_live_performance_features.py",
+      "variables": [
+        {
+          "id": "provider.minutes_played",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.goals",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.assists",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.xg",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.xa",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.shots_on_target",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.chances_created",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.successful_dribbles",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.tackles_won",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.interceptions",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.recoveries",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.blocks",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.clearances",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.accurate_passes_percent",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.saves",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.goals_prevented",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.goals_conceded",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.dispossessed",
+          "meaning": "Provider performance ledger input; frozen numeric missing -> 0; only played rows",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.goal_assist",
+          "meaning": "goals+assists",
+          "unit": "count",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.goals",
+            "provider.assists"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.xgi",
+          "meaning": "xg+xa",
+          "unit": "expected events",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.xg",
+            "provider.xa"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.def_actions",
+          "meaning": "tackles_won+interceptions+recoveries+blocks+clearances",
+          "unit": "count",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.tackles_won",
+            "provider.interceptions",
+            "provider.recoveries",
+            "provider.blocks",
+            "provider.clearances"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "provider.rating_proxy",
+          "meaning": "4G+3A+1.5xG+1.2xA+.25SOT+.15chances+.08def_actions+.20saves+.70goals_prevented-.30goals_conceded-.10dispossessed",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.goals",
+            "provider.assists",
+            "provider.xg",
+            "provider.xa",
+            "provider.shots_on_target",
+            "provider.chances_created",
+            "provider.def_actions",
+            "provider.saves",
+            "provider.goals_prevented",
+            "provider.goals_conceded",
+            "provider.dispossessed"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "name": "Historiske præstationsfunktioner",
+      "source": "scripts/run_v4_performance_rating_experiment.py",
+      "variables": [
+        {
+          "id": "perf_hist_n",
+          "meaning": "Number of last up to 3 pre-cutoff played provider observations",
+          "unit": "count",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_minutes",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.minutes_played"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_minutes",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.minutes_played"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_goal_assist",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.goal_assist"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_goal_assist",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.goal_assist"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_xgi",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.xgi"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_xgi",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.xgi"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_sot",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.shots_on_target"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_sot",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.shots_on_target"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_chances",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.chances_created"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_chances",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.chances_created"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_dribbles",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.successful_dribbles"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_dribbles",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.successful_dribbles"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_def_actions",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.def_actions"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_def_actions",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.def_actions"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_pass_acc",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.accurate_passes_percent"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_pass_acc",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.accurate_passes_percent"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_gk_actions",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.saves"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_gk_actions",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.saves"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_goals_prevented",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.goals_prevented"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_goals_prevented",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.goals_prevented"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_goals_conceded",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.goals_conceded"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_goals_conceded",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.goals_conceded"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_dispossessed",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.dispossessed"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_dispossessed",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.dispossessed"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_rating_proxy",
+          "meaning": "Last known played provider observation, 0 if no history",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.rating_proxy"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_r3_rating_proxy",
+          "meaning": "Weighted average last up to 3 played provider observations, weights .25,.5,1, 0 if empty",
+          "unit": "source unit",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "provider.rating_proxy"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_rating_trend",
+          "meaning": "last minus recent3 rating proxy",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_rating_proxy",
+            "perf_r3_rating_proxy"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
+    },
+    {
+      "id": "role_pool",
+      "name": "Taktiske rollepriorer",
+      "source": "src/fpl_v1_1_model/role_event_priors.py",
+      "variables": [
+        {
+          "id": "role.q_slow",
+          "meaning": "Original predeadline role distribution, not final joint assignment",
+          "unit": "distribution",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "role.role_known",
+          "meaning": "Sum target role mass >0",
+          "unit": "bool",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "role.pooled_role_minutes",
+          "meaning": "Target role vector dot historical role exposure",
+          "unit": "min",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow",
+            "role.exposure"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "role.exposure",
+          "meaning": "Within position sum of historical q_r * minutes",
+          "unit": "min",
+          "origin": "derived",
+          "entity": "position_role",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow",
+            "minutes"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "goal_position_prior90",
+          "meaning": "90*sum event/sum minutes in position",
+          "unit": "events/90min",
+          "origin": "estimated",
+          "entity": "position",
+          "time": "dynamic",
+          "dependencies": [
+            "xg",
+            "minutes",
+            "pos"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "goal_role_prior90",
+          "meaning": "Target q-weighted role rates with 900-minute position shrinkage; broad fallback",
+          "unit": "events/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "goal_position_prior90",
+            "role.exposure",
+            "role.q_slow",
+            "xg"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "assist_position_prior90",
+          "meaning": "90*sum event/sum minutes in position",
+          "unit": "events/90min",
+          "origin": "estimated",
+          "entity": "position",
+          "time": "dynamic",
+          "dependencies": [
+            "xa",
+            "minutes",
+            "pos"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "assist_role_prior90",
+          "meaning": "Target q-weighted role rates with 900-minute position shrinkage; broad fallback",
+          "unit": "events/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "assist_position_prior90",
+            "role.exposure",
+            "role.q_slow",
+            "xa"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "dc_position_prior90",
+          "meaning": "90*sum event/sum minutes in position",
+          "unit": "events/90min",
+          "origin": "estimated",
+          "entity": "position",
+          "time": "dynamic",
+          "dependencies": [
+            "defcon_count",
+            "minutes",
+            "pos"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "dc_role_prior90",
+          "meaning": "Target q-weighted role rates with 900-minute position shrinkage; broad fallback",
+          "unit": "events/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "dc_position_prior90",
+            "role.exposure",
+            "role.q_slow",
+            "defcon_count"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "axis_cb",
+          "meaning": "Sum q_slow for RCB,CB,LCB",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "axis_fullback",
+          "meaning": "Sum q_slow for RB,LB",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "axis_wingback",
+          "meaning": "Sum q_slow for RWB,LWB",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "axis_dm",
+          "meaning": "Sum q_slow for RDM,DM,LDM",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "axis_cm",
+          "meaning": "Sum q_slow for RCM,CM,LCM",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "axis_attacking_mid",
+          "meaning": "Sum q_slow for CAM,RAM,LAM,RW,LW",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "axis_forward",
+          "meaning": "Sum q_slow for SS,ST",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
+    },
+    {
+      "id": "allocation",
+      "name": "Oprindelig og nonpenalty-allokering",
+      "source": "scripts/vfinal_replay_components.py",
+      "variables": [
+        {
+          "id": "attack.weighted_events",
+          "meaning": "Sum event*2^(-observation_lag/half_life)",
+          "unit": "events",
+          "origin": "derived",
+          "entity": "player_event",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "attack.weighted_minutes",
+          "meaning": "Sum minutes*2^(-observation_lag/half_life)",
+          "unit": "min",
+          "origin": "derived",
+          "entity": "player_event",
+          "time": "dynamic",
+          "dependencies": [
+            "minutes"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "attack.goal_role_adjusted_rate90",
+          "meaning": "Original rate + tau/(weighted_minutes+tau)*(role prior-position prior), clipped >=0",
+          "unit": "xG/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "goal_rate90",
+            "goal_role_prior90",
+            "goal_position_prior90",
+            "attack.weighted_minutes"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "attack.assist_role_adjusted_rate90",
+          "meaning": "Same role correction for assists",
+          "unit": "xA/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "assist_rate90",
+            "assist_role_prior90",
+            "assist_position_prior90",
+            "attack.weighted_minutes"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "attack.goal_share",
+          "meaning": "Normalize max(rate*control_xmins/90,1e-12)*exp(clip(Z beta,-4,4)) within team",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "attack.assist_share",
+          "meaning": "Same share formula for assist model",
+          "unit": "fraction",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "np.xg",
+          "meaning": "max(0,inclusive xG-.79*verified penalty attempts); residual below -.0051 rejects",
+          "unit": "xG",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "xg",
+            "attempts"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "np.inclusive_rate90",
+          "meaning": "NP policy's separately parameterized inclusive comparison rate",
+          "unit": "xG/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "np.nonpenalty_rate90",
+          "meaning": "Shrunk NP rate using NP role priors",
+          "unit": "xG/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "np.xg",
+            "minutes",
+            "role.q_slow"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "np.nonpenalty_role_prior90",
+          "meaning": "NP role-pool rate with 900 minute shrinkage",
+          "unit": "xG/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "np.xg",
+            "role.q_slow",
+            "minutes"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "np.ordinary_goal_factor",
+          "meaning": "NP/inclusive comparison rate, or 1 if inclusive zero; audit not applied to scorer weights",
+          "unit": "ratio",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "np.inclusive_rate90",
+            "np.nonpenalty_rate90"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
+    },
+    {
+      "id": "dc_calibration",
+      "name": "DefCon kalibrering",
+      "source": "scripts/vfinal_replay_components.py",
+      "variables": [
+        {
+          "id": "role_dc_rate90",
+          "meaning": "Position rate + shrinkage correction to role prior",
+          "unit": "actions/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "dc_rate90",
+            "dc_role_prior90",
+            "dc_position_prior90",
+            "attack.weighted_minutes"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "dc.mu_role",
+          "meaning": "control_xmins/90*role_dc_rate90*dc_opponent_factor",
+          "unit": "actions",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "control.expected_minutes",
+            "role_dc_rate90",
+            "dc_opponent_factor"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_def_actions__axis_cb",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_def_actions",
+            "axis_cb"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_def_actions__axis_fullback",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_def_actions",
+            "axis_fullback"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_def_actions__axis_wingback",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_def_actions",
+            "axis_wingback"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_def_actions__axis_dm",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_def_actions",
+            "axis_dm"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_def_actions__axis_cm",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_def_actions",
+            "axis_cm"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_def_actions__axis_attacking_mid",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_def_actions",
+            "axis_attacking_mid"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_def_actions__axis_forward",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_def_actions",
+            "axis_forward"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_minutes__axis_cb",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_minutes",
+            "axis_cb"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_minutes__axis_fullback",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_minutes",
+            "axis_fullback"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_minutes__axis_wingback",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_minutes",
+            "axis_wingback"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_minutes__axis_dm",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_minutes",
+            "axis_dm"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_minutes__axis_cm",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_minutes",
+            "axis_cm"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_minutes__axis_attacking_mid",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_minutes",
+            "axis_attacking_mid"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_minutes__axis_forward",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_minutes",
+            "axis_forward"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_rating_proxy__axis_cb",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_rating_proxy",
+            "axis_cb"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_rating_proxy__axis_fullback",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_rating_proxy",
+            "axis_fullback"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_rating_proxy__axis_wingback",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_rating_proxy",
+            "axis_wingback"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_rating_proxy__axis_dm",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_rating_proxy",
+            "axis_dm"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_rating_proxy__axis_cm",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_rating_proxy",
+            "axis_cm"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_rating_proxy__axis_attacking_mid",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_rating_proxy",
+            "axis_attacking_mid"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "perf_last_rating_proxy__axis_forward",
+          "meaning": "Product of performance feature and tactical axis",
+          "unit": "product",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "perf_last_rating_proxy",
+            "axis_forward"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "dc.mu_soft",
+          "meaning": "mu_role*exp(clip(Z beta,-3,3))",
+          "unit": "actions",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "dc.p_threshold",
+          "meaning": "NB2 survival at position threshold",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "dc.mu_soft",
+            "dc_alpha",
+            "pos"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "dc.p_cal",
+          "meaning": "sigmoid(.42313601432976405+1.470389050267706*logit(clip(p_threshold,1e-6,1-1e-6)))",
+          "unit": "probability",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "dc.p_threshold"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "dc.mu_cal",
+          "meaning": "Invert NB2 threshold probability at unchanged alpha via brentq; GK zero",
+          "unit": "actions",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": [
+            "dc.p_cal",
+            "dc_alpha",
+            "pos"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
+    },
+    {
+      "id": "keeper_detail",
+      "name": "SOT og keeper-funktioner",
+      "source": "src/fpl_v1_1_model/deadline_keeper.py",
+      "variables": [
+        {
+          "id": "keeper.attack_sot",
+          "meaning": "Weighted opponent SOT for; half-life 13 matches",
+          "unit": "shots/match",
+          "origin": "estimated",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": [
+            "shots_on_target"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "keeper.allow_sot",
+          "meaning": "Weighted defending team SOT conceded; half-life 20 matches",
+          "unit": "shots/match",
+          "origin": "estimated",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": [
+            "shots_on_target_conceded"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "keeper.attacker_home",
+          "meaning": "not defending was_home",
+          "unit": "bool",
+          "origin": "derived",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": [
+            "was_home"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "lambda_source_sot",
+          "meaning": "Clipped arithmetic blend times exp(intercept+home effect), .05..15",
+          "unit": "shots/match",
+          "origin": "estimated",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": [
+            "keeper.attack_sot",
+            "keeper.allow_sot",
+            "keeper.attacker_home"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
+    },
+    {
+      "id": "bps_raw",
+      "name": "Rå BPS observationsfelter",
+      "source": "scripts/build_verified_live_penalty_bps.py",
+      "variables": [
+        {
+          "id": "bps.raw.minutes_played",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.accurate_crosses",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.blocks",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.clearances",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.interceptions",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.recoveries",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.tackles_won",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.chances_created",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.successful_dribbles",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.was_fouled",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.shots_on_target",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.accurate_passes",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.accurate_passes_percent",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.big_chances_missed",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.fouls_committed",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.offsides",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.total_shots",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "bps.raw.dispossessed",
+          "meaning": "Verified BPS ledger source field; unknown values quarantined, sparse zero requires evidence",
+          "unit": "source unit",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
+    },
+    {
+      "id": "bps_history",
+      "name": "BPS-regressionsfeatures",
+      "source": "scripts/run_bps_background_experiment.py",
+      "variables": [
+        {
+          "id": "pos_GK",
+          "meaning": "Position indicator",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "pos_DEF",
+          "meaning": "Position indicator",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "pos_MID",
+          "meaning": "Position indicator",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "pos_FWD",
+          "meaning": "Position indicator",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_bg",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_n",
+          "meaning": "Count all prior ledger rows",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_cross",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_cbi",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_recovery",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_tackle",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_keypass",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_dribble",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_foulwon",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_sot",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_passbps",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "hist_negative",
+          "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
+          "unit": "scalar",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
+    },
+    {
+      "id": "own_goal",
+      "name": "Selvmålsfunktion",
+      "source": "scripts/vfinal_replay_components.py",
+      "variables": [
+        {
+          "id": "history.own_goals",
+          "meaning": "Observed own goals",
+          "unit": "count",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "og.position_prior90",
+          "meaning": "90*position own goals/position minutes, fallback 0",
+          "unit": "events/90min",
+          "origin": "estimated",
+          "entity": "position",
+          "time": "dynamic",
+          "dependencies": [
+            "history.own_goals",
+            "minutes",
+            "pos"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        },
+        {
+          "id": "og.rate90",
+          "meaning": "Shrunk unweighted individual own goals to position; tau=21511.019415095274",
+          "unit": "events/90min",
+          "origin": "estimated",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": [
+            "history.own_goals",
+            "minutes",
+            "og.position_prior90"
+          ],
+          "verification": "source definition inspected; archive parity pending"
+        }
+      ]
     }
   ],
   "parameters": {
@@ -1399,14 +3211,453 @@
       "DEF": 4,
       "MID": 1,
       "FWD": 0
-    }
+    },
+    "frozen_models": {
+      "attack": {
+        "source": "analysis/results/joint-component-recovery-v1/player_attack_fit.json",
+        "value": {
+          "goal": {
+            "recency_half_life": 14.301700060813651,
+            "current_season_position_prior_minutes_tau": 340.37043955522125
+          },
+          "assist": {
+            "recency_half_life": 28.106996692019756,
+            "current_season_position_prior_minutes_tau": 365.22361910394244
+          }
+        }
+      },
+      "dc": {
+        "source": "analysis/results/joint-component-recovery-v1/defcon_fit.json",
+        "value": {
+          "player_dc_half_life": 6,
+          "opponent_induced_half_life": 2,
+          "position_prior_minutes_tau": 29.763037559224358,
+          "opponent_factor_exponent_gamma": 0.3228390216376611,
+          "nb2_dispersion_alpha": {
+            "DEF": 1.6136326854524488,
+            "MID": 0.9017026562284318,
+            "FWD": 0.7194052759354805
+          },
+          "fit_nb_nll": 1.5121585414390286
+        }
+      },
+      "negative": {
+        "source": "analysis/results/joint-component-recovery-v1/negative_events_fit.json",
+        "value": {
+          "yellow_prior_minutes_tau": 2109.9293156319636,
+          "red_model": "current-season position rate (player-specific red rate not supported)",
+          "own_goal_prior_minutes_tau": 21511.019415095274,
+          "opponent_yellow_factor": false,
+          "reason": "Holdout log loss does not support the opponent factor; red player-specific tau hit the upper bound. Keep the simpler candidate until a future 2026/27 validation block."
+        }
+      },
+      "keeper": {
+        "source": "analysis/results/joint-team-keeper-recovery-v1/keeper_fit.json",
+        "value": {
+          "selected_sot": {
+            "model": "arithmetic",
+            "intercept": -0.10002352032825398,
+            "attacker_home_log_effect": 0.19535113383467356,
+            "opponent_sot_for_weight": 0.5110204859308015,
+            "team_sot_allowed_weight": 0.4889795140691985
+          },
+          "selected_save": {
+            "model": "sot_only",
+            "intercept": -0.6320693528824952,
+            "sot_exponent": 1.1551360695718156,
+            "attacker_home_log_effect": -0.02853638122077288
+          },
+          "selection_protocol": {
+            "train_seasons": [
+              "2022-23",
+              "2023-24"
+            ],
+            "validation_season": "2024-25",
+            "evaluation_season": "2025-26",
+            "holdout_caveat": "2025/26 was inspected during Phase 3G exploratory development before the final scripted freeze, so it is evaluation-only but not a never-seen blind holdout.",
+            "half_lives_fixed_not_tuned": {
+              "attack": 13,
+              "defence": 19.999999999999996
+            },
+            "min_history_matches": 5
+          }
+        }
+      },
+      "penalty": {
+        "source": "analysis/results/shared-penalty-model-20261005-v1/model_summary.json",
+        "value": {
+          "conversion_tau": 20,
+          "occurrence_tau": 20,
+          "p_keeper_save_given_miss": 0.7333333333333333,
+          "taker_half_life": 6
+        }
+      },
+      "bps": {
+        "source": "analysis/results/bps-background-20251005-v1/selection.json",
+        "value": {
+          "family": "role_recent_detail",
+          "half": 3,
+          "l2": 200,
+          "model": {
+            "coef": [
+              -0.6329940942256386,
+              0.4329964471316963,
+              0.2588983178839321,
+              -0.534798419455108,
+              0.07021037300776233,
+              0.38675479938501955,
+              -0.08773214783504305,
+              0.2962083382651382,
+              0.45537232280893036,
+              -0.2483575279953217,
+              -0.651865620025906,
+              0.4374966842709455,
+              -0.10104434475828544,
+              0.16224827889937377,
+              0.4567525280095567,
+              0.2389043824088977,
+              -0.17972528446638097,
+              0.05573157409113893,
+              0.2954558487470791,
+              0.7079289830736701,
+              -0.18770096377210593,
+              0.8605889281554749,
+              0.2439383749677169
+            ],
+            "cols": [
+              "pos_GK",
+              "pos_DEF",
+              "pos_MID",
+              "pos_FWD",
+              "axis_cb",
+              "axis_fullback",
+              "axis_wingback",
+              "axis_dm",
+              "axis_cm",
+              "axis_attacking_mid",
+              "axis_forward",
+              "hist_bg",
+              "hist_n",
+              "hist_cross",
+              "hist_cbi",
+              "hist_recovery",
+              "hist_tackle",
+              "hist_keypass",
+              "hist_dribble",
+              "hist_foulwon",
+              "hist_sot",
+              "hist_passbps",
+              "hist_negative"
+            ],
+            "intercept": 7.928494486254087,
+            "l2": 200,
+            "mean": [
+              0.07080673244341265,
+              0.3563551944283227,
+              0.4526987811955891,
+              0.12013929193267557,
+              0.1668473808860136,
+              0.12372024683741355,
+              0.04761503666013748,
+              0.10133067041867477,
+              0.11661587278283526,
+              0.22072270436873634,
+              0.1105537758001063,
+              8.099414136685754,
+              13.599535693557748,
+              0.5153832768787334,
+              1.3106973483792714,
+              0.8625357356454513,
+              2.426413647184093,
+              1.0053628653681408,
+              0.8413964050121449,
+              1.0386863052938833,
+              1.257094167403653,
+              1.6963563077675323,
+              -2.854511922247153
+            ],
+            "scale": [
+              0.2565017331015496,
+              0.47892188280791376,
+              0.4977575661902252,
+              0.3251243492367031,
+              0.3047992884926171,
+              0.24646990195085178,
+              0.12474081941671952,
+              0.197669246068792,
+              0.22064785596904044,
+              0.30265566910648883,
+              0.2412175739081184,
+              8.16163890884487,
+              4.251774381469453,
+              1.3445005216974106,
+              1.432432763973162,
+              0.7024536831971747,
+              4.5919330569477,
+              1.4404793795451778,
+              1.6108095472757527,
+              1.1463712245864024,
+              4.497577088504267,
+              1.7244113029075865,
+              5.526742438968946
+            ]
+          }
+        }
+      },
+      "bpsvar": {
+        "source": "analysis/results/bps-variance-calibration-20261005-v1/variance_fit.json",
+        "value": {
+          "development_nll": {
+            "global": 2.6886883592126654,
+            "position": 2.663416883202532
+          },
+          "global_sd90": 4.6618004949410325,
+          "n": 1723,
+          "position_sd90": {
+            "DEF": 4.563479405448506,
+            "FWD": 4.275298878529564,
+            "GK": 3.29318322963065,
+            "MID": 5.116086373286964
+          },
+          "residual_mean": -0.004265437817375916,
+          "residual_rmse": 3.844643732924091,
+          "selected": "position",
+          "tau_position": 80
+        }
+      },
+      "ga": {
+        "source": "analysis/results/soft-role-performance-allocation-20261005-v1/models.json",
+        "value": {
+          "assist": {
+            "coef": [
+              0.021297844448071344,
+              0.06936884165605532,
+              -0.030033198417250297,
+              -0.030249205352588272
+            ],
+            "columns": [
+              "perf_last_xgi",
+              "perf_last_chances",
+              "perf_last_dribbles",
+              "perf_last_pass_acc"
+            ],
+            "l2": 50,
+            "mean": [
+              0.08425161713918623,
+              0.3145610278372591,
+              0.2449678800856531,
+              36.845182012847964
+            ],
+            "scale": [
+              0.20663193093676824,
+              0.7528546458619899,
+              0.6638020307390616,
+              40.87885446427897
+            ]
+          },
+          "goal": {
+            "coef": [
+              0.02331904248501575,
+              0.06367397662306962,
+              -0.01595928851002625
+            ],
+            "columns": [
+              "perf_last_xgi",
+              "perf_last_sot",
+              "perf_last_goal_assist"
+            ],
+            "l2": 200,
+            "mean": [
+              0.08425161713918623,
+              0.14732334047109208,
+              0.08308351177730193
+            ],
+            "scale": [
+              0.20663193093676824,
+              0.4511801184729969,
+              0.3245037711993199
+            ]
+          }
+        }
+      },
+      "dc_model": {
+        "source": "analysis/results/soft-role-defcon-20261005-v1/model.json",
+        "value": {
+          "coef": [
+            0.02610602427662823,
+            -0.049401933755029194,
+            0.017513782556633894,
+            0.03271828208067635,
+            0.010573906763689977,
+            0.04882426284339825,
+            0.020564855489991374,
+            -0.006258616314949914,
+            0.004113316966411542,
+            0.017633909916690234,
+            0.0014562494236958848,
+            -0.004187952689940414,
+            -0.06917985721553746,
+            0.009242801680646196,
+            0.03681501202336744,
+            -0.026213038934347357,
+            -0.006231729267397163,
+            -0.019703167248559555,
+            -0.008540514659154152,
+            -0.016049311942853705,
+            -0.0007215606968197358,
+            -0.009475941960161912,
+            -0.011818925484626711,
+            -0.013008737485418167
+          ],
+          "columns": [
+            "perf_last_def_actions",
+            "perf_last_minutes",
+            "perf_last_rating_proxy",
+            "perf_last_def_actions__axis_cb",
+            "perf_last_def_actions__axis_fullback",
+            "perf_last_def_actions__axis_wingback",
+            "perf_last_def_actions__axis_dm",
+            "perf_last_def_actions__axis_cm",
+            "perf_last_def_actions__axis_attacking_mid",
+            "perf_last_def_actions__axis_forward",
+            "perf_last_minutes__axis_cb",
+            "perf_last_minutes__axis_fullback",
+            "perf_last_minutes__axis_wingback",
+            "perf_last_minutes__axis_dm",
+            "perf_last_minutes__axis_cm",
+            "perf_last_minutes__axis_attacking_mid",
+            "perf_last_minutes__axis_forward",
+            "perf_last_rating_proxy__axis_cb",
+            "perf_last_rating_proxy__axis_fullback",
+            "perf_last_rating_proxy__axis_wingback",
+            "perf_last_rating_proxy__axis_dm",
+            "perf_last_rating_proxy__axis_cm",
+            "perf_last_rating_proxy__axis_attacking_mid",
+            "perf_last_rating_proxy__axis_forward"
+          ],
+          "l2": 200,
+          "mean": [
+            3.486081370449679,
+            35.929550321199144,
+            0.7716129555563183,
+            0.885017256829559,
+            0.47941818347575826,
+            0.1813953575421202,
+            0.34498497182424176,
+            0.3962721201722721,
+            0.5399802104463954,
+            0.1684351117010866,
+            7.135189303968778,
+            4.574755162686043,
+            1.8377014915801833,
+            3.364988789170539,
+            3.859980220483899,
+            7.111113381193753,
+            2.940896918582739,
+            0.11652171692248484,
+            0.07528357765890523,
+            0.04472882408676456,
+            0.07643172202587713,
+            0.09763570246144607,
+            0.20238756506748892,
+            0.09772936171450641
+          ],
+          "scale": [
+            4.724726412869118,
+            39.5811253822009,
+            1.612759627717481,
+            2.8387739022449554,
+            1.7136654332170087,
+            0.8264800492635404,
+            1.306254765438634,
+            1.399721545467044,
+            1.3460163094960191,
+            0.5871819206799372,
+            19.99006571420593,
+            14.601990938047,
+            7.452734181869519,
+            11.055744419698701,
+            12.155762434095479,
+            16.91000078220739,
+            10.936574970317611,
+            0.43557994009613066,
+            0.29181248628058354,
+            0.30850946743966245,
+            0.44146023699847614,
+            0.49507719906549946,
+            0.7975905838292947,
+            0.620549109089594
+          ]
+        }
+      },
+      "dc_cal": {
+        "source": "analysis/results/defcon-threshold-finalist-20261005-v1/selection.json",
+        "value": {
+          "baseline_event_rate": 0.05931477516059957,
+          "baseline_mean_p": 0.0607261401705278,
+          "model": {
+            "coef": [
+              0.42313601432976405,
+              1.470389050267706
+            ],
+            "mode": "global"
+          },
+          "selected": "global",
+          "selected_oof_mean_p": 0.0575642911194658
+        }
+      },
+      "np": {
+        "source": "analysis/results/nonpenalty-goal-head-20261023/final-v2/model.json",
+        "value": {
+          "version": "nonpenalty-goal-head-v1",
+          "attack": {
+            "goal": {
+              "recency_half_life": 11.483267688643744,
+              "current_season_position_prior_minutes_tau": 592.7757058757786
+            }
+          },
+          "allocation": {
+            "columns": [
+              "np_last_xg",
+              "np_recent3_xg"
+            ],
+            "l2": 200,
+            "coef": [
+              0.048255999583686746,
+              0.006768952046550309
+            ],
+            "mean": [
+              0.046271948608137194,
+              0.04510900377281558
+            ],
+            "scale": [
+              0.14658130924351098,
+              0.11069358215050797
+            ]
+          },
+          "training_rows": 4670,
+          "training_min_gw": 16,
+          "training_max_gw": 21,
+          "original_attack_loss": 0.10511771368195708,
+          "fitted_attack_loss": 0.10500293306088174,
+          "production_changed": false
+        }
+      }
+    },
+    "role_tau_minutes": 900,
+    "red_prior_minutes_tau_runtime": 1000000000,
+    "penalty_xg": 0.79,
+    "draws": 400,
+    "seed_base": 93000000
   },
   "limitations": [
-    "Field dependencies not yet validated; null means unknown, not no dependencies.",
-    "Shared identifiers proposed for reconciliation with MM after Codex finishes. No MM files changed.",
-    "Active B conserved events differ from legacy joint_simulator; do not merge semantics.",
-    "Own goal / penalty attacking-touch assists and causal red card removal not modeled in B event process.",
-    "Exact frozen model parameter files, NP feature definitions, rate→weight adapter, keeper and BPS mathematics pending."
+    "Raw provider source mappings and live BPS final ledger transformation not fully traced; source-unit placeholders remain.",
+    "Field dependency graph incomplete; null means unknown, not no dependencies.",
+    "Original role q distribution must reconcile with MM original role history, not final tactical assignment.",
+    "Original inclusive goal allocator remains relevant for penalty fallback, B ordinary goal weights use separate NP coefficients.",
+    "Card probabilities and own-goal probabilities depend on control exposure and are applied conditional on simulated appearance; preserve current semantics, do not optimize.",
+    "Penalty-winner and own-goal assist rates and causal dismissal exit not modeled.",
+    "Active policy invocation and field output contract need final workflow trace and archived parity."
   ],
   "research_backlog": [
     "After infrastructure: compare shared performance/attack observations between MM and PM; no optimization now."
