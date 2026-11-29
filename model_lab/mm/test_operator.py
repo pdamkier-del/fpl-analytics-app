@@ -9,11 +9,13 @@ from model_lab.catalog import load_public_library
 from model_lab.mm.adapter import Scenario, assert_runtime, prepare_kernel
 
 FROZEN = os.environ.get('FPL_FROZEN_MM')
+MANAGER = os.environ.get('FPL_TS_RUNTIME')
 pytestmark = pytest.mark.skipif(not FROZEN, reason='requires pristine pinned MM checkout')
 
 
+@pytest.mark.skipif(not MANAGER, reason='requires the pinned TS checkout for the joint graph')
 def test_catalogue_graph_closure_and_unknowns():
-    catalogue = load_public_library(FROZEN)
+    catalogue = load_public_library(FROZEN, MANAGER)
     variables = {row['id']: row for row in catalogue['variables'] if 'mm' in row['model_groups']}
     assert len(variables) == 268
     assert 'pr9.p' in variables['minute_pmf']['indirect_dependencies']

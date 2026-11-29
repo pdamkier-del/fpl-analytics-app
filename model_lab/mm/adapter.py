@@ -49,13 +49,18 @@ class Scenario:
         return self.base_seed + self.ordinal
 
 
-def assert_runtime(root):
-    # Numerical dependencies are loaded from an explicitly selected clean git checkout.
+def check_checkout(root):
     root = Path(root).resolve()
     def git(*args):
         return subprocess.check_output(['git', '-C', str(root), *args], text=True).strip()
     if git('rev-parse', 'HEAD') != REVISION or git('status', '--porcelain', '--untracked-files=all', '--', 'src', 'scripts', 'model'):
         raise ValueError('A pristine checkout of the frozen numerical revision is required')
+    return root
+
+
+def assert_runtime(root):
+    # Numerical dependencies are loaded from an explicitly selected clean git checkout.
+    root = check_checkout(root)
     for module in ('fpl_v1_1_model', 'run_joint_gk_preview', 'b_chain_contract', 'gk_joint_bridge'):
         loaded = sys.modules.get(module)
         if loaded is not None:

@@ -1,4 +1,4 @@
-# MM og PM i Model Lab
+# MM, PM og TS i Model Lab
 
 Biblioteket beskriver den aktive B-minut- og pointkæde ved `161b67b6fb8786a38e78c245b92a03ad841575d8`. Versionsstyrede definitioner, direkte afhængigheder, tidslag, parametre og forskningsspørgsmål ligger i `mm/catalog.json`. `mm/operator.json` beskriver stadierne og den frosne kontrakt. Værktøjet afleder indirekte input, kildefunktionsindeks og en offentlig biblioteksvisning fra de samme poster. P, Q, S og C er kvalificeret pr. stadium. Taktisk rolle-q og målmandsreservevægt har egne identiteter.
 
@@ -22,6 +22,7 @@ Med Python 3.12, den frosne revisions `requirements-model-checkpoint.txt` og `py
 
 ```sh
 FROZEN=/path/to/frozen-161b67b6
+MANAGER_RUNTIME=/path/to/b-manager-5984798a
 LAB_TMP=/path/to/model-lab-work
 TAG=fpl-replay-input-2026-27-gw13-b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164
 gh release download "$TAG" --repo pdamkier-del/fpl-analytics-app --dir "$LAB_TMP"
@@ -32,7 +33,7 @@ python "$FROZEN/scripts/restore_core_checkpoint.py" --out "$LAB_TMP/origin/work/
 export PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 export OPENBLAS_CORETYPE=NEHALEM TZ=UTC
 export NPY_DISABLE_CPU_FEATURES=AVX,AVX2,FMA3,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL
-FPL_FROZEN_MM="$FROZEN" python -m pytest -q model_lab/mm/test_operator.py model_lab/pm/test_pm_operator.py
+FPL_FROZEN_MM="$FROZEN" FPL_TS_RUNTIME="$MANAGER_RUNTIME" python -m pytest -q model_lab/mm/test_operator.py model_lab/pm/test_pm_operator.py
 python -m model_lab.mm.conformance --frozen "$FROZEN" --release "$LAB_TMP/release" \
   --companion "$LAB_TMP/companion" --out "$LAB_TMP/archive-check.json"
 python -m model_lab.pm.replay --frozen "$FROZEN" --release "$LAB_TMP/release" \
@@ -47,7 +48,7 @@ Biblioteket validerer samtlige kildeankre mod den frosne checkout og kontrollere
 
 ```sh
 mkdir -p "$LAB_TMP/site"
-python -m model_lab.catalog --frozen "$FROZEN" --out "$LAB_TMP/library.json"
+python -m model_lab.catalog --frozen "$FROZEN" --manager-runtime "$MANAGER_RUNTIME" --out "$LAB_TMP/library.json"
 npm install --prefix "$LAB_TMP/math" --cache "$LAB_TMP/npm-cache" --ignore-scripts katex@0.16.27
 NODE_PATH="$LAB_TMP/math/node_modules" node model_lab/site/build.cjs "$LAB_TMP/library.json" "$LAB_TMP/site"
 python -m http.server 18081 --bind 127.0.0.1 --directory "$LAB_TMP/site"
@@ -55,13 +56,43 @@ python -m http.server 18081 --bind 127.0.0.1 --directory "$LAB_TMP/site"
 
 Kør `node model_lab/site/test.cjs` med Playwright på `NODE_PATH`. Sæt `BROWSER_PATH` hvis Chromium har en anden sti. `LAB_URL` kan pege på den publicerede rute. Testen kontrollerer desktop, mobil, søgning, gruppe/type, MathML, grafnavigation, kildeankre, ukendte poster, paneler, sidebredde og GET-only-adfærd.
 
-Model Lab ligger under `app/model-lab/` på Pages-branchen med ruterne `/model-lab/mm/` og `/model-lab/pm/`. Alle ruter bruger samme CSS, JavaScript og JSON-eksport. Den tidligere lokale Model Lab-side med skrivende backend-kald har en separat rute. Den nye publicering følger den eksisterende Pages-workflows release- og freshness-kontroller.
+Model Lab ligger under `app/model-lab/` på Pages-branchen med ruterne `/model-lab/mm/`, `/model-lab/pm/` og `/model-lab/ts/`. Alle ruter bruger samme CSS, JavaScript og JSON-eksport. Den tidligere lokale Model Lab-side med skrivende backend-kald har en separat rute. Den nye publicering følger den eksisterende Pages-workflows release- og freshness-kontroller.
 
 
 ## PM-resultat og katalogdækning
 
-PM har 301 opslag i 24 grupper og 13 beregningsstadier. Der er 11 frosne parameterfiler med verificerede paths, checksums og valgte værdier. MM har 268 opslag og 16 stadier. Den fælles graf har 515 entydige definitioner og 1.801 direkte afhængigheder. 70 definitioner er fælles, herunder otte matematiske funktioner. Fem definitioner er eksplicit ukendte på tværs af bibliotekerne. [Fælles bibliotek](shared.json) · [PM-katalog](pm/catalog.json)
+Før TS-integrationen havde PM 301 opslag i 24 grupper og 13 beregningsstadier. Der er 11 frosne parameterfiler med verificerede paths, checksums og valgte værdier. MM har 268 opslag og 16 stadier. Grafen for MM/PM havde 515 entydige definitioner og 1.801 direkte afhængigheder. 70 definitioner var fælles, herunder otte matematiske funktioner. Fem definitioner var eksplicit ukendte på tværs af bibliotekerne. [Fælles bibliotek](shared.json) · [PM-katalog](pm/catalog.json)
 
 På alle 60 originalkampe var den frosne runner og PM-adapteren eksakt ens på 30 deltager-, hændelses- og scorefelter i 24.000 kampscenarier og 1.665.600 spillertræk inklusive målmandspuljen. Identiteten dækker tidslinjer, ordnede mål, assists, straffehændelser, redninger, DefCon, kort, selvmål, clean sheets, BPS, bonus og pointkomponenter. Alle 4.044 arkiverede spiller–kamp-rækker og deres minut-/pointvektorer matchede med nul afvigelse. Den direkte og adapterbaserede kørsel tog henholdsvis 272,5 og 296,8 sekunder i denne kontrol med hændelsesregistrering. [PM-kvittering](pm/replay-evidence.json) · [Fælles komposition](composition-gw13.json)
 
 MM/PM-kørslen genberegner PR9, taktisk tildeling, målmandsvalg, minutprocessen og den frosne fælles kamp- og pointkernel. Holdintensiteter, individuelle rater, strafparametre, BPS-baggrund, de oprindelige MM-eksponeringer og færdige nonpenalty-vægte anvendes fra den originale arkiverede origin. Kataloget følger upstream-estimaterne til kilderne. Paritetstesten træner dem ikke igen. Eksakte rå BPS-/providerobservationer ud over inputkapslen ville kræve det fulde originale kildesnapshot til rådata-rebuild. [Inputkvittering](pm/input-archive.json)
+
+## TS, komposition og kildegrænser
+
+221 TS-poster i 16 grupper dækker alle 160 oprindelige poster fra `277856ce`, herunder de 122 uden eksplicit afhængighedsstatus. Kortlægningen bevarer de oprindelige IDs i `inventory_mapping`. Én arkivdefinition er eksplicit ukendt for den aktuelle origin. Den samlede graf har 729 entydige definitioner, 2.295 direkte afhængigheder og 43 stadier. 82 definitioner er fælles, herunder 18 matematiske funktioner. De 303 PM-poster omfatter nu to referencer til de fælles ugentlige point- og minutvektorer. MM's 268 poster og den underliggende fixture-tidslinje er bevaret. Ugesummerne bevarer samme draw-indeks og summeres over kampene i en GW. TS' element-ID og fastlåste pris, den kanoniske spiller-UUID og historiske kilders positionskode har særskilte identiteter. [TS-katalog](ts/catalog.json) · [Fælles bibliotek](shared.json)
+
+Den fastlåste forecastkæde ligger ved `161b67b6fb8786a38e78c245b92a03ad841575d8`. B-managerens aktive reference er `5984798ac567340f9693c489c24b08f7f0e7d26a`. Adapterne bruger de eksisterende operatorer med identiske inputs. Registreringen indeholder TS v3, v4.1, B-scoreren, FH, WC, BB, TC v2, chipkoordinatoren, WC/BB-opfølgningen, afregneren og tilstandsovergangen. TS v3 bruger rho 0,60. v4.1 bruger rho 0,90 i objektivfunktion og beam-rangering, mens kandidatlisten anvender 0,60 i begge arme. B scorer lovlige outfield-autosubs med fælles subset-feasibilitet pr. draw. Den historiske afregner bruger sekventielle udskiftninger i nomineret rækkefølge. Begge har særskilte katalogidentiteter. [Operatorregister](ts/operator.json) · [Komposition](ts/composition-gw13.json)
+
+GW13–18-replayet bruger originale ugentlige PM/MM-vektorer, officielle snapshotpriser og to lovlige syntetiske starttilstande. Den oprindelige kode og adapteren sammenlignes med eksakt strukturel og numerisk lighed. Den aktuelle beregningsklokke `computed_at` er udeladt fra sammenligningen. Begge arme matcher opstilling, bænk, kaptajn, vice, score, overførsler, hits, bank, FT og hele stien. Den svage starttrup giver 13 transfers og 32 hitpoint i TS v3, samt 14 og 36 i v4.1. Fra det andet hold ruller begge i GW13 og GW14. Wildcard og Free Hit gav identiske hold og chipværdier, og den eksisterende WC/BB-opfølgning valgte GW14. En separat afregningsregression anvender checksumverificerede GW13-udfald fra 2025/26 med et syntetisk nomineret hold. De 1.200 afregningskontroller i GW13–18-kørslen bruger 400 **simulerede** spillerudfald og tre chipregler. [TS-replaykvittering](ts/replay-evidence.json)
+
+Den fulde TC-paritet afventer verificerede originale vFinal-samples for GW13–19 og en kvittering med matchende cutoff og checksums. Prognose-Releasen, det permanente inputarkiv og den oprindelige publiceringsrevision har ingen matchende TC-kvittering eller fuld sampleserie. FH og WC anvender de eksisterende SciPy/HiGHS-grænser på henholdsvis 25 og 8 sekunder pr. kald. En gyldig incumbent kan derfor afhænge af solver og maskine, selv om gentagelsen på den testede Python 3.12, NumPy 2.3.5, SciPy 1.17.0 og pandas 2.2.3 var eksakt. Replayet holder priser faste gennem den hypotetiske sti og bruger original cutoff i workerens deadlinekontrol uden at ændre forecast eller skabe før-deadline-observationer. Kun vedvarende tilstand for første handling kan videreføres. [Original forecast-release](https://github.com/pdamkier-del/fpl-analytics-app/releases/tag/fpl-forecast-2026-27-gw13-b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164) · [Præregistreret prospektiv protokol](https://github.com/pdamkier-del/fpl-analytics-app/pull/66)
+
+Det fremtidige private kompositionskald anvender det eksisterende Neon-register under `model_lab` med manuel autorisation og ejerisolation. Det gemmer verificerede, tilladte state-felter separat og refererer til de oprindelige forecast- og inputchecksums. Isolation og dubletbeskyttelse testes i midlertidig PostgreSQL. Produktion og observation vælger fortsat deres eksisterende operatorkontrakter.
+
+### Reproducer TS
+
+Kør TS i en separat Python-proces fra MM/PM, fordi de benytter hver sin fastlåste checkout og delvist samme Python-modulnavne. Brug det eksisterende permanente forecast og inputarkiv.
+
+```sh
+git worktree add --detach "$MANAGER_RUNTIME" 5984798ac567340f9693c489c24b08f7f0e7d26a
+PYTHONHASHSEED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m model_lab.ts.replay \
+  --manager-runtime "$MANAGER_RUNTIME" --release "$LAB_TMP/release" \
+  --inputs "$LAB_TMP/gw13-original-public-b-inputs.zip" --out "$LAB_TMP/ts-replay.json"
+python -m model_lab.ts.composition --manager-runtime "$MANAGER_RUNTIME" \
+  --release "$LAB_TMP/release" --out "$LAB_TMP/ts-composition.json"
+cmp "$LAB_TMP/ts-composition.json" model_lab/ts/composition-gw13.json
+FPL_FROZEN_MM="$FROZEN" FPL_TS_RUNTIME="$MANAGER_RUNTIME" FPL_MODEL_LAB_FORECAST_RELEASE="$LAB_TMP/release" \
+  python -m pytest -q model_lab/ts/test_ts_operator.py
+```
+
+Brug ved databasetesten `FPL_TEST_POSTGRES_URL` til en midlertidig lokal PostgreSQL og installer psycopg fra den fastlåste servicekontrakt. Sammenlign replaykvitteringernes alle felter bortset fra køretiderne. [Databasens eksisterende kontrakt](https://github.com/pdamkier-del/fpl-analytics-app/blob/5984798ac567340f9693c489c24b08f7f0e7d26a/service/neon_private_archive.py)
