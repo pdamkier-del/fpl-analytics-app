@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Undersøg FPL Analytics’ fælles minut- og pointmodeller, variable og kilder.">
+  <meta name="description" content="Undersøg FPL Analytics’ minutmodel, pointmodel og transferstrategier.">
   <title>Model Lab · FPL Analytics</title>
   <link rel="stylesheet" href="./lab.css">
   <script defer src="./lab.js"></script>
@@ -16,13 +16,14 @@
   </header>
   <main class="shell">
     <div class="page-header">
-      <div><h1 id="lab-title">Model Lab</h1><p id="lab-description">Undersøg beregningerne fra historiske observationer til fælles FPL-point.</p></div>
+      <div><h1 id="lab-title">Model Lab</h1><p id="lab-description">Følg beregningerne fra historiske observationer og fælles FPL-point til en transferanbefaling.</p></div>
       <a class="revision" id="revision" hidden>Frossen kilde</a>
     </div>
     <nav class="scope-nav" aria-label="Biblioteker">
       <a href="./">Forside</a>
       <a href="./mm/">MM</a>
       <a href="./pm/">PM</a>
+      <a href="./ts/">TS</a>
       <a href="./?view=shared">Fælles variabler</a>
     </nav>
     <nav class="sections" aria-label="Katalogvisning">
@@ -30,6 +31,7 @@
       <button type="button" data-view="operator">Operatorer</button>
       <button type="button" data-view="functions">Funktioner</button>
       <button type="button" data-view="parameters">Parametre</button>
+      <button type="button" data-view="composition">Komposition</button>
       <button type="button" data-view="evidence">Verifikation</button>
       <button type="button" data-view="research">Forskningslog</button>
     </nav>

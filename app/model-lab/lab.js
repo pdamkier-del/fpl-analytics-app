@@ -18,7 +18,7 @@ const labels = Object.freeze({
   player: 'Spiller', observed_player_fixture: 'Observeret spiller–kamp', player_fixture: 'Spiller–kamp',
   team_fixture: 'Hold–kamp', player_role: 'Spiller–rolle', fixture: 'Kamp', forecast_origin: 'Forecast-origin',
   dataset: 'Datasæt', function: 'Funktion', event: 'Hændelse', definition: 'Matematisk definition',
-  active: 'Aktiv', diagnostic: 'Diagnostik', legacy_diagnostic: 'Historisk diagnostik',
+  active: 'Aktiv', decision: 'Besluttet', simulated: 'Simuleret', diagnostic: 'Diagnostik', legacy_diagnostic: 'Historisk diagnostik',
   optional_inactive: 'Valgfri, inaktiv', unsupported: 'Ukendt eller utilgængelig', frozen: 'Frossen',
 });
 const display = (value) => labels[value] || value || 'Ukendt';
@@ -44,7 +44,7 @@ function link(label, href) {
   return node;
 }
 function sourceLink(source) {
-  const url = new URL(repository + '/blob/' + library.source_revision + '/' + source.file);
+  const url = new URL(repository + '/blob/' + (source.revision || library.source_revision) + '/' + source.file);
   url.hash = 'L' + source.lines[0] + '-L' + source.lines[1];
   return link(source.file + ' · ' + source.symbol, url.href);
 }
@@ -179,13 +179,18 @@ function operatorView() {
   const selected = library.operators.filter((row) => ['all', 'shared'].includes(state.scope) || row.id.startsWith(state.scope + '.'));
   const panels = selected.map((operator) => {
     const stages = operator.stages.map((stage) => {
-      const source = {file: stage.source, symbol: stage.symbol, lines: stage.lines};
+      const source = {file: stage.source, symbol: stage.symbol, lines: stage.lines, revision: stage.revision};
       return append(element('details'), element('summary', stage.label),
         element('p', stage.definition), append(element('p', undefined, 'source'), sourceLink(source)),
+        ...(stage.typed_inputs || []).map((row) => element('p', row.name + ' · ' + row.type + ' · ' + row.contract)),
         ...stage.outputs.map((id) => toggleButton(id, () => openEntry(id), 'graph-button')));
     });
-    return contextPanel((operator.id.startsWith('mm.') ? 'MM' : 'PM') + '-operator',
-      element('p', operator.id + '@' + operator.version), ...stages);
+    const versions = (operator.components || []).map((row) => append(element('li'),
+      element('code', row.id + '@' + row.version),
+      element('span', Object.entries(row.parameters).map(([key, value]) => key + ' ' + value).join(' · '))));
+    return contextPanel(operator.id.split('.')[0].toUpperCase() + '-operator',
+      element('p', operator.id + '@' + operator.version),
+      ...(versions.length ? [append(element('ul', undefined, 'rows'), ...versions)] : []), ...stages);
   });
   const constraints = library.constraints.map((constraint) => append(element('details'),
     element('summary', constraint.definition),
@@ -219,13 +224,33 @@ function homeView() {
   const destinations = [
     ['MM · Minutmodellen', 'Fælles startopstillinger og fysiske minutfordelinger.', 'mm/'],
     ['PM · Pointmodellen', 'Mål, assists, redninger, forsvarsaktioner og fælles pointtræk.', 'pm/'],
-    ['Fælles variabelbibliotek', 'Identiteter, observationer og afledte variable på tværs af MM og PM.', '?view=shared'],
+    ['TS · Transferstrategier', 'TS v3 og v4.1, opstillinger, transferøkonomi og chipvurdering.', 'ts/'],
+    ['Fælles variabelbibliotek', 'Identiteter, observationer og afledte variable på tværs af modellerne.', '?view=shared'],
     ['Fælles funktionsbibliotek', 'Vægtning, shrinkage, standardisering og sandsynligheder.', '?view=functions'],
     ['Operatorbibliotek', 'Frosne operatorkontrakter, delkomponenter og matematiske begrænsninger.', '?view=operator'],
+    ['Samlet komposition', 'Følg MM → PM → TS fra original prognose til anbefalet handling.', '?view=composition'],
     ['Forskningslog', 'Åbne spørgsmål om data og modelstruktur.', '?view=research'],
+    ['Reproduktionskvitteringer', 'Originale arkiver, replaydækning og kendte datamangler.', '?view=evidence'],
   ];
   return [append(element('div', undefined, 'destinations'), ...destinations.map(([title, description, href]) =>
     contextPanel(title, element('p', description), link('Åbn ' + title, root + href))))];
+}
+function compositionView() {
+  const current = library.compositions.at(-1);
+  return [
+    contextPanel('MM → PM → TS → anbefaling',
+      ...current.flow.map((step) => append(element('details'), element('summary', step.id.toUpperCase()),
+        rowList([['Input', step.input], ['Output', step.output]]),
+        toggleButton(step.entry, () => openEntry(step.entry), 'graph-button')))),
+    contextPanel('Originale input', rowList([
+      ['Informations-cutoff', current.information_cutoff],
+      ['Scenariekontrakt', current.scenario_configuration.version + ' · ' + current.scenario_configuration.draws + ' træk'],
+      ['Prognose', current.forecast_sha256],
+      ['Manager', current.external_inputs.manager.rule],
+      ['Starttilstandens checksum', current.external_inputs.manager.sha256],
+      ['Kompositionens checksum', current.composition_sha256],
+    ])),
+  ];
 }
 function evidenceView() {
   const receipt = library.evidence;
@@ -239,6 +264,7 @@ function evidenceView() {
     ['Største afvigelse i betinget minutberegning', receipt.pmf_internal_max_abs.conditional_mean.toExponential(3)],
   ];
   const coverage = library.statistics;
+  const ts = library.ts_replay;
   return [
     contextPanel('Verificeret GW13-arkiv', rowList(measurements),
       link('Original forecast og kvittering', repository + '/releases/tag/' + receipt.forecast_reference)),
@@ -248,6 +274,13 @@ function evidenceView() {
       ['Identiske deltager-, hændelses- og scorefelter', count.format(library.pm_replay.pm.identical_fields)],
       ['Største arkivafvigelse', String(Math.max(...Object.values(library.pm_replay.pm.archived_max_abs)))],
     ]), link('Permanent originalt inputarkiv', repository + '/releases/tag/' + library.input_archive.release_tag)),
+    contextPanel('TS og managerbeslutninger', rowList([
+      ['TS v3 · målscore', String(ts.cases.ts_v3.objective)],
+      ['TS v4.1 · målscore', String(ts.cases.ts_v4_1.objective)],
+      ['Autosub-træk kontrolleret', count.format(ts.active_autosub_draws)],
+      ['Afregningskontroller fra arkiverede simulerede træk', count.format(ts.historical_scorer_draw_checks)],
+      ['TC', 'Originale full-half scenarier og matchende kvittering mangler for denne origin'],
+    ]), element('p', 'Begge arme bruger samme syntetiske starttilstand og originale PM-scenarier. Målscorerne har forskellige vægte.')),
     contextPanel('Katalogets dækning',
       element('p', count.format(coverage.status.source_verified) + ' kildeverificerede poster og '
         + count.format(coverage.status.unknown) + ' ukendte. ' + coverage.stages + ' beregningsstadier.')),
@@ -276,7 +309,7 @@ function openView(name) {
   if (name === 'variables') drawResults();
   else {
     const views = {home: homeView, operator: operatorView, functions: functionsView, parameters: parametersView,
-      evidence: evidenceView, research: researchView};
+      evidence: evidenceView, research: researchView, composition: compositionView};
     $('other').replaceChildren(...views[name]());
   }
 }
@@ -316,14 +349,16 @@ async function load() {
     drawResults();
   });
   for (const tab of document.querySelectorAll('[data-view]')) tab.addEventListener('click', () => openView(tab.dataset.view));
-  $('revision').href = repository + '/tree/' + library.source_revision;
-  $('revision').textContent = 'Kilde ' + library.source_revision.slice(0, 8) + ' ↗';
+  const revision = state.scope === 'ts' ? library.manager_revision : library.source_revision;
+  $('revision').href = repository + '/tree/' + revision;
+  $('revision').textContent = 'Kilde ' + revision.slice(0, 8) + ' ↗';
   $('revision').hidden = false;
   $('load').hidden = true;
   const content = {
     mm: ['Minutmodellen', 'Fra kendte kampdata til fælles startopstillinger og spilleres minutfordelinger.', 'minute_pmf'],
     pm: ['Pointmodellen', 'Fra fælles minutter og kamphændelser til FPL-point, bonus og scenarier.', 'pm.xPts'],
-    shared: ['Fælles variabelbibliotek', 'Definitioner med samme betydning og enhed i MM og PM.', 'math.shrinkage'],
+    ts: ['Transferstrategier', 'Oprindelige transferstier, opstillinger og chipberegninger fra den fælles prognose.', 'ts.recommended_action'],
+    shared: ['Fælles variabelbibliotek', 'Definitioner med samme betydning og enhed på tværs af modellerne.', 'math.shrinkage'],
   }[state.scope];
   if (content) {
     const [title, description, selection] = content;
