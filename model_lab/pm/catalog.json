@@ -1,0 +1,1414 @@
+{
+  "schema": "fpl.pm.catalog/0.1",
+  "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
+  "scope": "Frozen vFinal plus active B conserved-event and nonpenalty adapters; partial inventory, not executable",
+  "groups": [
+    {
+      "id": "shared",
+      "name": "Fælles MM/PM identitet og historik",
+      "source": "src/fpl_v1_1_model/deadline_components.py",
+      "variables": [
+        {
+          "id": "player_uuid",
+          "meaning": "Kanonisk spilleridentitet",
+          "unit": "id",
+          "origin": "observed",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "fixture_uuid",
+          "meaning": "Kampidentitet",
+          "unit": "id",
+          "origin": "observed",
+          "entity": "fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "team_id",
+          "meaning": "Klubidentitet",
+          "unit": "id",
+          "origin": "observed",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "opponent_team_id",
+          "meaning": "Modstander i kampen",
+          "unit": "id",
+          "origin": "derived",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pos",
+          "meaning": "FPL-position",
+          "unit": "category",
+          "origin": "observed",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "season",
+          "meaning": "Sæson",
+          "unit": "id",
+          "origin": "observed",
+          "entity": "season",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "cutoff",
+          "meaning": "Informationsgrænse",
+          "unit": "UTC",
+          "origin": "observed",
+          "entity": "forecast",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "available_at",
+          "meaning": "Observationens kendt-tid",
+          "unit": "UTC",
+          "origin": "observed",
+          "entity": "observation",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "kickoff_at",
+          "meaning": "Kampstart",
+          "unit": "UTC",
+          "origin": "observed",
+          "entity": "fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "gw",
+          "meaning": "Gameweek",
+          "unit": "index",
+          "origin": "observed",
+          "entity": "fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "minutes",
+          "meaning": "Historiske minutter",
+          "unit": "min",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "was_home",
+          "meaning": "Hjemmebaneindikator",
+          "unit": "bool",
+          "origin": "observed",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "evidence_at",
+          "meaning": "Roster evidence clock",
+          "unit": "UTC",
+          "origin": "observed",
+          "entity": "forecast",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "Historiske event-observationer",
+      "source": "src/fpl_v1_1_model/deadline_components.py",
+      "variables": [
+        {
+          "id": "xg",
+          "meaning": "Observeret xG",
+          "unit": "expected goals",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "xa",
+          "meaning": "Observeret xA",
+          "unit": "expected assists",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "defcon_count",
+          "meaning": "Defensive actions according to source",
+          "unit": "count",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "yellow_cards",
+          "meaning": "Observerede gule kort",
+          "unit": "count",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "fpl_red_cards",
+          "meaning": "Observerede FPL røde kort",
+          "unit": "count",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "mm_boundary",
+      "name": "MM→PM: adskilte eksponeringsstadier",
+      "source": "src/fpl_v1_1_model/joint_simulator.py",
+      "variables": [
+        {
+          "id": "control.expected_minutes",
+          "meaning": "Original upstream MM exposure used for event rates",
+          "unit": "min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "mm.p_start",
+          "meaning": "Start probability at simulation boundary",
+          "unit": "probability",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "mm.p_cameo_given_bench",
+          "meaning": "Conditional appearance input; GK reserve weight has distinct meaning",
+          "unit": "probability_or_weight",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "mm.start_minutes_mean",
+          "meaning": "Conditional starter duration input",
+          "unit": "min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "mm.cameo_minutes_mean",
+          "meaning": "Conditional cameo duration input",
+          "unit": "min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "mm.goalkeeper_start_pmf",
+          "meaning": "Keeper duration PMF",
+          "unit": "distribution",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "mm.timeline",
+          "meaning": "Shared physical minutes, start, end per scenario",
+          "unit": "tuple",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "team_goals",
+      "name": "Holdets målmodel",
+      "source": "src/fpl_v1_1_model/vfinal_replay_state.py",
+      "variables": [
+        {
+          "id": "team.xg",
+          "meaning": "Observeret hold-xG",
+          "unit": "expected goals",
+          "origin": "derived",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "team.mu",
+          "meaning": "League log-intensity intercept",
+          "unit": "log goals",
+          "origin": "estimated",
+          "entity": "forecast",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "team.home_advantage",
+          "meaning": "Home coefficient",
+          "unit": "log ratio",
+          "origin": "estimated",
+          "entity": "forecast",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "team.attack",
+          "meaning": "Sum-zero attack effect",
+          "unit": "log ratio",
+          "origin": "estimated",
+          "entity": "team",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "team.defence",
+          "meaning": "Sum-zero opponent defence effect",
+          "unit": "log ratio",
+          "origin": "estimated",
+          "entity": "team",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "lambda_home_goals",
+          "meaning": "Inclusive home goal intensity clipped .05..5",
+          "unit": "goals/match",
+          "origin": "estimated",
+          "entity": "fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "lambda_away_goals",
+          "meaning": "Inclusive away goal intensity clipped .05..5",
+          "unit": "goals/match",
+          "origin": "estimated",
+          "entity": "fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "attack",
+      "name": "Individuel angreb og assist",
+      "source": "src/fpl_v1_1_model/deadline_components.py",
+      "variables": [
+        {
+          "id": "goal_rate90",
+          "meaning": "Recency-weighted xG with current position shrinkage",
+          "unit": "xG/90min",
+          "origin": "estimated",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "assist_rate90",
+          "meaning": "Recency-weighted xA with current position shrinkage",
+          "unit": "xA/90min",
+          "origin": "estimated",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "goal_mu",
+          "meaning": "Original normalized goal allocation input; conversion audit pending",
+          "unit": "expected goals",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "assist_mu",
+          "meaning": "Original normalized assist allocation input; conversion audit pending",
+          "unit": "expected assists",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "goal_weight",
+          "meaning": "Active ordinary scorer relative weight (B NP override)",
+          "unit": "weight",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "assist_weight",
+          "meaning": "Active assister relative weight",
+          "unit": "weight",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "assist_probability_per_goal",
+          "meaning": "Ordinary-goal assist occurrence probability",
+          "unit": "probability",
+          "origin": "estimated",
+          "entity": "fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "np_last_xg",
+          "meaning": "NP allocation feature; precise transformation pending",
+          "unit": "xG",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "np_recent3_xg",
+          "meaning": "NP allocation feature; precise transformation pending",
+          "unit": "xG",
+          "origin": "derived",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "ordinary_goal_weight",
+          "meaning": "B NP-only scorer weight",
+          "unit": "weight",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "dc",
+      "name": "Defensive bidrag",
+      "source": "src/fpl_v1_1_model/deadline_components.py",
+      "variables": [
+        {
+          "id": "dc_rate90",
+          "meaning": "Shrunk player defensive contribution rate",
+          "unit": "actions/90min",
+          "origin": "estimated",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "dc_opponent_factor",
+          "meaning": "Clipped opponent/league induced DC ratio raised to gamma",
+          "unit": "ratio",
+          "origin": "estimated",
+          "entity": "fixture_side_position",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "mu_dc",
+          "meaning": "Control expected minutes/90 * dc_rate90 * factor",
+          "unit": "actions",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "dc_mu_90",
+          "meaning": "Simulator DC intensity parameter; adapter audit pending",
+          "unit": "actions/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "dc_alpha",
+          "meaning": "NB2 dispersion by position",
+          "unit": "scalar",
+          "origin": "parameter",
+          "entity": "position",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "discipline",
+      "name": "Disciplin og selvmål",
+      "source": "src/fpl_v1_1_model/deadline_components.py",
+      "variables": [
+        {
+          "id": "yellow_rate90",
+          "meaning": "Player yellow rate shrunk to position",
+          "unit": "cards/90min",
+          "origin": "estimated",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "red_rate90",
+          "meaning": "Red rate effectively position prior; tau=1e9",
+          "unit": "cards/90min",
+          "origin": "estimated",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "p_yellow",
+          "meaning": "Competing card probability using control exposure",
+          "unit": "probability",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "p_red",
+          "meaning": "Competing card probability using control exposure",
+          "unit": "probability",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "p_own_goal",
+          "meaning": "Own goal probability conditional on appearance; source producer pending",
+          "unit": "probability",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "penalty",
+      "name": "Straffespark",
+      "source": "scripts/run_live_vfinal_penalty_state.py",
+      "variables": [
+        {
+          "id": "attempts",
+          "meaning": "Observed penalty attempts",
+          "unit": "count",
+          "origin": "observed",
+          "entity": "player_or_team_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "penalties_scored",
+          "meaning": "Observed scored penalties",
+          "unit": "count",
+          "origin": "observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pen_attempt_state",
+          "meaning": "Decayed historical player attempts",
+          "unit": "weight",
+          "origin": "estimated",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pen_conversion",
+          "meaning": "Shrunk player conversion",
+          "unit": "probability",
+          "origin": "estimated",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "lambda_pen",
+          "meaning": "Average shrunk awarded/conceded attempt rates",
+          "unit": "attempts/match",
+          "origin": "estimated",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pen_weight_raw",
+          "meaning": "pen_attempt_state + .02*max(goal_rate90,1e-6)",
+          "unit": "weight",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pen_weight",
+          "meaning": "Normalized pen_weight_raw within side",
+          "unit": "weight",
+          "origin": "derived",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "team_pen_conversion",
+          "meaning": "Weighted roster conversion",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "penalty_order",
+          "meaning": "Official taker rank if known",
+          "unit": "rank",
+          "origin": "observed",
+          "entity": "player",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "penalty_fallback_weight",
+          "meaning": "Frozen pre-NP scorer weight fallback",
+          "unit": "weight",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "p_penalty_save_given_miss",
+          "meaning": "Keeper save conditional on miss; producer audit pending",
+          "unit": "probability",
+          "origin": "parameter",
+          "entity": "model",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "conditional_penalty_conversion",
+          "meaning": "Conversion given active takers and shared timeline",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "fixture_side_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "saves",
+      "name": "Målmandsredninger",
+      "source": "scripts/run_live_vfinal_keeper_saves.py",
+      "variables": [
+        {
+          "id": "shots_on_target",
+          "meaning": "Provider team SOT",
+          "unit": "count",
+          "origin": "observed",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "shots_on_target_conceded",
+          "meaning": "Opponent SOT same match",
+          "unit": "count",
+          "origin": "derived",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "lambda_saves",
+          "meaning": "Predicted full match save opportunities",
+          "unit": "saves/match",
+          "origin": "estimated",
+          "entity": "fixture_side",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "save_bucket_tilts",
+          "meaning": "Optional Poisson bucket tilts; active config pending",
+          "unit": "vector",
+          "origin": "parameter",
+          "entity": "model",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "regular_save_lambda",
+          "meaning": "max(0,lambda_saves-expected penalty saves)*minutes/90",
+          "unit": "saves",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "bps",
+      "name": "BPS input og baggrund",
+      "source": "scripts/run_live_vfinal_bps.py",
+      "variables": [
+        {
+          "id": "minutes_played",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": "min",
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "bg_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "cross_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "cbi_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "recovery_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "tackle_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "keypass_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "dribble_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "foulwon_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "sot_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "passbps_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "negative_rate90",
+          "meaning": "Verified BPS ledger field; source formula pending",
+          "unit": null,
+          "origin": "derived_or_observed",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "bg_mean_rate90",
+          "meaning": "Frozen background regression output",
+          "unit": "BPS/90min",
+          "origin": "estimated",
+          "entity": "player_fixture",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "bg_sd90",
+          "meaning": "Frozen position-specific background SD",
+          "unit": "BPS",
+          "origin": "parameter",
+          "entity": "position",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "bps_rules",
+          "meaning": "Season rule selector",
+          "unit": "category",
+          "origin": "parameter",
+          "entity": "season",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "bps_background_draw",
+          "meaning": "Normal draw with mean rate*m/90 and SD*sqrt(m/90)",
+          "unit": "BPS",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "name": "Fælles hændelser og afledte kampresultater",
+      "source": "src/fpl_v1_1_model/b_event_simulator.py",
+      "variables": [
+        {
+          "id": "own_goal_expected_mass",
+          "meaning": "Sum opponent own goal probabilities among appearing players",
+          "unit": "goals",
+          "origin": "derived",
+          "entity": "fixture_side_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "ordinary_intensity",
+          "meaning": "Inclusive goal intensity minus penalty and own-goal mass",
+          "unit": "goals/match",
+          "origin": "derived",
+          "entity": "fixture_side_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "goal_event",
+          "meaning": "Time, team, kind, scorer, assister, own-goal committer",
+          "unit": "record",
+          "origin": "simulated",
+          "entity": "fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "goals",
+          "meaning": "Attributed player goals incl penalties",
+          "unit": "count",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "assists",
+          "meaning": "Attributed ordinary-goal assists",
+          "unit": "count",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "penalty_goals",
+          "meaning": "Attributed scored penalties",
+          "unit": "count",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "penalty_miss",
+          "meaning": "Missed penalties",
+          "unit": "count",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "penalty_saves",
+          "meaning": "Saved penalties",
+          "unit": "count",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "own_goal",
+          "meaning": "Attributed own goals",
+          "unit": "count",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "goals_conceded_while_on_pitch",
+          "meaning": "Opponent goal events within player interval",
+          "unit": "count",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "clean_sheet",
+          "meaning": "minutes>=60 and on-pitch GC=0",
+          "unit": "bool",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "saves",
+          "meaning": "Regular plus penalty saves",
+          "unit": "count",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "dc_count",
+          "meaning": "NB2 defensive actions conditional on sampled minutes",
+          "unit": "count",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "yellow",
+          "meaning": "Competing card outcome yellow",
+          "unit": "bool",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "red",
+          "meaning": "Competing card outcome red",
+          "unit": "bool",
+          "origin": "simulated",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "bps",
+          "meaning": "Rounded known event BPS plus background",
+          "unit": "BPS",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "bonus",
+          "meaning": "Joint BPS rank bonus",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "points",
+      "name": "Pointregnskab",
+      "source": "src/fpl_v1_1_model/point_accounting.py",
+      "variables": [
+        {
+          "id": "appearance_pts",
+          "meaning": "0 absent, 1 appearance, 2 at >=60",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "goal_pts",
+          "meaning": "Position multiplier * goals",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "assist_pts",
+          "meaning": "3*assists",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "cs_pts",
+          "meaning": "Position CS multiplier * clean_sheet",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "save_pts",
+          "meaning": "Keeper save points",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "penalty_save_pts",
+          "meaning": "5*penalty_saves for keeper",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "dc_pts",
+          "meaning": "Position-specific DC award",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "negative_pts",
+          "meaning": "Direct card/own goal/penalty miss deductions",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "gc_pts",
+          "meaning": "-floor(on-pitch GC/2) for GK/DEF",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "penalty_miss_pts",
+          "meaning": "-2*penalty_miss; subset of negative_pts, not added twice",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "points",
+          "meaning": "Nonbonus component sum plus bonus",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_scenario",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    },
+    {
+      "id": "outputs",
+      "name": "PM output",
+      "source": "src/fpl_v1_1_model/joint_simulator.py",
+      "variables": [
+        {
+          "id": "pm.xPts",
+          "meaning": "Mean shared sampled points",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.xPts_nonbonus",
+          "meaning": "Mean points excluding bonus",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.expected_bonus",
+          "meaning": "Mean bonus",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.median",
+          "meaning": "Sample median",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p10",
+          "meaning": "10th point quantile",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p90",
+          "meaning": "90th point quantile (not MM 90-minute probability)",
+          "unit": "points",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.expected_minutes",
+          "meaning": "Mean sampled minutes",
+          "unit": "min",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p_start",
+          "meaning": "Sample start fraction",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p_attacking_return",
+          "meaning": "Fraction goals+assists>0",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p_10_plus",
+          "meaning": "Fraction points>=10",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p_clean_sheet_award",
+          "meaning": "Fraction clean_sheet true",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p_bonus_1",
+          "meaning": "Fraction bonus=1",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p_bonus_2",
+          "meaning": "Fraction bonus=2",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.p_bonus_3",
+          "meaning": "Fraction bonus=3",
+          "unit": "probability",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        },
+        {
+          "id": "pm.scenarios",
+          "meaning": "Aligned points/minutes samples per player/week",
+          "unit": "joint samples",
+          "origin": "derived",
+          "entity": "player_fixture_or_week",
+          "time": "dynamic",
+          "dependencies": null,
+          "verification": "source definition inspected; full dependency audit pending"
+        }
+      ]
+    }
+  ],
+  "parameters": {
+    "team_latent": {
+      "ridge": 0.25,
+      "half_life_GW": 16,
+      "output_clip": [
+        0.05,
+        5
+      ]
+    },
+    "penalty_weight_goal_rate_coefficient": 0.02,
+    "bps_history_half_life": 3,
+    "goal_points": {
+      "GK": 10,
+      "GKP": 10,
+      "DEF": 6,
+      "MID": 5,
+      "FWD": 4
+    },
+    "cs_points": {
+      "GK": 4,
+      "GKP": 4,
+      "DEF": 4,
+      "MID": 1,
+      "FWD": 0
+    }
+  },
+  "limitations": [
+    "Field dependencies not yet validated; null means unknown, not no dependencies.",
+    "Shared identifiers proposed for reconciliation with MM after Codex finishes. No MM files changed.",
+    "Active B conserved events differ from legacy joint_simulator; do not merge semantics.",
+    "Own goal / penalty attacking-touch assists and causal red card removal not modeled in B event process.",
+    "Exact frozen model parameter files, NP feature definitions, rate→weight adapter, keeper and BPS mathematics pending."
+  ],
+  "research_backlog": [
+    "After infrastructure: compare shared performance/attack observations between MM and PM; no optimization now."
+  ]
+}
