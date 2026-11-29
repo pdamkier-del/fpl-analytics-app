@@ -4,36 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Undersøg variablerne, funktionerne og de fælles minutter i FPL Analytics' fastlåste MM B.">
+  <meta name="description" content="Undersøg FPL Analytics’ fælles minut- og pointmodeller, variable og kilder.">
   <title>Model Lab · FPL Analytics</title>
-  <link rel="stylesheet" href="lab.css">
-  <script defer src="lab.js"></script>
+  <link rel="stylesheet" href="@@ROOT@@lab.css">
+  <script defer src="@@ROOT@@lab.js"></script>
 </head>
-<body>
+<body data-scope="@@SCOPE@@" data-root="@@ROOT@@">
   <header class="top">
-    <div class="brand"><span class="mark" aria-hidden="true">M</span><a href="./">FPL Model Lab</a></div>
-    <a class="back" href="../../mm-preview/app/">FPL Analytics ↗</a>
+    <div class="brand"><span class="mark" aria-hidden="true">M</span><a href="@@ROOT@@">FPL Model Lab</a></div>
+    <a class="back" href="@@ROOT@@../mm-preview/app/">FPL Analytics ↗</a>
   </header>
   <main class="shell">
     <div class="page-header">
-      <div><h1>Minutmodellen</h1><p>Fra kendte kampdata til fælles startopstillinger og spilleres minutfordelinger.</p></div>
+      <div><h1 id="lab-title">Model Lab</h1><p id="lab-description">Undersøg beregningerne fra historiske observationer til fælles FPL-point.</p></div>
       <a class="revision" id="revision" hidden>Frossen kilde</a>
     </div>
-    <nav class="sections" aria-label="Model Lab">
+    <nav class="scope-nav" aria-label="Biblioteker">
+      <a href="@@ROOT@@">Forside</a>
+      <a href="@@ROOT@@mm/">MM</a>
+      <a href="@@ROOT@@pm/">PM</a>
+      <a href="@@ROOT@@?view=shared">Fælles variabler</a>
+    </nav>
+    <nav class="sections" aria-label="Katalogvisning">
       <button type="button" aria-current="page" data-view="variables">Variabler</button>
-      <button type="button" data-view="operator">MM-operator</button>
+      <button type="button" data-view="operator">Operatorer</button>
       <button type="button" data-view="functions">Funktioner</button>
       <button type="button" data-view="parameters">Parametre</button>
       <button type="button" data-view="evidence">Verifikation</button>
       <button type="button" data-view="research">Forskningslog</button>
     </nav>
     <p id="load" role="status">Indlæser kataloget …</p>
-    <noscript><p>JavaScript viser kataloget og den interaktive afhængighedsgraf.</p><a href="library.json">Hent kataloget som JSON</a></noscript>
+    <noscript><p>JavaScript viser kataloget og den interaktive afhængighedsgraf.</p><a href="@@ROOT@@library.json">Hent kataloget som JSON</a></noscript>
     <section id="variables" aria-labelledby="variables-title" hidden>
       <div class="filters">
         <label for="query">Søg i biblioteket<input id="query" type="search" placeholder="Navn, variabel-ID eller kildefunktion"></label>
         <label for="group">Gruppe<select id="group"><option value="">Alle grupper</option></select></label>
         <label for="type">Type<select id="type"><option value="">Alle typer</option></select></label>
+        <label for="lifecycle">Anvendelse<select id="lifecycle"><option value="">Alle</option></select></label>
       </div>
       <div class="catalog">
         <div class="result-box">

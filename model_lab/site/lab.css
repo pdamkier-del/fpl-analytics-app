@@ -88,3 +88,15 @@ summary { cursor: pointer; }
   .graph-row { grid-template-columns: 1fr; }
   .graph-arrow { justify-self: center; transform: rotate(90deg); }
 }
+.scope-nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
+.scope-nav a { font-weight: 700; padding: 4px 0; }
+.destinations { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.destinations .panel { margin-bottom: 0; }
+.destinations a { display: inline-block; margin-top: 5px; }
+@media (min-width: 721px) {
+  .filters { grid-template-columns: minmax(155px,2fr) repeat(3,minmax(120px,1fr)); }
+}
+@media (max-width: 720px) {
+  .destinations { grid-template-columns: 1fr; }
+  .scope-nav { gap: 4px 14px; }
+}

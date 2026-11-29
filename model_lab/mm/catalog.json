@@ -10,34 +10,7 @@
       "fn": "build",
       "variables": [
         {
-          "id": "player_uuid",
-          "meaning": "Kanonisk spilleridentitet",
-          "unit": "id",
-          "origin": "observed",
-          "time": "stable",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.official_history",
-              "layer": "source_receipt"
-            },
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "player",
-          "mathematical_type": "identifier",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "build",
-            "lines": [
-              85,
-              216
-            ]
-          },
-          "latex": null
+          "ref": "player_uuid"
         },
         {
           "id": "fpl_element",
@@ -66,134 +39,19 @@
           "latex": null
         },
         {
-          "id": "season",
-          "meaning": "Sæson",
-          "unit": "id",
-          "origin": "observed",
-          "time": "piecewise",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.fixtures",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "forecast_origin",
-          "mathematical_type": "identifier",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "build",
-            "lines": [
-              85,
-              216
-            ]
-          },
-          "latex": null
+          "ref": "season"
         },
         {
-          "id": "team_id",
-          "meaning": "Klub",
-          "unit": "id",
-          "origin": "observed",
-          "time": "piecewise",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.bootstrap",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "team_fixture",
-          "mathematical_type": "identifier",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "build",
-            "lines": [
-              85,
-              216
-            ]
-          },
-          "latex": null
+          "ref": "team_id"
         },
         {
-          "id": "pos",
-          "meaning": "FPL-position",
-          "unit": "category",
-          "origin": "observed",
-          "time": "piecewise",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.bootstrap",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "player",
-          "mathematical_type": "categorical",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "build",
-            "lines": [
-              85,
-              216
-            ]
-          },
-          "latex": null
+          "ref": "pos"
         },
         {
-          "id": "fixture_uuid",
-          "meaning": "Kampidentitet",
-          "unit": "id",
-          "origin": "observed",
-          "time": "stable",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.fixtures",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "fixture",
-          "mathematical_type": "identifier",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "build",
-            "lines": [
-              85,
-              216
-            ]
-          },
-          "latex": null
+          "ref": "fixture_uuid"
         },
         {
-          "id": "gw",
-          "meaning": "Gameweek",
-          "unit": "index",
-          "origin": "observed",
-          "time": "piecewise",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.fixtures",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "fixture",
-          "mathematical_type": "integer",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "build",
-            "lines": [
-              85,
-              216
-            ]
-          },
-          "latex": null
+          "ref": "gw"
         },
         {
           "id": "target_kickoff",
@@ -223,26 +81,7 @@
           "note": "Kendt planlagt tidspunkt i fixture-snapshottet. Senere omberammelser rettes ikke bagud."
         },
         {
-          "id": "cutoff",
-          "meaning": "Informationsgrænse",
-          "unit": "UTC",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Registreret afslutning af den oprindelige informationsindsamling. Match- og spillerlabels skal være kendt før cutoff.",
-          "direct_dependencies": [],
-          "entity": "forecast_origin",
-          "mathematical_type": "timestamp",
-          "information_set": "source_receipt",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "build",
-            "lines": [
-              85,
-              216
-            ]
-          },
-          "latex": null
+          "ref": "cutoff"
         }
       ]
     },
@@ -253,30 +92,7 @@
       "fn": "current_observations",
       "variables": [
         {
-          "id": "minutes",
-          "meaning": "Observerede PL-minutter",
-          "unit": "min",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.official_history",
-              "layer": "prior_pl_fixture"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_pl_fixture",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "current_observations",
-            "lines": [
-              40,
-              82
-            ]
-          },
-          "latex": null
+          "ref": "minutes"
         },
         {
           "id": "started",
@@ -357,30 +173,7 @@
           "latex": null
         },
         {
-          "id": "kickoff_at",
-          "meaning": "Historisk kampstart",
-          "unit": "UTC",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.official_history",
-              "layer": "prior_pl_fixture"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "timestamp",
-          "information_set": "prior_pl_fixture",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "current_observations",
-            "lines": [
-              40,
-              82
-            ]
-          },
-          "latex": null
+          "ref": "kickoff_at"
         },
         {
           "id": "known_at",
@@ -1414,6 +1207,10 @@
             {
               "id": "season",
               "layer": "same_origin"
+            },
+            {
+              "id": "math.logistic",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -1468,6 +1265,10 @@
             },
             {
               "id": "season",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.exp_weight",
               "layer": "same_origin"
             }
           ],
@@ -1733,6 +1534,14 @@
             {
               "id": "source.historical_training",
               "layer": "prior_role_observations"
+            },
+            {
+              "id": "math.standardize",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.logistic",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -2317,6 +2126,10 @@
             {
               "id": "pr8.p",
               "layer": "same_origin"
+            },
+            {
+              "id": "math.logistic",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -2342,6 +2155,10 @@
           "direct_dependencies": [
             {
               "id": "pr8.q",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.logistic",
               "layer": "same_origin"
             }
           ],
@@ -2405,6 +2222,14 @@
             },
             {
               "id": "history_n",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.shrinkage",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.exp_weight",
               "layer": "same_origin"
             }
           ],
@@ -3015,6 +2840,14 @@
             {
               "id": "team_id",
               "layer": "same_origin"
+            },
+            {
+              "id": "math.exp_weight",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.probability_normalization",
+              "layer": "same_origin"
             }
           ],
           "entity": "team_fixture",
@@ -3280,6 +3113,10 @@
             {
               "id": "gk.minute_pmf",
               "layer": "same_origin"
+            },
+            {
+              "id": "math.empirical_distribution",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -3400,50 +3237,7 @@
           }
         },
         {
-          "id": "timeline",
-          "meaning": "Fælles (minutter,start,slut) pr spiller pr scenarie",
-          "unit": "joint distribution",
-          "origin": "simulated",
-          "time": "dynamic",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "physical.conditional_ensemble",
-              "layer": "same_origin"
-            },
-            {
-              "id": "physical.starter_mixture",
-              "layer": "same_origin"
-            },
-            {
-              "id": "physical.gk_switch",
-              "layer": "same_origin"
-            },
-            {
-              "id": "gk.start_pmf",
-              "layer": "same_origin"
-            },
-            {
-              "id": "gk.reserve_weight",
-              "layer": "same_origin"
-            },
-            {
-              "id": "physical.rng",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "fixture",
-          "mathematical_type": "joint_distribution",
-          "information_set": "same_origin",
-          "source": {
-            "file": "src/fpl_v1_1_model/experimental_physical_timeline.py",
-            "symbol": "PhysicalKernel.sample",
-            "lines": [
-              181,
-              207
-            ]
-          },
-          "latex": null
+          "ref": "timeline"
         }
       ]
     },
@@ -3661,6 +3455,10 @@
             {
               "id": "cutoff",
               "layer": "same_origin"
+            },
+            {
+              "id": "role.q_slow",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -3700,6 +3498,10 @@
             {
               "id": "cutoff",
               "layer": "same_origin"
+            },
+            {
+              "id": "role.q_slow",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -3738,6 +3540,10 @@
             },
             {
               "id": "cutoff",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role.q_slow",
               "layer": "same_origin"
             }
           ],
@@ -3849,6 +3655,10 @@
             {
               "id": "cutoff",
               "layer": "same_origin"
+            },
+            {
+              "id": "role.q_slow",
+              "layer": "same_origin"
             }
           ],
           "source": {
@@ -3861,6 +3671,9 @@
           },
           "latex": "\\operatorname*{argmax}_r q^{slow}_r",
           "note": "Leksikalsk tie-break. UNKNOWN ved tom historik."
+        },
+        {
+          "ref": "role.q_slow"
         }
       ]
     },
@@ -5213,1633 +5026,154 @@
       "fn": "LAST_FEATURES",
       "variables": [
         {
-          "id": "perf_hist_n",
-          "meaning": "Antal tidligere kvalificerede optrædener, afkortet til tre",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "\\min(3,\\#\\{t_j<t_0:m_j>0\\})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.minutes",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_hist_n"
         },
         {
-          "id": "perf_last_minutes",
-          "meaning": "Seneste kvalificerede optrædens værdi for minutes",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "min",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.minutes",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_minutes"
         },
         {
-          "id": "perf_last_goal_assist",
-          "meaning": "Seneste kvalificerede optrædens værdi for goal_assist",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "performance.goal_assist",
-              "layer": "same_origin"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_goal_assist"
         },
         {
-          "id": "perf_last_xgi",
-          "meaning": "Seneste kvalificerede optrædens værdi for xgi",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "expected involvements",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "performance.xgi",
-              "layer": "same_origin"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_xgi"
         },
         {
-          "id": "perf_last_sot",
-          "meaning": "Seneste kvalificerede optrædens værdi for shots_on_target",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.shots_on_target",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_sot"
         },
         {
-          "id": "perf_last_chances",
-          "meaning": "Seneste kvalificerede optrædens værdi for chances_created",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.chances_created",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_chances"
         },
         {
-          "id": "perf_last_dribbles",
-          "meaning": "Seneste kvalificerede optrædens værdi for successful_dribbles",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.successful_dribbles",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_dribbles"
         },
         {
-          "id": "perf_last_def_actions",
-          "meaning": "Seneste kvalificerede optrædens værdi for def_actions",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "performance.def_actions",
-              "layer": "same_origin"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_def_actions"
         },
         {
-          "id": "perf_last_pass_acc",
-          "meaning": "Seneste kvalificerede optrædens værdi for accurate_passes_percent",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "percent",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.accurate_passes_percent",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_pass_acc"
         },
         {
-          "id": "perf_last_gk_actions",
-          "meaning": "Seneste kvalificerede optrædens værdi for saves",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.saves",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_gk_actions"
         },
         {
-          "id": "perf_last_goals_prevented",
-          "meaning": "Seneste kvalificerede optrædens værdi for goals_prevented",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "expected goals",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.goals_prevented",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_goals_prevented"
         },
         {
-          "id": "perf_last_goals_conceded",
-          "meaning": "Seneste kvalificerede optrædens værdi for goals_conceded",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.goals_conceded",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_goals_conceded"
         },
         {
-          "id": "perf_last_dispossessed",
-          "meaning": "Seneste kvalificerede optrædens værdi for dispossessed",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "count",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "provider.dispossessed",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_dispossessed"
         },
         {
-          "id": "perf_last_rating_proxy",
-          "meaning": "Seneste kvalificerede optrædens værdi for rating_proxy",
-          "origin": "derived_or_estimated_pending",
-          "time": "dynamic",
-          "unit": "score",
-          "status": "source_verified",
-          "latex": "x_{t(1)} \\quad (0\\text{ uden historik})",
-          "note": "membership verified; definition pending",
-          "direct_dependencies": [
-            {
-              "id": "performance.rating_proxy",
-              "layer": "same_origin"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_last_rating_proxy"
         },
         {
-          "id": "provider.minutes",
-          "meaning": "Kanonisk providerfelt minutes",
-          "unit": "min",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.minutes"
         },
         {
-          "id": "provider.goals",
-          "meaning": "Kanonisk providerfelt goals",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.goals"
         },
         {
-          "id": "provider.assists",
-          "meaning": "Kanonisk providerfelt assists",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.assists"
         },
         {
-          "id": "provider.xg",
-          "meaning": "Kanonisk providerfelt xg",
-          "unit": "expected goals",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.xg"
         },
         {
-          "id": "provider.xa",
-          "meaning": "Kanonisk providerfelt xa",
-          "unit": "expected assists",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.xa"
         },
         {
-          "id": "provider.shots_on_target",
-          "meaning": "Kanonisk providerfelt shots_on_target",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.shots_on_target"
         },
         {
-          "id": "provider.chances_created",
-          "meaning": "Kanonisk providerfelt chances_created",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.chances_created"
         },
         {
-          "id": "provider.successful_dribbles",
-          "meaning": "Kanonisk providerfelt successful_dribbles",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.successful_dribbles"
         },
         {
-          "id": "provider.tackles_won",
-          "meaning": "Kanonisk providerfelt tackles_won",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.tackles_won"
         },
         {
-          "id": "provider.interceptions",
-          "meaning": "Kanonisk providerfelt interceptions",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.interceptions"
         },
         {
-          "id": "provider.recoveries",
-          "meaning": "Kanonisk providerfelt recoveries",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.recoveries"
         },
         {
-          "id": "provider.blocks",
-          "meaning": "Kanonisk providerfelt blocks",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.blocks"
         },
         {
-          "id": "provider.clearances",
-          "meaning": "Kanonisk providerfelt clearances",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.clearances"
         },
         {
-          "id": "provider.accurate_passes_percent",
-          "meaning": "Kanonisk providerfelt accurate_passes_percent",
-          "unit": "percent",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.accurate_passes_percent"
         },
         {
-          "id": "provider.saves",
-          "meaning": "Kanonisk providerfelt saves",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.saves"
         },
         {
-          "id": "provider.goals_prevented",
-          "meaning": "Kanonisk providerfelt goals_prevented",
-          "unit": "expected goals",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.goals_prevented"
         },
         {
-          "id": "provider.goals_conceded",
-          "meaning": "Kanonisk providerfelt goals_conceded",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.goals_conceded"
         },
         {
-          "id": "provider.dispossessed",
-          "meaning": "Kanonisk providerfelt dispossessed",
-          "unit": "count",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "Positiv faktisk spilletid; manglende numerisk felt sættes til 0 i performance-ledgeret. Feltalias er begrænset til eksplicit verificeret semantik.",
-          "direct_dependencies": [
-            {
-              "id": "source.provider_events",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "observed_player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          },
-          "latex": null
+          "ref": "provider.dispossessed"
         },
         {
-          "id": "performance.goal_assist",
-          "meaning": "Performance-ledger goal_assist",
-          "unit": "count",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "G+A",
-          "direct_dependencies": [
-            {
-              "id": "provider.goals",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.assists",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          }
+          "ref": "performance.goal_assist"
         },
         {
-          "id": "performance.xgi",
-          "meaning": "Performance-ledger xgi",
-          "unit": "expected involvements",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "xG+xA",
-          "direct_dependencies": [
-            {
-              "id": "provider.xg",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.xa",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          }
+          "ref": "performance.xgi"
         },
         {
-          "id": "performance.def_actions",
-          "meaning": "Performance-ledger def_actions",
-          "unit": "count",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "T_w+I+R+B+C",
-          "direct_dependencies": [
-            {
-              "id": "provider.tackles_won",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.interceptions",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.recoveries",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.blocks",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.clearances",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          }
+          "ref": "performance.def_actions"
         },
         {
-          "id": "performance.rating_proxy",
-          "meaning": "Performance-ledger rating_proxy",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "4G+3A+1.5xG+1.2xA+.25SOT+.15CC+.08D+.20Sv+.70GP-.30GC-.10Dis",
-          "direct_dependencies": [
-            {
-              "id": "provider.goals",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.assists",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.xg",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.xa",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.shots_on_target",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.chances_created",
-              "layer": "same_origin"
-            },
-            {
-              "id": "performance.def_actions",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.saves",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.goals_prevented",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.goals_conceded",
-              "layer": "same_origin"
-            },
-            {
-              "id": "provider.dispossessed",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_locked_live_performance_features.py",
-            "symbol": "build",
-            "lines": [
-              39,
-              138
-            ]
-          }
+          "ref": "performance.rating_proxy"
         },
         {
-          "id": "perf_r3_minutes",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.minutes",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_minutes"
         },
         {
-          "id": "perf_r3_sot",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.shots_on_target",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_sot"
         },
         {
-          "id": "perf_r3_chances",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.chances_created",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_chances"
         },
         {
-          "id": "perf_r3_dribbles",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.successful_dribbles",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_dribbles"
         },
         {
-          "id": "perf_r3_pass_acc",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.accurate_passes_percent",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_pass_acc"
         },
         {
-          "id": "perf_r3_gk_actions",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.saves",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_gk_actions"
         },
         {
-          "id": "perf_r3_goals_prevented",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.goals_prevented",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_goals_prevented"
         },
         {
-          "id": "perf_r3_goals_conceded",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.goals_conceded",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_goals_conceded"
         },
         {
-          "id": "perf_r3_dispossessed",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "provider.dispossessed",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_dispossessed"
         },
         {
-          "id": "perf_r3_goal_assist",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "performance.goal_assist",
-              "layer": "same_origin"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_goal_assist"
         },
         {
-          "id": "perf_r3_xgi",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "performance.xgi",
-              "layer": "same_origin"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_xgi"
         },
         {
-          "id": "perf_r3_def_actions",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "performance.def_actions",
-              "layer": "same_origin"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_def_actions"
         },
         {
-          "id": "perf_r3_rating_proxy",
-          "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-          "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
-          "direct_dependencies": [
-            {
-              "id": "performance.rating_proxy",
-              "layer": "same_origin"
-            },
-            {
-              "id": "known_at",
-              "layer": "prior_player_appearance"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "prior_player_appearance",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_r3_rating_proxy"
         },
         {
-          "id": "perf_rating_trend",
-          "meaning": "Forskel mellem sidste proxy og recency-gennemsnit",
-          "unit": "score",
-          "origin": "derived",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "R_{last}-R_{r3}",
-          "direct_dependencies": [
-            {
-              "id": "perf_last_rating_proxy",
-              "layer": "same_origin"
-            },
-            {
-              "id": "perf_r3_rating_proxy",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "scalar",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/run_v4_performance_rating_experiment.py",
-            "symbol": "add_features",
-            "lines": [
-              106,
-              151
-            ]
-          }
+          "ref": "perf_rating_trend"
         }
       ]
     },
@@ -6974,6 +5308,10 @@
             },
             {
               "id": "fixture_uuid",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role.q_slow",
               "layer": "same_origin"
             }
           ],
@@ -7211,6 +5549,14 @@
             {
               "id": "cutoff",
               "layer": "same_origin"
+            },
+            {
+              "id": "math.exp_weight",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.probability_normalization",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -7273,35 +5619,7 @@
           }
         },
         {
-          "id": "gk.start_pmf",
-          "meaning": "(5*prior+personal_counts)/(5+sum(counts))",
-          "unit": "distribution",
-          "origin": "derived_or_estimated",
-          "time": "dynamic",
-          "status": "source_verified",
-          "latex": "K_m=(5\\pi_m+n_m)/(5+\\sum_v n_v)",
-          "note": "definition inspected; field dependencies pending",
-          "direct_dependencies": [
-            {
-              "id": "gk.prior",
-              "layer": "same_origin"
-            },
-            {
-              "id": "gk.personal_counts",
-              "layer": "same_origin"
-            }
-          ],
-          "entity": "player_fixture",
-          "mathematical_type": "distribution",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/gk_joint_bridge.py",
-            "symbol": "DurationHistory.pmf",
-            "lines": [
-              47,
-              52
-            ]
-          }
+          "ref": "gk.start_pmf"
         },
         {
           "id": "gk.start_weights",
@@ -7534,6 +5852,10 @@
             {
               "id": "source.gk_squad_evidence",
               "layer": "source_receipt"
+            },
+            {
+              "id": "math.event_frequency",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -7699,6 +6021,10 @@
             },
             {
               "id": "cutoff",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.probability_normalization",
               "layer": "same_origin"
             }
           ],
@@ -8051,6 +6377,14 @@
             {
               "id": "known_at",
               "layer": "prior_gameweek"
+            },
+            {
+              "id": "math.exp_weight",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.weighted_mean",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -8090,6 +6424,14 @@
             {
               "id": "known_at",
               "layer": "prior_gameweek"
+            },
+            {
+              "id": "math.exp_weight",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.weighted_mean",
+              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -8396,6 +6738,10 @@
             },
             {
               "id": "pos",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.logistic",
               "layer": "same_origin"
             }
           ],
@@ -9156,6 +7502,14 @@
             },
             {
               "id": "pos",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.standardize",
+              "layer": "same_origin"
+            },
+            {
+              "id": "math.logistic",
               "layer": "same_origin"
             }
           ],
@@ -10144,6 +8498,9 @@
     "prior_all_competitions": "Kildedateret kamp fra alle verificerede turneringer; historisk PL-fallback ved ufuldstændig dækning.",
     "prior_goalkeeper_start": "Afsluttet målmandsstart fra før cutoff; historiske tidsproxyer skelnes fra live receipt.",
     "prior_tactical_team_match": "Tidligere verificeret holdkamp/rolle; kamp/klassifikation kendt før cutoff.",
-    "prior_medical_episode": "Rapport og udfald/censorering kendt før cutoff."
+    "prior_medical_episode": "Rapport og udfald/censorering kendt før cutoff.",
+    "prior_player_appearance_frozen": "Tidligere positiv registreret optræden kendt ved PM-cutoff.",
+    "prior_gw": "Tidligere officielle GW-kamphændelser og adgangskvitteringer.",
+    "joint_draw": "Samme fælles kamp og draw-indeks fra MM og PM."
   }
 }

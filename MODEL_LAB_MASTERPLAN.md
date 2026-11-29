@@ -1,5 +1,5 @@
-# FPL Model Lab — masterplan v0.2
-Opdateret 2026-11-29. MM-katalog, offline adapter og read-only v1 leveres i fase 2–4.
+# FPL Model Lab — masterplan v0.3
+Opdateret 2026-11-29. MM og PM deler et kildeforankret bibliotek, offline operatorer og en read-only forskningsflade.
 
 ## Vision og afgrænsning
 Ét matematisk framework, to brugerflader: eksisterende FPL Analytics til spillet og separat Model Lab til forskning. Produktionsmodeller og præregistrerede observationer forbliver frosne. Fortsat forskning er ønsket, men ingen matematisk optimering under kortlægning og strukturel etablering. Registrér spørgsmål i backlog uden at undersøge dem nu. Genbrug eksisterende kode, data, PR44/45/C1/66 og ældre app/model-lab.html, efter audit af deres faktiske anvendelighed.
@@ -56,3 +56,10 @@ Auditér én faktisk aktiv MM-vej fra rådata til output med pinned source, kort
 ## Fase 2–4 leverance
 
 MM har 267 katalogposter i 26 grupper, 16 stadier, klassificerede funktions- og variabelidentiteter samt et kompositionsmanifest for den verificerede GW13-udgivelse. Genberegningen starter fra de autentiske, arkiverede PR9-input og bevarer den fulde modelidentitet gennem taktisk opstilling, målmandsskift og shared PM-scenarier. Fase 5 kan udvide til rådata-rebuild og operatorer for PM og TS efter eksisterende release- og evidenskrav. Forskningsloggens spørgsmål er fortsat uundersøgte. [Dokumentation og reproduktion](model_lab/README.md)
+
+
+## PM og fælles matematik
+
+Det fælles bibliotek ejer identiske identiteter, observationer og matematiske funktioner én gang. MM- og PM-katalogerne refererer til dem. Upstream rolle-q anvendes i begge modeller. Den endelige taktiske B-fordeling, de betingede cameo-sandsynligheder og den oprindelige PM-kontroleksponering har selvstændige identiteter. Feltgrafen kan følge et PM-pointscenarie gennem den fælles MM-tidslinje til kilder og funktioner.
+
+Den frosne adapter omslutter den originale hændelses- og pointkernel og beholder samme fixture-RNG, rækkefølge og træk. Den permanente GW13–18-inputudgivelse, den originale prognose og kompositionsmanifestet fastlåser data og parametre. PM-replayet starter ved de arkiverede upstream komponenter. Fase 5 kan udvide den uafhængige rådata-reproduktion og styrke dokumentation af TS-grænsefladen. De aktive model-, chip- og forsøgsprotokoller bevares under forskningsarbejdet. [Reproduktion og resultater](model_lab/README.md)

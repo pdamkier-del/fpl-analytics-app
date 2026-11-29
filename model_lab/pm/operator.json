@@ -1,13 +1,32 @@
 {
-  "schema": "fpl.pm.operator-map/0.1",
+  "schema": "fpl.pm.operator-map/1.0",
   "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
-  "status": "partial descriptive stage DAG, not executable",
+  "status": "offline_research",
   "stages": [
     {
       "id": "data",
       "label": "Known observations and forecast context",
       "requires": [],
-      "source": "scripts/verify_canonical_raw_rebuild.py"
+      "source": "scripts/verify_canonical_raw_rebuild.py",
+      "symbol": "STEPS",
+      "lines": [
+        15,
+        20
+      ],
+      "definition": "Officielle, cutoff-låste observations-, provider- og fixturekilder",
+      "groups": [
+        "pm.shared",
+        "pm.history",
+        "pm.source_data",
+        "pm.raw_performance",
+        "pm.performance"
+      ],
+      "outputs": [
+        "pm.source.pm_history",
+        "pm.source.pm_role_history",
+        "player_uuid",
+        "fixture_uuid"
+      ]
     },
     {
       "id": "control_mm",
@@ -15,7 +34,19 @@
       "requires": [
         "data"
       ],
-      "source": "scripts/run_live_vfinal_player_components.py"
+      "source": "scripts/run_live_vfinal_player_components.py",
+      "symbol": "run",
+      "lines": [
+        23,
+        87
+      ],
+      "definition": "Oprindelige MM-eksponeringer til PM-rateinput",
+      "groups": [
+        "pm.mm_boundary"
+      ],
+      "outputs": [
+        "pm.control.expected_minutes"
+      ]
     },
     {
       "id": "team",
@@ -23,7 +54,20 @@
       "requires": [
         "data"
       ],
-      "source": "src/fpl_v1_1_model/vfinal_replay_state.py"
+      "source": "src/fpl_v1_1_model/vfinal_replay_state.py",
+      "symbol": "fit_team_latent",
+      "lines": [
+        7,
+        29
+      ],
+      "definition": "Kendte hold-xG og sideidentiteter til inklusiv målintensitet",
+      "groups": [
+        "pm.team_goals"
+      ],
+      "outputs": [
+        "pm.lambda_home_goals",
+        "pm.lambda_away_goals"
+      ]
     },
     {
       "id": "attack",
@@ -32,7 +76,30 @@
         "data",
         "control_mm"
       ],
-      "source": "src/fpl_v1_1_model/deadline_components.py"
+      "source": "src/fpl_v1_1_model/deadline_components.py",
+      "symbol": "player_components_at_deadline",
+      "lines": [
+        21,
+        110
+      ],
+      "definition": "Positions-/rollepriors, angreb, delt offensiv og DC/disciplin",
+      "groups": [
+        "pm.attack",
+        "pm.role_pool",
+        "pm.allocation",
+        "pm.dc",
+        "pm.dc_calibration",
+        "pm.discipline",
+        "pm.own_goal"
+      ],
+      "outputs": [
+        "pm.goal_mu",
+        "pm.assist_mu",
+        "pm.mu_dc",
+        "pm.p_yellow",
+        "pm.p_red",
+        "pm.p_own_goal"
+      ]
     },
     {
       "id": "penalty",
@@ -41,7 +108,21 @@
         "data",
         "attack"
       ],
-      "source": "scripts/run_live_vfinal_penalty_state.py"
+      "source": "scripts/run_live_vfinal_penalty_state.py",
+      "symbol": "apply",
+      "lines": [
+        19,
+        50
+      ],
+      "definition": "Eksplicitte forsøg til forekomst, taker og konverteringsparametre",
+      "groups": [
+        "pm.penalty"
+      ],
+      "outputs": [
+        "pm.lambda_pen",
+        "pm.pen_weight",
+        "pm.pen_conversion"
+      ]
     },
     {
       "id": "saves",
@@ -50,7 +131,20 @@
         "data",
         "team"
       ],
-      "source": "scripts/run_live_vfinal_keeper_saves.py"
+      "source": "scripts/run_live_vfinal_keeper_saves.py",
+      "symbol": "build",
+      "lines": [
+        39,
+        114
+      ],
+      "definition": "Kendte hold-SOT til frossen redningsintensitet",
+      "groups": [
+        "pm.saves",
+        "pm.keeper_detail"
+      ],
+      "outputs": [
+        "pm.lambda_saves"
+      ]
     },
     {
       "id": "bps",
@@ -58,7 +152,22 @@
       "requires": [
         "data"
       ],
-      "source": "scripts/run_live_vfinal_bps.py"
+      "source": "scripts/run_live_vfinal_bps.py",
+      "symbol": "calculate",
+      "lines": [
+        22,
+        63
+      ],
+      "definition": "Verificerede råaktioner til frossen BPS-baggrund og SD90",
+      "groups": [
+        "pm.bps",
+        "pm.bps_raw",
+        "pm.bps_history"
+      ],
+      "outputs": [
+        "pm.bg_mean_rate90",
+        "pm.bg_sd90"
+      ]
     },
     {
       "id": "input",
@@ -71,7 +180,19 @@
         "bps",
         "control_mm"
       ],
-      "source": "src/fpl_v1_1_model/fixture_input.py"
+      "source": "src/fpl_v1_1_model/fixture_input.py",
+      "symbol": "prepare_fixture",
+      "lines": [
+        110,
+        111
+      ],
+      "definition": "Oprindelig typed player/team/match assembly",
+      "groups": [
+        "pm.parameters"
+      ],
+      "outputs": [
+        "pm.mm.p_start"
+      ]
     },
     {
       "id": "np",
@@ -80,7 +201,17 @@
         "data",
         "input"
       ],
-      "source": "scripts/nonpenalty_goal_bridge.py"
+      "source": "scripts/nonpenalty_goal_bridge.py",
+      "symbol": "calculate",
+      "lines": [
+        11,
+        32
+      ],
+      "definition": "B nonpenalty scorer-vægte med særskilte straffespark",
+      "groups": [],
+      "outputs": [
+        "pm.ordinary_goal_weight"
+      ]
     },
     {
       "id": "mm",
@@ -89,7 +220,17 @@
         "data",
         "input"
       ],
-      "source": "src/fpl_v1_1_model/experimental_physical_timeline.py"
+      "source": "src/fpl_v1_1_model/experimental_physical_timeline.py",
+      "symbol": "PhysicalKernel",
+      "lines": [
+        123,
+        207
+      ],
+      "definition": "Eksklusiv målmand og 10 markspillere til fælles minut-tidslinjer",
+      "groups": [],
+      "outputs": [
+        "timeline"
+      ]
     },
     {
       "id": "events",
@@ -99,7 +240,21 @@
         "np",
         "mm"
       ],
-      "source": "src/fpl_v1_1_model/b_event_simulator.py"
+      "source": "src/fpl_v1_1_model/b_event_simulator.py",
+      "symbol": "simulate_match",
+      "lines": [
+        48,
+        120
+      ],
+      "definition": "Fælles MM-tidslinje og én advancing fixture-RNG til korrelerede hændelser",
+      "groups": [
+        "pm.events"
+      ],
+      "outputs": [
+        "pm.goal_event",
+        "pm.bps",
+        "pm.bonus"
+      ]
     },
     {
       "id": "score",
@@ -107,7 +262,21 @@
       "requires": [
         "events"
       ],
-      "source": "src/fpl_v1_1_model/point_accounting.py"
+      "source": "src/fpl_v1_1_model/point_accounting.py",
+      "symbol": "point_components",
+      "lines": [
+        14,
+        33
+      ],
+      "definition": "Scorekomponenter og fælles sæson-BPS-bonus",
+      "groups": [
+        "pm.points"
+      ],
+      "outputs": [
+        "pm.points",
+        "pm.negative_pts",
+        "pm.gc_pts"
+      ]
     },
     {
       "id": "aggregate",
@@ -116,13 +285,36 @@
         "score",
         "mm"
       ],
-      "source": "src/fpl_v1_1_model/joint_simulator.py"
+      "source": "src/fpl_v1_1_model/joint_simulator.py",
+      "symbol": "simulate_many",
+      "lines": [
+        345,
+        370
+      ],
+      "definition": "Ordnet fælles PM-point/minutter til TS og offentlige forecast-resuméer",
+      "groups": [
+        "pm.outputs"
+      ],
+      "outputs": [
+        "pm.xPts",
+        "pm.scenarios"
+      ]
     }
   ],
   "notes": [
-    "Original control exposure used upstream differs from final B physical timeline.",
-    "Point accounting and BPS happen within event simulation; separation here conceptual.",
-    "Exact active adapter paths, fitted parameter files and field-level dependencies pending.",
-    "No independent player draws or altered model math."
-  ]
+    "The replay composes the original prepared PM inputs with the original shared MM execution.",
+    "B event conservation replaces the historical inclusive scorer process for ordinary goals. The frozen inclusive weight remains the penalty fallback.",
+    "The fixture RNG advances through shared minutes and PM events. Per-player draws cannot substitute for one complete match.",
+    "Archived PM inputs cover upstream team, attack, role, discipline, keeper, nonpenalty and BPS values. These fits are not recomputed during parity."
+  ],
+  "id": "pm.b.vfinal",
+  "version": "1.0.0",
+  "track": "model_lab",
+  "contracts": {
+    "source_inputs": "original PM fixture dataframe + original MM PR9 and physical timeline contract",
+    "boundary": "MatchSimInput, physical minute intervals [0,90], shared numpy Generator; same fixture/draw id",
+    "output": "shared PlayerSimResult events/points and aggregate aligned vectors (vFinal/B)",
+    "compatibility": "mm.b.unified@1.0.0 / B-MM-PM-TS-v1 / shared-PM-match-draws-v1",
+    "failure": "reject incompatible scenario identity or missing original valid timeline"
+  }
 }
