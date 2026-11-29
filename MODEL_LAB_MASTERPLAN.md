@@ -1,5 +1,5 @@
-# FPL Model Lab — masterplan v0.3
-Opdateret 2026-11-29. MM og PM deler et kildeforankret bibliotek, offline operatorer og en read-only forskningsflade.
+# FPL Model Lab — masterplan v0.4
+Opdateret 2026-11-29. MM, PM og TS deler et kildeforankret bibliotek, offline operatorer og én offentlig side med læseadgang.
 
 ## Vision og afgrænsning
 Ét matematisk framework, to brugerflader: eksisterende FPL Analytics til spillet og separat Model Lab til forskning. Produktionsmodeller og præregistrerede observationer forbliver frosne. Fortsat forskning er ønsket, men ingen matematisk optimering under kortlægning og strukturel etablering. Registrér spørgsmål i backlog uden at undersøge dem nu. Genbrug eksisterende kode, data, PR44/45/C1/66 og ældre app/model-lab.html, efter audit af deres faktiske anvendelighed.
@@ -62,4 +62,12 @@ MM har 267 katalogposter i 26 grupper, 16 stadier, klassificerede funktions- og 
 
 Det fælles bibliotek ejer identiske identiteter, observationer og matematiske funktioner én gang. MM- og PM-katalogerne refererer til dem. Upstream rolle-q anvendes i begge modeller. Den endelige taktiske B-fordeling, de betingede cameo-sandsynligheder og den oprindelige PM-kontroleksponering har selvstændige identiteter. Feltgrafen kan følge et PM-pointscenarie gennem den fælles MM-tidslinje til kilder og funktioner.
 
-Den frosne adapter omslutter den originale hændelses- og pointkernel og beholder samme fixture-RNG, rækkefølge og træk. Den permanente GW13–18-inputudgivelse, den originale prognose og kompositionsmanifestet fastlåser data og parametre. PM-replayet starter ved de arkiverede upstream komponenter. Fase 5 kan udvide den uafhængige rådata-reproduktion og styrke dokumentation af TS-grænsefladen. De aktive model-, chip- og forsøgsprotokoller bevares under forskningsarbejdet. [Reproduktion og resultater](model_lab/README.md)
+Den frosne adapter omslutter den originale hændelses- og pointkernel og beholder samme fixture-RNG, rækkefølge og træk. Den permanente GW13–18-inputudgivelse, den originale prognose og kompositionsmanifestet fastlåser data og parametre. PM-replayet starter ved de arkiverede upstream komponenter. Fase 5 forbinder de originale delmodeller med den dokumenterede B-manager. En fuld rådata-genberegning kræver fortsat de oprindelige kildesnapshots. De aktive model-, chip- og forsøgsprotokoller bevares under forskningsarbejdet. [Reproduktion og resultater](model_lab/README.md)
+
+## Fase 5 og den samlede kæde
+
+Den versionsstyrede komposition forbinder den frosne MM-tidslinje med PM's fælles kamptræk, ugentlig aggregering, den aktive B-scorer og TS' anbefalede første handling. Den binder originalt forecast, cutoff, kampens scenarieindeks, snapshotpriser, managerstart, solverparametre og begge chipfri vægtarme. Chipvurdering og senere pointafregning har egne kontrakter. 221 TS-opslag indgår i det samlede bibliotek med 729 entydige definitioner, 82 fælles definitioner og 2.295 direkte afhængigheder. [Komposition](model_lab/ts/composition-gw13.json) · [Operatorer](model_lab/ts/operator.json)
+
+Numerisk ækvivalens er demonstreret for begge seks-GW-arme, fælles scenariescoring, økonomiske overgange, FH, WC, BB, WC/BB og koordinator uden TC-input. TC v2 har en selvstændig datagrænse og kan kun genvalideres mod en original kvittering for hele halvåret. Prospektive udfald og beslutninger følger den eksisterende autoriserede observation med separat state pr. arm. Ingen modelændring er afledt af replayet. [Reproduktion](model_lab/README.md) · [Prospektiv protokol](https://github.com/pdamkier-del/fpl-analytics-app/pull/66)
+
+Model Builder og Experiment Lab forbliver en særskilt fase. Den kan genbruge feltgraf, operatorkontrakter, versionschecksums, owner-isoleret Neon og den offentlige kompositionsoversigt. Forskningsloggen har åbne spørgsmål om autosubs, vurdering af bank/FT og MILP-forslagets betydning for chips. [Forskningslog](model_lab/ts/catalog.json)

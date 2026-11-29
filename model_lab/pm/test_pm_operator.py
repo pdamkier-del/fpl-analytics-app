@@ -12,21 +12,24 @@ from model_lab.pm.adapter import score_shared_draw
 from model_lab.pm.archive_input import verify
 
 FROZEN = os.environ.get('FPL_FROZEN_MM')
+MANAGER = os.environ.get('FPL_TS_RUNTIME')
 pytestmark = pytest.mark.skipif(not FROZEN, reason='requires pristine pinned MM checkout')
 
 
+@pytest.mark.skipif(not MANAGER, reason='requires the pinned TS checkout for the joint graph')
 def test_shared_graph_owns_each_definition_once():
-    library = load_public_library(FROZEN)
+    library = load_public_library(FROZEN, MANAGER)
     variables = {row['id']: row for row in library['variables']}
     assert len(variables) == library['statistics']['variables']
     assert library['statistics']['by_model']['pm'] > 274
     assert library['statistics']['by_model']['mm'] == 268
-    assert len({v['id'] for v in variables.values() if v['shared']}) == 70
+    assert len({v['id'] for v in variables.values() if v['shared']}) == 82
     assert {'mm', 'pm'} <= variables['perf_last_rating_proxy']['model_groups'].keys()
     assert variables['role.q_slow']['id'] != variables['tactical.q']['id']
     assert variables['pm.control.expected_minutes']['id'] != variables['xmins']['id']
     assert 'timeline' in variables['pm.scenarios']['indirect_dependencies'] or any(
         d['id'] == 'timeline' for d in variables['pm.scenarios']['direct_dependencies'])
+    assert {'pm', 'ts'} <= variables['weekly.points']['model_groups'].keys()
     assert any(p['source'] for p in library['parameters'] if p['model'] == 'pm')
     assert variables['pm.unknown.dismissal_transition']['direct_dependencies'] is None
 

@@ -1,4 +1,4 @@
-/* Generate three static routes with shared assets and inert build-time MathML. */
+/* Generate the static routes with shared assets and inert build-time MathML. */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,7 +15,7 @@ for (const variable of library.variables) {
 }
 fs.mkdirSync(directory, {recursive: true});
 const template = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-for (const scope of ['all', 'mm', 'pm']) {
+for (const scope of ['all', 'mm', 'pm', 'ts']) {
   const target = scope === 'all' ? directory : path.join(directory, scope);
   fs.mkdirSync(target, {recursive: true});
   const html = template.replaceAll('@@SCOPE@@', scope).replaceAll('@@ROOT@@', scope === 'all' ? './' : '../');

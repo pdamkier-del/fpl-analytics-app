@@ -2232,6 +2232,318 @@
         }
       ],
       "note": "Upstream generator uses half-life 10 verified team matches and q importance scale .1. Only previously known confirmations enter. The same q-role columns feed original MM XI and PM allocation. The final B role law has separate identity."
+    },
+    {
+      "id": "math.expectation",
+      "meaning": "Empirisk forventning over alineerede samples",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "scripts/b_preview_ts.py",
+        "symbol": "ScenarioScorer.decision",
+        "lines": [
+          62,
+          87
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "\\widehat{\\mathrm{E}}[X]=\\frac1N\\sum_{s=1}^NX_s",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.quantile",
+      "meaning": "Empirisk fraktil med lineær interpolation mellem sorterede samples (nulbaserede indekser; sidste sample ved q=1)",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "src/fpl_xpts/chip_planner.py",
+        "symbol": "_tc_v2_candidates",
+        "lines": [
+          334,
+          354
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "Q_q=(1-t)x_{(j)}+t x_{(j+1)},\\quad j=\\lfloor q(N-1)\\rfloor,\\quad t=q(N-1)-j",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.floor",
+      "meaning": "Største heltal mindre end eller lig med input",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "src/fpl_xpts/season_replay.py",
+        "symbol": "selling_price",
+        "lines": [
+          30,
+          34
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "\\lfloor x\\rfloor=\\max\\{z\\in\\mathbb{Z}:z\\le x\\}",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.set_difference",
+      "meaning": "Mængdedifferens",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "src/fpl_xpts/transfer_planner.py",
+        "symbol": "_apply_selected_squad",
+        "lines": [
+          427,
+          455
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "A\\setminus B=\\{x\\in A:x\\notin B\\}",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.indicator",
+      "meaning": "Indikator for en betingelse",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "scripts/b_preview_ts.py",
+        "symbol": "autosub_points",
+        "lines": [
+          21,
+          51
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "\\mathbf{1}[A]=\\begin{cases}1&A\\\\0&\\text{ellers}\\end{cases}",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.argmax",
+      "meaning": "Maksimerende indeks, med kildefunktionens tie-break",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "scripts/b_preview_ts.py",
+        "symbol": "ScenarioScorer.decision",
+        "lines": [
+          62,
+          87
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "i^*\\in\\operatorname{argmax}_{i\\in I} f(i)",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.binary",
+      "meaning": "Binære beslutningsvariable",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "src/fpl_xpts/optimize.py",
+        "symbol": "optimize_squad_milp",
+        "lines": [
+          212,
+          308
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "x_i\\in\\{0,1\\}",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.linear_constraint",
+      "meaning": "Lineære begrænsninger",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "src/fpl_xpts/optimize.py",
+        "symbol": "optimize_squad_milp",
+        "lines": [
+          212,
+          308
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "\\ell\\le A\\boldsymbol{x}\\le u",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.state_transition",
+      "meaning": "Tilstandsovergang betinget af valg og snapshot",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "src/fpl_xpts/transfer_planner.py",
+        "symbol": "_apply_selected_squad",
+        "lines": [
+          427,
+          455
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "S_{k+1}=T(S_k,a_k;c_k)",
+      "lifecycle": "active"
+    },
+    {
+      "id": "math.power_discount",
+      "meaning": "Diskontering som potens af rho; særskilt fra estimeret historisk eksponentialvægtning",
+      "unit": "operator",
+      "origin": "derived",
+      "time": "stable",
+      "status": "source_verified",
+      "note": "Generisk definition; se hvert kald for enheder og argumenter.",
+      "direct_dependencies": [],
+      "entity": "function",
+      "mathematical_type": "function",
+      "information_set": "ts_definition",
+      "source": {
+        "file": "service/preview_manager_job.py",
+        "symbol": "research_plan",
+        "lines": [
+          14,
+          57
+        ],
+        "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+      },
+      "latex": "w_k=\\rho^k",
+      "lifecycle": "active"
+    },
+    {
+      "id": "weekly.points",
+      "meaning": "Alineeret sum over spillerens kampe i GW; behold det samme draw-indeks",
+      "unit": "points vector",
+      "origin": "simulated",
+      "time": "dynamic",
+      "status": "source_verified",
+      "note": "Det frosne B-forecast publicerer ugeværdier. En blank GW har de eksplicitte nultræk fra eksporten.",
+      "direct_dependencies": [
+        {
+          "id": "pm.scenarios",
+          "layer": "ts_deadline"
+        },
+        {
+          "id": "fixture_uuid",
+          "layer": "ts_deadline"
+        },
+        {
+          "id": "player_uuid",
+          "layer": "ts_deadline"
+        }
+      ],
+      "entity": "player_week",
+      "mathematical_type": "array",
+      "information_set": "ts_draw",
+      "source": {
+        "file": "scripts/run_joint_gk_preview.py",
+        "symbol": "current",
+        "lines": [
+          111,
+          277
+        ]
+      },
+      "latex": null,
+      "lifecycle": "active"
+    },
+    {
+      "id": "weekly.minutes",
+      "meaning": "Alineeret sum over spillerens kampe i GW; behold det samme draw-indeks",
+      "unit": "minutes vector",
+      "origin": "simulated",
+      "time": "dynamic",
+      "status": "source_verified",
+      "note": "Det frosne B-forecast publicerer ugeværdier. En blank GW har de eksplicitte nultræk fra eksporten.",
+      "direct_dependencies": [
+        {
+          "id": "physical.shared_minutes",
+          "layer": "ts_deadline"
+        },
+        {
+          "id": "fixture_uuid",
+          "layer": "ts_deadline"
+        },
+        {
+          "id": "player_uuid",
+          "layer": "ts_deadline"
+        }
+      ],
+      "entity": "player_week",
+      "mathematical_type": "array",
+      "information_set": "ts_draw",
+      "source": {
+        "file": "scripts/run_joint_gk_preview.py",
+        "symbol": "current",
+        "lines": [
+          111,
+          277
+        ]
+      },
+      "latex": null,
+      "lifecycle": "active"
     }
   ],
   "groups": [
@@ -2262,6 +2574,36 @@
         },
         {
           "ref": "math.event_frequency"
+        },
+        {
+          "ref": "math.expectation"
+        },
+        {
+          "ref": "math.quantile"
+        },
+        {
+          "ref": "math.floor"
+        },
+        {
+          "ref": "math.set_difference"
+        },
+        {
+          "ref": "math.indicator"
+        },
+        {
+          "ref": "math.argmax"
+        },
+        {
+          "ref": "math.binary"
+        },
+        {
+          "ref": "math.linear_constraint"
+        },
+        {
+          "ref": "math.state_transition"
+        },
+        {
+          "ref": "math.power_discount"
         }
       ]
     }
