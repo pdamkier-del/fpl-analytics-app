@@ -1,0 +1,47 @@
+name: Preserve verified original public GW13 model input
+on:
+  push:
+    branches: [integration/preserve-gw13-model-lab-input]
+    paths: [.github/workflows/preserve-model-lab-input.yml, model_lab/pm/archive_input.py]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: preserve-model-lab-gw13-original-input
+  cancel-in-progress: false
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit, upload and verify the byte-identical original input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164
+          source=fpl-forecast-2026-27-gw13-$revision
+          target=fpl-replay-input-2026-27-gw13-$revision
+          checksum=1c723a02214baf67df818d3e4514bc99b7b95bc6b0e3a54ddbcaa22236709375
+          zip=gw13-original-public-b-inputs.zip
+          scratch=$(mktemp -d)
+          metadata=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15282746401")
+          jq -e --arg sha "$checksum" '.workflow_run.id==46191586235 and .digest==("sha256:"+$sha) and .name=="current-B-origin-input-evidence" and .expired==false' <<< "$metadata" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15282746401/zip" > "$scratch/$zip"
+          gh release download "$source" --pattern manifest.json --dir "$scratch"
+          python -m model_lab.pm.archive_input --zip "$scratch/$zip" --forecast-manifest "$scratch/manifest.json" --out "$scratch/input-manifest.json"
+          state=$(gh release view "$target" --json isDraft,targetCommitish)
+          jq -e '.targetCommitish=="161b67b6fb8786a38e78c245b92a03ad841575d8"' <<< "$state" >/dev/null
+          if jq -e '.isDraft==true' <<< "$state" >/dev/null; then
+            gh release upload "$target" "$scratch/$zip" "$scratch/input-manifest.json"
+            gh release edit "$target" --draft=false --latest=false
+          fi
+          mkdir "$scratch/readback"
+          gh release download "$target" --pattern "$zip" --pattern input-manifest.json --dir "$scratch/readback"
+          cmp "$scratch/$zip" "$scratch/readback/$zip"
+          cmp "$scratch/input-manifest.json" "$scratch/readback/input-manifest.json"
+          echo "Verified both published assets against the approved public original and its audit manifest."
