@@ -1,17 +1,104 @@
 {
   "validation_stage": "collecting_new_rounds",
-  "completed_matches": 0,
+  "completed_matches": 10,
   "uncertainty": {},
   "schema": "joint-substitution-prospective-evaluation-v1",
-  "updated_at": "2026-11-21T16:22:36.434781+00:00",
+  "updated_at": "2026-11-29T17:15:33.906682+00:00",
   "rounds": [
     {
       "gw": 11,
+      "status": "complete",
+      "rows": 672,
+      "source": "2026-27/GW11/20261120T171340Z-44780936503.json.gz",
+      "fixtures": [
+        "live-2026-27-fpl-101",
+        "live-2026-27-fpl-102",
+        "live-2026-27-fpl-103",
+        "live-2026-27-fpl-104",
+        "live-2026-27-fpl-105",
+        "live-2026-27-fpl-106",
+        "live-2026-27-fpl-107",
+        "live-2026-27-fpl-108",
+        "live-2026-27-fpl-109",
+        "live-2026-27-fpl-110"
+      ]
+    },
+    {
+      "gw": 13,
       "status": "pending_results"
     }
   ],
-  "summary": {},
-  "completed_gws": 0,
+  "summary": {
+    "all": {
+      "rows": 672,
+      "baseline": {
+        "crps": 0.7817674314691907,
+        "xp_mse": 4.760807496451196,
+        "minute_rmse": 23.572778672517558,
+        "p90_brier": 0.10251929210318966,
+        "pplay_brier": 0.09703088239032027
+      },
+      "candidate": {
+        "crps": 0.7793463106666293,
+        "xp_mse": 4.727772833335967,
+        "minute_rmse": 23.4003256016864,
+        "p90_brier": 0.09140908182374868,
+        "pplay_brier": 0.09539691376369207
+      }
+    },
+    "active": {
+      "rows": 277,
+      "baseline": {
+        "crps": 1.4236344516492492,
+        "xp_mse": 8.489506041530237,
+        "minute_rmse": 30.493228051192293,
+        "p90_brier": 0.20400451137525366,
+        "pplay_brier": 0.10430097194311527
+      },
+      "candidate": {
+        "crps": 1.419629640957939,
+        "xp_mse": 8.439589218112106,
+        "minute_rmse": 30.227489508737317,
+        "p90_brier": 0.18053862835477746,
+        "pplay_brier": 0.10048100208665867
+      }
+    },
+    "rotation": {
+      "rows": 203,
+      "baseline": {
+        "crps": 1.3336177224596146,
+        "xp_mse": 7.789091232374971,
+        "minute_rmse": 32.645855424362956,
+        "p90_brier": 0.19303735113860798,
+        "pplay_brier": 0.12373273776222007
+      },
+      "candidate": {
+        "crps": 1.3252645748589427,
+        "xp_mse": 7.7003079059676,
+        "minute_rmse": 32.332150477810494,
+        "p90_brier": 0.1703530922313107,
+        "pplay_brier": 0.11881623101790302
+      }
+    },
+    "regular": {
+      "rows": 74,
+      "baseline": {
+        "crps": 1.6705722357775714,
+        "xp_mse": 10.410914234212926,
+        "minute_rmse": 23.60062017542118,
+        "p90_brier": 0.23409009959199797,
+        "pplay_brier": 0.050994911655571
+      },
+      "candidate": {
+        "crps": 1.6784959709322131,
+        "xp_mse": 10.46761768250852,
+        "minute_rmse": 23.505466881854456,
+        "p90_brier": 0.2084800315042876,
+        "pplay_brier": 0.05018300920770453
+      }
+    }
+  },
+  "completed_gws": 1,
   "promotion": "not_authorised_automatically",
   "app_model_changed": false
 }
