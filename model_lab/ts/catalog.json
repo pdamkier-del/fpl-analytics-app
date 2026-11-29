@@ -1,5 +1,5 @@
 {
-  "schema": "fpl.ts.catalog/0.1",
+  "schema": "fpl.ts.catalog/0.2",
   "source_revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
   "numerical_reference": "161b67b6fb8786a38e78c245b92a03ad841575d8",
   "scope": "Active B manager TS v3 plus chip-free v4.1 and separate locked chip assessment; preliminary field inventory, not executable",
@@ -820,10 +820,14 @@
       "variables": [
         {
           "id": "tc.candidate_samples",
-          "definition": "Separate full-half points scenarios, current candidates restricted to owned XI",
+          "definition": "Original vFinal full-half samples, top20 then current owned-XI filter; not B physical draws",
           "unit": "table",
           "type": "simulated",
-          "dependencies": null
+          "dependencies": [
+            "tc.top20",
+            "tc.week_points",
+            "xi"
+          ]
         },
         {
           "id": "tc.mean",
@@ -862,17 +866,22 @@
         },
         {
           "id": "tc.reliability",
-          "definition": "Frozen horizon-specific reliability curve",
+          "definition": "Exact frozen curve; k<=0 returns 1; k>=18 median of indices5:13",
           "unit": "fraction",
           "type": "parameter",
-          "dependencies": null
+          "dependencies": [
+            "gw"
+          ]
         },
         {
           "id": "tc.adjusted_future",
-          "definition": "8.57+reliability*(future mean-8.57)",
+          "definition": "8.57+r_k*(future mean-8.57)",
           "unit": "points",
           "type": "derived",
-          "dependencies": null
+          "dependencies": [
+            "tc.mean",
+            "tc.reliability"
+          ]
         },
         {
           "id": "tc.concrete_save",
@@ -883,45 +892,64 @@
         },
         {
           "id": "tc.structural_dgw_probability",
-          "definition": "Structural DGW probability function; detailed trace pending",
+          "definition": "Frozen GW lookup: 1–6 .75; 7–8 .5; 9–18 .25; 19 zero; 20–32 1; 33–35 .75; 36 .5; 37–38 zero",
           "unit": "probability",
           "type": "derived",
-          "dependencies": null
+          "dependencies": [
+            "gw"
+          ]
         },
         {
           "id": "tc.unresolved_dgw_probability",
-          "definition": "Residual unidentified DGW probability; detailed trace pending",
+          "definition": "structural*(1-concrete probability)",
           "unit": "probability",
           "type": "derived",
-          "dependencies": null
+          "dependencies": [
+            "tc.structural_dgw_probability",
+            "tc.concrete_dgw_probability"
+          ]
         },
         {
           "id": "tc.latent_dgw_option",
-          "definition": "Anonymous DGW option value; detailed trace pending",
+          "definition": "None if unresolved<=0 else 8.57+unresolved*(max(reference,8.57)-8.57)",
           "unit": "points",
           "type": "derived",
-          "dependencies": null
+          "dependencies": [
+            "tc.unresolved_dgw_probability",
+            "tc.dgw_reference_xp"
+          ]
         },
         {
           "id": "tc.save_value",
-          "definition": "max(concrete_save,latent_save or 0)",
+          "definition": "max(concrete_save, latent_save or 0)",
           "unit": "points",
           "type": "derived",
-          "dependencies": null
+          "dependencies": [
+            "tc.concrete_save",
+            "tc.latent_dgw_option"
+          ]
         },
         {
           "id": "tc.use_edge",
           "definition": "use_now-save_value",
           "unit": "points",
           "type": "derived",
-          "dependencies": null
+          "dependencies": [
+            "tc.use_now",
+            "tc.save_value"
+          ]
         },
         {
           "id": "tc.action",
-          "definition": "USE_TC at expiry or use_now>=save_value, else SAVE_TC",
+          "definition": "USE_TC if current GW is half end or use_now>=save_value, else SAVE_TC",
           "unit": "category",
           "type": "decision",
-          "dependencies": null
+          "dependencies": [
+            "gw",
+            "half_end",
+            "tc.use_now",
+            "tc.save_value"
+          ]
         },
         {
           "id": "tc.eligible",
@@ -929,6 +957,350 @@
           "unit": "bool",
           "type": "derived",
           "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "tc_source",
+      "source": "scripts/run_live_tc_scenarios.py",
+      "variables": [
+        {
+          "id": "tc.sim_seed",
+          "definition": "96000000+origin*1000+fixture counter sorted by FPL fixture ID",
+          "unit": "integer",
+          "type": "parameter",
+          "dependencies": [
+            "gw"
+          ]
+        },
+        {
+          "id": "tc.draw_count",
+          "definition": "400 draws per fixture",
+          "unit": "count",
+          "type": "parameter",
+          "dependencies": []
+        },
+        {
+          "id": "tc.week_points",
+          "definition": "Sum fixture point arrays as float32 by GW/player",
+          "unit": "points vector",
+          "type": "simulated",
+          "dependencies": null
+        },
+        {
+          "id": "tc.top20",
+          "definition": "Top 20 weekly candidates by sample mean before owned-XI filter",
+          "unit": "set",
+          "type": "derived",
+          "dependencies": [
+            "tc.week_points"
+          ]
+        },
+        {
+          "id": "tc.concrete_dgw_probability",
+          "definition": "Default 0 in current tc_v2_opportunity bridge",
+          "unit": "probability",
+          "type": "parameter",
+          "dependencies": []
+        },
+        {
+          "id": "tc.dgw_reference_xp",
+          "definition": "12.26875",
+          "unit": "points",
+          "type": "parameter",
+          "dependencies": []
+        },
+        {
+          "id": "tc.probabilistic_dgw_xp",
+          "definition": "base GW xP + concrete probability * extra fixture xP; helper not called by current bridge",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.receipt",
+          "definition": "Cutoff, ordinary six-GW checksums, sample SHA256, schedule snapshot evidence",
+          "unit": "record",
+          "type": "derived",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "milp",
+      "source": "src/fpl_xpts/optimize.py",
+      "variables": [
+        {
+          "id": "milp.pool",
+          "definition": "FH: status != u and forecast IDs, top45 per position by summed xPts; bridge defaults missing status to a",
+          "unit": "set",
+          "type": "derived",
+          "dependencies": [
+            "id",
+            "position",
+            "xpts_mean"
+          ]
+        },
+        {
+          "id": "milp.y",
+          "definition": "Binary roster selection",
+          "unit": "vector",
+          "type": "decision",
+          "dependencies": []
+        },
+        {
+          "id": "milp.z",
+          "definition": "Binary XI selection by GW",
+          "unit": "matrix",
+          "type": "decision",
+          "dependencies": []
+        },
+        {
+          "id": "milp.c",
+          "definition": "Binary captain selection by GW",
+          "unit": "matrix",
+          "type": "decision",
+          "dependencies": []
+        },
+        {
+          "id": "milp.n_vars",
+          "definition": "n*(1+2*number of gameweeks)",
+          "unit": "count",
+          "type": "derived",
+          "dependencies": [
+            "milp.pool",
+            "horizon_gws"
+          ]
+        },
+        {
+          "id": "milp.position_constraint",
+          "definition": "sum roster in each position equals 2/5/5/3",
+          "unit": "constraint",
+          "type": "parameter",
+          "dependencies": [
+            "milp.y",
+            "position"
+          ]
+        },
+        {
+          "id": "milp.club_constraint",
+          "definition": "sum roster in each club <=3",
+          "unit": "constraint",
+          "type": "parameter",
+          "dependencies": [
+            "milp.y",
+            "team"
+          ]
+        },
+        {
+          "id": "milp.budget_constraint",
+          "definition": "FH uses current buy prices; WC uses effective prices; total <= budget",
+          "unit": "constraint",
+          "type": "derived",
+          "dependencies": [
+            "milp.y",
+            "price_tenths",
+            "effective_price",
+            "resources"
+          ]
+        },
+        {
+          "id": "milp.xi_constraint",
+          "definition": "11 starters with position lower/upper limits",
+          "unit": "constraint",
+          "type": "parameter",
+          "dependencies": [
+            "milp.z",
+            "position"
+          ]
+        },
+        {
+          "id": "milp.captain_constraint",
+          "definition": "Exactly one captain per GW",
+          "unit": "constraint",
+          "type": "parameter",
+          "dependencies": [
+            "milp.c"
+          ]
+        },
+        {
+          "id": "milp.membership_constraint",
+          "definition": "c<=z<=y for each player and GW",
+          "unit": "constraint",
+          "type": "derived",
+          "dependencies": [
+            "milp.c",
+            "milp.z",
+            "milp.y"
+          ]
+        },
+        {
+          "id": "milp.objective",
+          "definition": "FH unweighted XI plus captain xPts; WC weighted XI plus captain; no autosub terms in proposal",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": [
+            "milp.z",
+            "milp.c",
+            "xpts_mean",
+            "weights"
+          ]
+        },
+        {
+          "id": "milp.exclusion",
+          "definition": "WC excludes each returned roster with sum selected prior IDs<=14",
+          "unit": "constraint",
+          "type": "derived",
+          "dependencies": [
+            "milp.y"
+          ]
+        },
+        {
+          "id": "milp.incumbent",
+          "definition": "SciPy MILP binary solution accepted if x exists; not optimality certificate",
+          "unit": "vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "milp.fh_time_limit",
+          "definition": "25 seconds",
+          "unit": "seconds",
+          "type": "parameter",
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "realized_replay",
+      "source": "src/fpl_xpts/season_replay.py",
+      "variables": [
+        {
+          "id": "actual.minutes",
+          "definition": "Official realized weekly minutes, missing lookup defaults 0 in replay scorer",
+          "unit": "min",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "actual.points",
+          "definition": "Official realized weekly points, missing lookup defaults 0 in replay scorer",
+          "unit": "points",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "actual.scoring_ids",
+          "definition": "Nominated XI modified by sequential legal autosubs, or all 15 for BB",
+          "unit": "set",
+          "type": "derived",
+          "dependencies": [
+            "xi",
+            "bench",
+            "actual.minutes",
+            "chip_choice",
+            "position"
+          ]
+        },
+        {
+          "id": "actual.autosubs",
+          "definition": "GK replacement then absent outfield starters in order with first legal playing bench replacement",
+          "unit": "list",
+          "type": "derived",
+          "dependencies": [
+            "xi",
+            "bench",
+            "actual.minutes",
+            "position"
+          ]
+        },
+        {
+          "id": "actual.active_captain",
+          "definition": "Captain if minutes>0 else vice if minutes>0 else none",
+          "unit": "id",
+          "type": "derived",
+          "dependencies": [
+            "captain",
+            "vice",
+            "actual.minutes"
+          ]
+        },
+        {
+          "id": "actual.gross_score",
+          "definition": "Sum scoring player points plus active captain bonus once or twice for TC",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": [
+            "actual.scoring_ids",
+            "actual.points",
+            "actual.active_captain",
+            "chip_choice"
+          ]
+        },
+        {
+          "id": "actual.net_score",
+          "definition": "Gross score minus official hit cost; no uncertainty buffer",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": [
+            "actual.gross_score",
+            "official_hit_points"
+          ]
+        },
+        {
+          "id": "actual.initial_budget",
+          "definition": "1000 tenths of £m for historical initial squad",
+          "unit": "£0.1m",
+          "type": "parameter",
+          "dependencies": []
+        },
+        {
+          "id": "actual.initial_ft",
+          "definition": "0 before GW1 deadline",
+          "unit": "count",
+          "type": "parameter",
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "snapshot",
+      "source": "scripts/b_snapshot_policy.py",
+      "variables": [
+        {
+          "id": "snapshot.policy",
+          "definition": "latest_verified_snapshot_v1",
+          "unit": "category",
+          "type": "parameter",
+          "dependencies": []
+        },
+        {
+          "id": "snapshot.decision_at",
+          "definition": "Actual decision timestamp, timezone required",
+          "unit": "UTC",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "snapshot.valid",
+          "definition": "B verified forecast; data_asof and observed_at<=decision_at<deadline; decision_at<=now",
+          "unit": "bool",
+          "type": "derived",
+          "dependencies": [
+            "data_asof",
+            "manager.observed_at",
+            "origin_deadline",
+            "snapshot.decision_at"
+          ]
+        },
+        {
+          "id": "snapshot.prices_asof",
+          "definition": "Same time as forecast data_asof, not decision time",
+          "unit": "UTC",
+          "type": "derived",
+          "dependencies": [
+            "data_asof"
+          ]
         }
       ]
     }
@@ -966,6 +1338,74 @@
       "fh_candidate_limit_per_position": 45,
       "tc_mu": 8.57,
       "tc_q75_tolerance": 0.5
+    },
+    "tc": {
+      "mu": 8.57,
+      "q75_tolerance": 0.5,
+      "dgw_reference_xp": 12.26875,
+      "reliability_curve": [
+        1,
+        0.7572751521131194,
+        0.7032843858581395,
+        0.7047189482895067,
+        0.7294450774664305,
+        0.6880248132392998,
+        0.6620089774056516,
+        0.6816599534494022,
+        0.7101325898781952,
+        0.6529360545248581,
+        0.7087400991235955,
+        0.6672920340616874,
+        0.6971400904834832,
+        0.5674284775030258,
+        0.5791542145584311,
+        0.745201742667648,
+        0.6785355419273525,
+        0.8894051176011658
+      ],
+      "structural_prior_ranges": [
+        [
+          1,
+          6,
+          0.75
+        ],
+        [
+          7,
+          8,
+          0.5
+        ],
+        [
+          9,
+          18,
+          0.25
+        ],
+        [
+          19,
+          19,
+          0
+        ],
+        [
+          20,
+          32,
+          1
+        ],
+        [
+          33,
+          35,
+          0.75
+        ],
+        [
+          36,
+          36,
+          0.5
+        ],
+        [
+          37,
+          38,
+          0
+        ]
+      ],
+      "source": "src/fpl_xpts/chip_planner.py"
     }
   },
   "constraints": {
@@ -990,7 +1430,19 @@
         20,
         38
       ]
-    ]
+    ],
+    "start_min": {
+      "GKP": 1,
+      "DEF": 3,
+      "MID": 2,
+      "FWD": 1
+    },
+    "start_max": {
+      "GKP": 1,
+      "DEF": 5,
+      "MID": 5,
+      "FWD": 3
+    }
   },
   "limitations": [
     "Field dependencies pending; null does not mean independence.",
@@ -998,6 +1450,10 @@
     "Prices frozen throughout hypothetical horizon; no actual account actions.",
     "TC full-half scenario input may be unavailable in B worker; separate chip policy not four-chip global optimization.",
     "Historical alternative MILP/joint stopping policies not active in normal B search; trace actual FH MILP and TC source functions next.",
-    "No personal manager data included."
+    "No personal manager data included.",
+    "Historical realized scorer uses sequential autosubs, distinct from B scenario subset scorer; do not assume equivalence.",
+    "TC uses original vFinal full-half scenarios, not B shared draws; live B calculate does not pass tc_bytes.",
+    "MILP proposal optimizes mean XI/captain only, accepting feasible incumbents; FH uses current buy prices even for retained players in proposal.",
+    "Remaining work: complete dependency edges, exact source symbols, legacy vs active classification and replay source contracts."
   ]
 }
