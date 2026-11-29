@@ -1,0 +1,1003 @@
+{
+  "schema": "fpl.ts.catalog/0.1",
+  "source_revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+  "numerical_reference": "161b67b6fb8786a38e78c245b92a03ad841575d8",
+  "scope": "Active B manager TS v3 plus chip-free v4.1 and separate locked chip assessment; preliminary field inventory, not executable",
+  "groups": [
+    {
+      "id": "manager_state",
+      "source": "src/fpl_xpts/season_replay.py",
+      "variables": [
+        {
+          "id": "squad",
+          "definition": "Owned player IDs and purchase prices",
+          "unit": "map",
+          "type": "state",
+          "dependencies": null
+        },
+        {
+          "id": "purchase_price",
+          "definition": "Price paid when acquired",
+          "unit": "£0.1m",
+          "type": "state",
+          "dependencies": null
+        },
+        {
+          "id": "bank",
+          "definition": "Unspent money",
+          "unit": "£0.1m",
+          "type": "state",
+          "dependencies": null
+        },
+        {
+          "id": "free_transfers",
+          "definition": "Banked FT",
+          "unit": "count",
+          "type": "state",
+          "dependencies": null
+        },
+        {
+          "id": "chips_used",
+          "definition": "Used GW list per chip",
+          "unit": "map",
+          "type": "state",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "market_and_forecast",
+      "source": "scripts/run_live_locked_ts.py",
+      "variables": [
+        {
+          "id": "id",
+          "definition": "FPL element ID",
+          "unit": "id",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "web_name",
+          "definition": "Display name",
+          "unit": "text",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "position",
+          "definition": "FPL position GKP/DEF/MID/FWD",
+          "unit": "category",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "team",
+          "definition": "Club ID",
+          "unit": "id",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "price_tenths",
+          "definition": "Current snapshot price",
+          "unit": "£0.1m",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "gw",
+          "definition": "Target GW",
+          "unit": "index",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "origin_gw",
+          "definition": "First forecast GW minus one",
+          "unit": "index",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "fixtures",
+          "definition": "Number of scheduled fixtures",
+          "unit": "count",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "xpts_mean",
+          "definition": "PM weekly expected points",
+          "unit": "points",
+          "type": "estimated",
+          "dependencies": null
+        },
+        {
+          "id": "p_play",
+          "definition": "PM weekly appearance probability",
+          "unit": "probability",
+          "type": "estimated",
+          "dependencies": null
+        },
+        {
+          "id": "scenario.points",
+          "definition": "Aligned PM weekly points draws",
+          "unit": "points vector",
+          "type": "simulated",
+          "dependencies": null
+        },
+        {
+          "id": "scenario.minutes",
+          "definition": "Aligned PM weekly minutes draws",
+          "unit": "minutes vector",
+          "type": "simulated",
+          "dependencies": null
+        },
+        {
+          "id": "data_asof",
+          "definition": "Forecast cutoff",
+          "unit": "UTC",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "origin_deadline",
+          "definition": "Official deadline",
+          "unit": "UTC",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "manager.observed_at",
+          "definition": "State observation timestamp",
+          "unit": "UTC",
+          "type": "observed",
+          "dependencies": null
+        },
+        {
+          "id": "forecast_sha256",
+          "definition": "Forecast identity checksum",
+          "unit": "hash",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "manager_state_sha256",
+          "definition": "Manager state canonical JSON checksum",
+          "unit": "hash",
+          "type": "derived",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "source": "src/fpl_xpts/transfer_planner.py",
+      "variables": [
+        {
+          "id": "selling_price",
+          "definition": "current if current<=purchase else purchase+floor((current-purchase)/2)",
+          "unit": "£0.1m",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "outgoing",
+          "definition": "Old squad minus selected squad",
+          "unit": "set",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "incoming",
+          "definition": "Selected squad minus old squad",
+          "unit": "set",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "transfers",
+          "definition": "Number incoming equals outgoing",
+          "unit": "count",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "sale_value",
+          "definition": "Sum selling prices outgoing",
+          "unit": "£0.1m",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "buy_cost",
+          "definition": "Sum current prices incoming",
+          "unit": "£0.1m",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "bank_after",
+          "definition": "bank+sale_value-buy_cost",
+          "unit": "£0.1m",
+          "type": "state",
+          "dependencies": null
+        },
+        {
+          "id": "paid_transfers",
+          "definition": "max(0,transfers-free_transfers)",
+          "unit": "count",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "official_hit_points",
+          "definition": "4*paid_transfers",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "uncertainty_penalty",
+          "definition": "buffer*paid_transfers",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "free_transfers_after",
+          "definition": "min(5,max(0,FT-transfers)+1); FH/WC preserve FT",
+          "unit": "count",
+          "type": "state",
+          "dependencies": null
+        },
+        {
+          "id": "squad_after",
+          "definition": "Retain original purchase price for held players; new at current price",
+          "unit": "map",
+          "type": "state",
+          "dependencies": null
+        },
+        {
+          "id": "state_key",
+          "definition": "Sorted owned ID/purchase pairs, bank, FT; chip-free search",
+          "unit": "tuple",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "effective_price",
+          "definition": "Owned sale price else current purchase price",
+          "unit": "£0.1m",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "resources",
+          "definition": "bank+sum squad sale prices",
+          "unit": "£0.1m",
+          "type": "derived",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "lineup",
+      "source": "scripts/b_preview_ts.py",
+      "variables": [
+        {
+          "id": "xi",
+          "definition": "Max sum xPts legal XI among top position players",
+          "unit": "set",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "formation",
+          "definition": "Enumerate DEF 3..5 MID 2..5 FWD=10-DEF-MID in 1..3",
+          "unit": "tuple",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "bench",
+          "definition": "Non-XI outfield descending xPts then player ID, reserve GK last",
+          "unit": "ordered set",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "play",
+          "definition": "Scenario minutes>0",
+          "unit": "bool matrix",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.gk",
+          "definition": "Reserve GK replaces nonplaying starter GK if reserve played",
+          "unit": "points vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.counts",
+          "definition": "Nominated XI outfield counts by position",
+          "unit": "vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.missing",
+          "definition": "Absent starters by position per draw",
+          "unit": "matrix",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.available",
+          "definition": "Number absent outfield slots",
+          "unit": "count vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.bits",
+          "definition": "Enumerated subsets of three ordered outfield bench players sorted descending by count then lexicographic bits",
+          "unit": "binary vector",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.additions",
+          "definition": "Chosen replacement counts by position",
+          "unit": "vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.lower",
+          "definition": "max(0,counts+additions-START_MAX)",
+          "unit": "vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.upper",
+          "definition": "min(missing,counts+additions-START_MIN)",
+          "unit": "matrix",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.valid",
+          "definition": "Available slots, chosen players played, bounds feasible, sum lower<=k<=sum upper",
+          "unit": "bool vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.extra",
+          "definition": "Points for first legal subset per scenario",
+          "unit": "points vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "autosub.base",
+          "definition": "XI points plus legal GK and outfield replacements",
+          "unit": "points vector",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "captain_matrix",
+          "definition": "mean(X_c)+mean(1[M_c=0]*X_v); diagonal -inf",
+          "unit": "points matrix",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "captain",
+          "definition": "Argmax captain matrix row",
+          "unit": "id",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "vice",
+          "definition": "Argmax captain matrix column",
+          "unit": "id",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "projected_manager_score",
+          "definition": "mean autosub.base + selected captain_matrix value",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "source": "src/fpl_xpts/transfer_planner.py",
+      "variables": [
+        {
+          "id": "horizon_gws",
+          "definition": "Available contiguous target GWs within configured horizon",
+          "unit": "ordered set",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "weights",
+          "definition": "Frozen objective weights by offset",
+          "unit": "vector",
+          "type": "parameter",
+          "dependencies": null
+        },
+        {
+          "id": "shortlist_weights",
+          "definition": "Fixed v3 suffix weights for both arms",
+          "unit": "vector",
+          "type": "parameter",
+          "dependencies": null
+        },
+        {
+          "id": "weighted_player_value",
+          "definition": "Sum xPts*shortlist weights over remaining horizon",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "target_pool",
+          "definition": "Top 18 per position by weighted value",
+          "unit": "set",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "local_gain",
+          "definition": "Incoming weighted value minus outgoing value",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "local_rank_gain",
+          "definition": "Accumulated local gain; reject gain<=-1e-12",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "local_frontier",
+          "definition": "Partial bundles ranked by gain then bank, retain 60",
+          "unit": "list",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "candidate_squads",
+          "definition": "Hold plus up to 12 per local depth 1..5, deduplicated",
+          "unit": "list",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "utility_this_gw",
+          "definition": "Manager score minus hit minus buffer; FH bridge zero",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "objective_increment",
+          "definition": "weight*score-hit-buffer (undiscounted costs)",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "objective",
+          "definition": "Cumulative objective increments",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "heuristic",
+          "definition": "Remaining weighted manager scores holding current candidate squad",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "rank_score",
+          "definition": "objective+heuristic",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "best_by_state",
+          "definition": "Highest rank_score per state_key (1e-12 comparison)",
+          "unit": "map",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "beam",
+          "definition": "Top 20 by rank_score then objective",
+          "unit": "list",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "path",
+          "definition": "Hypothetical action sequence",
+          "unit": "list",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "first_action",
+          "definition": "Only current GW action recommended for execution",
+          "unit": "record",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "hold_weighted_objective",
+          "definition": "Weighted score of original squad without transfers",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "plan_gain_over_hold",
+          "definition": "objective-hold_weighted_objective",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "chips",
+      "source": "src/fpl_xpts/final_chip_coordinator.py",
+      "variables": [
+        {
+          "id": "half_start",
+          "definition": "1 or 20",
+          "unit": "GW",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "half_end",
+          "definition": "19 or 38",
+          "unit": "GW",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "available",
+          "definition": "No prior chip use in current half",
+          "unit": "bool map",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "remaining_fraction",
+          "definition": "(half_end-gw)/(half_end-half_start)",
+          "unit": "fraction",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "fh_gain",
+          "definition": "FH score minus normal current manager score before hits",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "wc_gain",
+          "definition": "WC six-GW objective minus normal six-GW objective",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "bb_gain",
+          "definition": "Bench mean points minus mean autosub contribution using aligned draws",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "q_fh",
+          "definition": "fh_gain-10*remaining_fraction; unavailable -inf",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "q_wc",
+          "definition": "wc_gain-20*remaining_fraction; unavailable -inf",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "q_bb",
+          "definition": "bb_gain-20*remaining_fraction; unavailable -inf",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "q_tc",
+          "definition": "TC use edge if USE_TC and eligible else -inf",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "chip_choice",
+          "definition": "argmax normal=0, FH, WC, BB, TC; normal wins ties",
+          "unit": "category",
+          "type": "decision",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "wildcard",
+      "source": "src/fpl_xpts/wildcard_ts_action.py",
+      "variables": [
+        {
+          "id": "wc.candidates",
+          "definition": "Hold, normal first action replica, up to 2 MILP squads",
+          "unit": "list",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "wc.milp_squad",
+          "definition": "Binary roster variables",
+          "unit": "vector",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "wc.milp_xi",
+          "definition": "Binary XI per week",
+          "unit": "matrix",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "wc.milp_captain",
+          "definition": "Binary captain per week",
+          "unit": "matrix",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "wc.milp_objective",
+          "definition": "Weighted XI and captain xPts; no transfer-count cap",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "wc.future_objective",
+          "definition": "TS from following GW with shifted weights and preserved FT",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "wc.objective",
+          "definition": "Current WC manager score + future TS objective",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "wc.chosen_squad",
+          "definition": "Candidate with highest WC objective",
+          "unit": "set",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "wc.proxy",
+          "definition": "Existing complete as-of forecast; historical fallback only if incomplete",
+          "unit": "table",
+          "type": "derived",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "free_hit",
+      "source": "src/fpl_xpts/chip_planner.py",
+      "variables": [
+        {
+          "id": "fh.budget",
+          "definition": "Bank plus original squad sale value",
+          "unit": "£0.1m",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "fh.squad",
+          "definition": "One-GW MILP proposed squad, rescored by B scorer",
+          "unit": "set",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "fh.score",
+          "definition": "Temporary squad expected manager score",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "fh.persistent_state",
+          "definition": "Original squad, bank, purchase prices and FT retained",
+          "unit": "state",
+          "type": "state",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "bench_boost",
+      "source": "scripts/b_preview_ts.py",
+      "variables": [
+        {
+          "id": "bb.bench_xp",
+          "definition": "Mean of all four bench players' summed PM draws",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "bb.expected_autosub_xp",
+          "definition": "Mean ordinary autosub contribution",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "bb.incremental_xp",
+          "definition": "bench_xp-expected_autosub_xp, no clipping in B scorer",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "bb.threshold",
+          "definition": "20*remaining_fraction",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "bb.followup_surplus",
+          "definition": "gain-threshold",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "bb.followup_weighted_surplus",
+          "definition": "TS weight*surplus",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "bb.followup_selected",
+          "definition": "Highest positive weighted surplus per half, earlier GW wins tie; fixed WC path",
+          "unit": "GW",
+          "type": "decision",
+          "dependencies": null
+        }
+      ]
+    },
+    {
+      "id": "triple_captain",
+      "source": "src/fpl_xpts/chip_planner.py",
+      "variables": [
+        {
+          "id": "tc.candidate_samples",
+          "definition": "Separate full-half points scenarios, current candidates restricted to owned XI",
+          "unit": "table",
+          "type": "simulated",
+          "dependencies": null
+        },
+        {
+          "id": "tc.mean",
+          "definition": "Mean candidate points",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.q75",
+          "definition": "75th percentile candidate points",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.eligible_band",
+          "definition": "Candidate mean>=weekly maximum mean-.5",
+          "unit": "set",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.candidate",
+          "definition": "Highest q75 then mean among eligible band",
+          "unit": "id",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "tc.use_now",
+          "definition": "Current chosen candidate mean",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.reliability",
+          "definition": "Frozen horizon-specific reliability curve",
+          "unit": "fraction",
+          "type": "parameter",
+          "dependencies": null
+        },
+        {
+          "id": "tc.adjusted_future",
+          "definition": "8.57+reliability*(future mean-8.57)",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.concrete_save",
+          "definition": "Maximum adjusted future value or 0",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.structural_dgw_probability",
+          "definition": "Structural DGW probability function; detailed trace pending",
+          "unit": "probability",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.unresolved_dgw_probability",
+          "definition": "Residual unidentified DGW probability; detailed trace pending",
+          "unit": "probability",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.latent_dgw_option",
+          "definition": "Anonymous DGW option value; detailed trace pending",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.save_value",
+          "definition": "max(concrete_save,latent_save or 0)",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.use_edge",
+          "definition": "use_now-save_value",
+          "unit": "points",
+          "type": "derived",
+          "dependencies": null
+        },
+        {
+          "id": "tc.action",
+          "definition": "USE_TC at expiry or use_now>=save_value, else SAVE_TC",
+          "unit": "category",
+          "type": "decision",
+          "dependencies": null
+        },
+        {
+          "id": "tc.eligible",
+          "definition": "USE_TC candidate in current owned XI",
+          "unit": "bool",
+          "type": "derived",
+          "dependencies": null
+        }
+      ]
+    }
+  ],
+  "parameters": {
+    "v3": {
+      "weights": [
+        1,
+        0.6,
+        0.36,
+        0.216,
+        0.1296,
+        0.07776
+      ],
+      "hit_uncertainty_buffer": 1,
+      "beam_width": 20,
+      "top_targets_per_position": 18,
+      "local_bundle_beam": 60,
+      "candidate_return_per_depth": 12,
+      "max_transfers_per_week": 5,
+      "candidate_backend": "fast_local",
+      "discount_transfer_costs": false
+    },
+    "v41": {
+      "rho": 0.9,
+      "shortlist_rho": 0.6,
+      "chips_enabled": false
+    },
+    "chips": {
+      "lambda_fh": 10,
+      "lambda_wc": 20,
+      "lambda_bb": 20,
+      "wc_max_candidates": 2,
+      "wc_milp_seconds": 8,
+      "fh_candidate_limit_per_position": 45,
+      "tc_mu": 8.57,
+      "tc_q75_tolerance": 0.5
+    }
+  },
+  "constraints": {
+    "squad": 15,
+    "positions": {
+      "GKP": 2,
+      "DEF": 5,
+      "MID": 5,
+      "FWD": 3
+    },
+    "club_max": 3,
+    "xi": 11,
+    "bank_min": 0,
+    "ft_max": 5,
+    "chips_per_gw": 1,
+    "chip_periods": [
+      [
+        1,
+        19
+      ],
+      [
+        20,
+        38
+      ]
+    ]
+  },
+  "limitations": [
+    "Field dependencies pending; null does not mean independence.",
+    "TS search and XI selection are heuristics, not globally optimal stochastic policy.",
+    "Prices frozen throughout hypothetical horizon; no actual account actions.",
+    "TC full-half scenario input may be unavailable in B worker; separate chip policy not four-chip global optimization.",
+    "Historical alternative MILP/joint stopping policies not active in normal B search; trace actual FH MILP and TC source functions next.",
+    "No personal manager data included."
+  ]
+}
