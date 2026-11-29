@@ -219,7 +219,8 @@
               216
             ]
           },
-          "latex": null
+          "latex": null,
+          "note": "Kendt planlagt tidspunkt i fixture-snapshottet. Senere omberammelser rettes ikke bagud."
         },
         {
           "id": "cutoff",
@@ -589,6 +590,102 @@
               "layer": "source_receipt"
             },
             {
+              "id": "base_logit",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_fit_fast",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_h_fast",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_qmax_fast",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_evidence_fast",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_fit_slow",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_h_slow",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_qmax_slow",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_evidence_slow",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_started_last_gw",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_minutes_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_minutes_14d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_minutes_28d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_starts_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_starts_14d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_decay_3d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_decay_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_player_rest_days",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_player_history_missing",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_team_matches_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_team_matches_14d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_team_nonpl_matches_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_team_rest_days",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_missing_player_stats_14d",
+              "layer": "same_origin"
+            },
+            {
               "id": "seq_hist_n",
               "layer": "same_origin"
             },
@@ -717,7 +814,7 @@
           "note": "Frossen blend med indskiftningsvarighed; se ridge-design og klipning i fit_duration.",
           "direct_dependencies": [
             {
-              "id": "new_q_sub",
+              "id": "start_minutes_mean",
               "layer": "same_origin"
             },
             {
@@ -725,8 +822,112 @@
               "layer": "same_origin"
             },
             {
+              "id": "p_cameo_given_bench",
+              "layer": "same_origin"
+            },
+            {
+              "id": "pos",
+              "layer": "same_origin"
+            },
+            {
+              "id": "upstream.expected_role",
+              "layer": "same_origin"
+            },
+            {
               "id": "source.historical_training",
               "layer": "source_receipt"
+            },
+            {
+              "id": "role_fit_fast",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_h_fast",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_qmax_fast",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_evidence_fast",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_fit_slow",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_h_slow",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_qmax_slow",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_evidence_slow",
+              "layer": "same_origin"
+            },
+            {
+              "id": "role_started_last_gw",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_minutes_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_minutes_14d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_minutes_28d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_starts_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_starts_14d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_decay_3d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_decay_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_player_rest_days",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_player_history_missing",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_team_matches_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_team_matches_14d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_team_nonpl_matches_7d",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_team_rest_days",
+              "layer": "same_origin"
+            },
+            {
+              "id": "work_missing_player_stats_14d",
+              "layer": "same_origin"
             },
             {
               "id": "seq_hist_n",
@@ -820,7 +1021,7 @@
               335
             ]
           },
-          "latex": null
+          "latex": ".5c_{v2}+.5\\operatorname{clip}_{[0,90]}\\operatorname{Ridge}_{\\alpha=80}(Z)"
         },
         {
           "id": "team_news_availability_cap",
@@ -1815,10 +2016,6 @@
             {
               "id": "source.prior_role_forecasts",
               "layer": "prior_forecast_origin"
-            },
-            {
-              "id": "cutoff",
-              "layer": "same_origin"
             }
           ],
           "entity": "player_fixture",
@@ -1874,7 +2071,8 @@
               54
             ]
           },
-          "latex": null
+          "latex": "a=\\min(a_{news},a_{persistent},a_{medical})",
+          "note": "Dateret returkap anvendes én gang på den latente startchance før projektion og begrænser desuden den fælles deltagelsesmasse."
         }
       ]
     },
@@ -2527,12 +2725,12 @@
         },
         {
           "id": "persistent_availability_cap",
-          "meaning": "0 ved persistent fravær ellers 1",
+          "meaning": "Nul når status u har en vedvarende eller tvetydig fraværsklassifikation",
           "unit": "probability",
           "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
-          "latex": "1-\\mathbf{1}\\{\\mathrm{permanent\\ exit\\ or\\ season\\ loan}\\}",
+          "latex": "1-\\mathbf{1}\\{\\mathrm{absence\\ kind}\\ne\\varnothing\\}",
           "direct_dependencies": [
             {
               "id": "persistent_absence_kind",
@@ -2936,7 +3134,8 @@
               123,
               207
             ]
-          }
+          },
+          "note": "For målmænd kommer startmassen fra den eksklusive målmandsproces. Summen over XI-komponenter er definitionen for markspillere."
         },
         {
           "id": "physical.q",
@@ -2967,7 +3166,8 @@
               123,
               207
             ]
-          }
+          },
+          "note": "Målmænds q er afledt af deres fælles minut-PMF og startermarginal. Reservevægt er en anden størrelse."
         },
         {
           "id": "physical.s",
@@ -3053,7 +3253,8 @@
               123,
               207
             ]
-          }
+          },
+          "note": "Ved nær tom cameo-masse anvendes den oprindelige betingede varighed; q er 0 ved p nær 1."
         },
         {
           "id": "minute_pmf",
@@ -3091,7 +3292,8 @@
               123,
               207
             ]
-          }
+          },
+          "note": "Formlen gælder markspillere. For målmænd anvendes gk.minute_pmf direkte."
         },
         {
           "id": "xmins",
@@ -3628,6 +3830,37 @@
             ]
           },
           "latex": null
+        },
+        {
+          "id": "upstream.expected_role",
+          "meaning": "Mest sandsynlige langsomme taktiske rolle med deterministisk tie-break",
+          "unit": "category",
+          "origin": "derived",
+          "time": "dynamic",
+          "status": "source_verified",
+          "entity": "player_fixture",
+          "mathematical_type": "categorical",
+          "information_set": "prior_tactical_team_match",
+          "direct_dependencies": [
+            {
+              "id": "source.formation_starts",
+              "layer": "prior_tactical_team_match"
+            },
+            {
+              "id": "cutoff",
+              "layer": "same_origin"
+            }
+          ],
+          "source": {
+            "file": "scripts/build_live_mm_training_features.py",
+            "symbol": "build",
+            "lines": [
+              29,
+              172
+            ]
+          },
+          "latex": "\\operatorname*{argmax}_r q^{slow}_r",
+          "note": "Leksikalsk tie-break. UNKNOWN ved tom historik."
         }
       ]
     },
@@ -4193,12 +4426,12 @@
       "variables": [
         {
           "id": "seq_hist_n",
-          "meaning": "min(number of prior observations,5)",
+          "meaning": "Antal tidligere kendte PL-observationer, afkortet til fem",
           "origin": "derived",
           "time": "dynamic",
           "unit": "count",
           "status": "source_verified",
-          "latex": "\\min(8,\\#\\{t_j<t_0\\})",
+          "latex": "\\min(5,n_{prior})",
           "note": "min(number of prior observations,5) Live bro anvender det samme historiske funktionskald med udelukkende tidligere officielle labels.",
           "direct_dependencies": [
             {
@@ -4276,7 +4509,7 @@
           "time": "dynamic",
           "unit": "min",
           "status": "source_verified",
-          "note": "Second-most recent minutes, fallback latest then 0 Live bro anvender det samme historiske funktionskald med udelukkende tidligere officielle labels.",
+          "note": "Brug seneste observation hvis der kun findes én. Nul uden historik.",
           "direct_dependencies": [
             {
               "id": "started",
@@ -4705,7 +4938,7 @@
           "time": "dynamic",
           "unit": "min",
           "status": "source_verified",
-          "note": "Mean last 2 minutes minus mean preceding up to 3; 0 if no preceding observations Live bro anvender det samme historiske funktionskald med udelukkende tidligere officielle labels.",
+          "note": "Nul med under tre tidligere observationer.",
           "direct_dependencies": [
             {
               "id": "started",
@@ -4735,7 +4968,7 @@
               151
             ]
           },
-          "latex": null
+          "latex": "\\overline{M}_{last\\ 2}-\\overline{M}_{prev\\ up\\ to\\ 3}"
         },
         {
           "id": "seq_minutes_slope5",
@@ -4774,7 +5007,7 @@
               151
             ]
           },
-          "latex": null
+          "latex": "\\operatorname{OLS\\ slope}(M_j\\sim j),\\quad \\text{seneste }\\le5"
         },
         {
           "id": "seq_start_streak",
@@ -4783,7 +5016,7 @@
           "time": "dynamic",
           "unit": "count",
           "status": "source_verified",
-          "note": "Trailing starts, at most 8 observations Live bro anvender det samme historiske funktionskald med udelukkende tidligere officielle labels.",
+          "note": "Tæl sammenhængende starter baglæns i de sidste op til otte tidligere observationer.",
           "direct_dependencies": [
             {
               "id": "started",
@@ -4822,7 +5055,7 @@
           "time": "dynamic",
           "unit": "count",
           "status": "source_verified",
-          "note": "Trailing nonstarts, at most 8 observations Live bro anvender det samme historiske funktionskald med udelukkende tidligere officielle labels.",
+          "note": "Tæl alle 0/1-tilstande baglæns i de sidste op til otte tidligere observationer.",
           "direct_dependencies": [
             {
               "id": "started",
@@ -4969,7 +5202,7 @@
               151
             ]
           },
-          "latex": null
+          "latex": "\\mathbf{1}\\{S_{last}\\ne S_{prev}\\}"
         }
       ]
     },
@@ -6618,7 +6851,7 @@
       "variables": [
         {
           "id": "xi_selected_map",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "meaning": "Indikator for valgt i den bedst scorede upstream XI",
           "origin": "derived_or_estimated_pending",
           "time": "dynamic",
           "unit": "bool",
@@ -6665,7 +6898,7 @@
         },
         {
           "id": "xi_assignment_score",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "meaning": "Score for spillerens valgte upstream rolle",
           "origin": "derived_or_estimated_pending",
           "time": "dynamic",
           "unit": "score",
@@ -6712,7 +6945,7 @@
         },
         {
           "id": "xi_q_role",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "meaning": "Taktisk q for spillerens valgte upstream rolle",
           "origin": "derived_or_estimated_pending",
           "time": "dynamic",
           "unit": "probability",
@@ -6759,7 +6992,7 @@
         },
         {
           "id": "xi_hierarchy",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "meaning": "H for spillerens valgte upstream rolle",
           "origin": "derived_or_estimated_pending",
           "time": "dynamic",
           "unit": "probability",
@@ -6806,7 +7039,7 @@
         },
         {
           "id": "xi_score_margin",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "meaning": "Forskel mellem spillerens tildelte score og bedste anden kvalificerede spiller i samme rolle",
           "origin": "derived_or_estimated_pending",
           "time": "dynamic",
           "unit": "score",
@@ -6849,11 +7082,11 @@
               170
             ]
           },
-          "latex": null
+          "latex": "S(i,r)-\\max_{j\\ne i,\\ q_{jr}\\ge.005}S(j,r)"
         },
         {
           "id": "xi_role_competitors",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "meaning": "Antal andre kvalificerede upstream spillere ved spillerens valgte rolle",
           "origin": "derived_or_estimated_pending",
           "time": "dynamic",
           "unit": "count",
@@ -6900,7 +7133,7 @@
         },
         {
           "id": "xi_formation_score_gap",
-          "meaning": "Exact source feature name; formula/unit/dependency audit pending",
+          "meaning": "Scoreforskel mellem bedste og næstbedste upstream formation",
           "origin": "derived_or_estimated_pending",
           "time": "dynamic",
           "unit": "score",
@@ -7183,7 +7416,7 @@
           "time": "dynamic",
           "status": "source_verified",
           "latex": "P(M_i=m)=p_iK_i(m)+\\sum_{j\\ne i}p_j K_j(90-m)\\,w_i/\\sum_{k\\ne j} w_k \\quad(0<m<90)",
-          "note": "definition inspected; field dependencies pending",
+          "note": "Ved m=90 bidrager kun startermassen. Ved m=0 anvendes resterende masse. Puljen for ikke-listede målmænd er inkluderet.",
           "direct_dependencies": [
             {
               "id": "gk.start_pmf",
@@ -7480,7 +7713,7 @@
               63
             ]
           },
-          "latex": null
+          "latex": "q_r=(m_r+.05)/\\sum_{k\\in R}(m_k+.05)"
         },
         {
           "id": "tactical.H",
@@ -7515,7 +7748,7 @@
               63
             ]
           },
-          "latex": null
+          "latex": "H_r=\\min(.995,K_r(N_{i,r}+.1)/(N_r+.1\\max(1,n_r)))\\quad(N_{i,r}>0)"
         },
         {
           "id": "tactical.capacity",
@@ -7546,7 +7779,7 @@
               63
             ]
           },
-          "latex": null
+          "latex": "K_r=\\sum_j w^H_jN_{j,r}/\\sum_j w^H_j"
         },
         {
           "id": "tactical.evidence",
@@ -7577,7 +7810,7 @@
               63
             ]
           },
-          "latex": null
+          "latex": "\\sum_j w^q_j\\min(1.35,\\max(0,M_j)/90)"
         },
         {
           "id": "tactical.disagreement_share",
@@ -7612,7 +7845,7 @@
               63
             ]
           },
-          "latex": null
+          "latex": "\\sum_j w^q_j I_j/\\sum_j w^q_j"
         },
         {
           "id": "tactical.compatibility",
@@ -8619,6 +8852,50 @@
             ]
           },
           "latex": null
+        },
+        {
+          "id": "unknown.provider_tackles_alias",
+          "meaning": "Providerens generiske tackle-felt som erstatning for tackles won",
+          "unit": null,
+          "origin": "unknown",
+          "time": "dynamic",
+          "status": "unknown",
+          "entity": "player_fixture",
+          "mathematical_type": "unknown",
+          "information_set": "source_receipt",
+          "direct_dependencies": null,
+          "source": {
+            "file": "scripts/build_locked_live_performance_features.py",
+            "symbol": "build",
+            "lines": [
+              39,
+              138
+            ]
+          },
+          "latex": null,
+          "note": "Dette alias er med vilje uverificeret og må ikke føjes til den aktive feltgraf."
+        },
+        {
+          "id": "unknown.physical_to_fpl_clock",
+          "meaning": "Oversættelse fra normaliseret regulært kampur til officielt FPL-minuttal",
+          "unit": null,
+          "origin": "unknown",
+          "time": "dynamic",
+          "status": "unknown",
+          "entity": "player_fixture",
+          "mathematical_type": "unknown",
+          "information_set": "source_receipt",
+          "direct_dependencies": null,
+          "source": {
+            "file": "src/fpl_v1_1_model/experimental_physical_timeline.py",
+            "symbol": "PhysicalKernel.sample",
+            "lines": [
+              181,
+              207
+            ]
+          },
+          "latex": null,
+          "note": "Ingen estimeret bro er aktiv. Brug ikke det normaliserede holdbudget som krav til officielle labels."
         }
       ]
     },
@@ -8653,11 +8930,15 @@
               "layer": "same_origin"
             },
             {
-              "id": "normal_role_p",
+              "id": "pos",
               "layer": "same_origin"
             },
             {
-              "id": "normal_role_s",
+              "id": "fixture_uuid",
+              "layer": "same_origin"
+            },
+            {
+              "id": "team_id",
               "layer": "same_origin"
             }
           ],
@@ -8687,6 +8968,10 @@
               "layer": "same_origin"
             },
             {
+              "id": "pr8.p",
+              "layer": "same_origin"
+            },
+            {
               "id": "news_state",
               "layer": "same_origin"
             },
@@ -8696,14 +8981,6 @@
             },
             {
               "id": "news_eligible",
-              "layer": "same_origin"
-            },
-            {
-              "id": "normal_role_p",
-              "layer": "same_origin"
-            },
-            {
-              "id": "normal_role_s",
               "layer": "same_origin"
             }
           ],
@@ -8733,23 +9010,23 @@
               "layer": "same_origin"
             },
             {
+              "id": "normal_role_s",
+              "layer": "same_origin"
+            },
+            {
               "id": "news_state",
               "layer": "same_origin"
             },
             {
-              "id": "news_chance",
+              "id": "news_medical_out",
               "layer": "same_origin"
+            },
+            {
+              "id": "source.prior_role_forecasts",
+              "layer": "source_receipt"
             },
             {
               "id": "news_eligible",
-              "layer": "same_origin"
-            },
-            {
-              "id": "normal_role_p",
-              "layer": "same_origin"
-            },
-            {
-              "id": "normal_role_s",
               "layer": "same_origin"
             }
           ],
@@ -8764,7 +9041,8 @@
               216
             ]
           },
-          "latex": null
+          "latex": null,
+          "note": "duration_only=True. Kun s kan genbruges ved første verificerede medicinske tilbagevenden i samme klub. p/q/c videreføres fra denne origins egen rolle og caps."
         },
         {
           "id": "pr8.c",
@@ -8776,26 +9054,6 @@
           "direct_dependencies": [
             {
               "id": "new_sub_minutes",
-              "layer": "same_origin"
-            },
-            {
-              "id": "news_state",
-              "layer": "same_origin"
-            },
-            {
-              "id": "news_chance",
-              "layer": "same_origin"
-            },
-            {
-              "id": "news_eligible",
-              "layer": "same_origin"
-            },
-            {
-              "id": "normal_role_p",
-              "layer": "same_origin"
-            },
-            {
-              "id": "normal_role_s",
               "layer": "same_origin"
             }
           ],
@@ -9484,10 +9742,6 @@
               "layer": "source_receipt"
             },
             {
-              "id": "baseline.projected_p",
-              "layer": "same_origin"
-            },
-            {
               "id": "base_logit",
               "layer": "same_origin"
             },
@@ -9595,7 +9849,7 @@
               335
             ]
           },
-          "latex": null
+          "latex": "\\sigma(\\beta_0+Z\\beta)"
         },
         {
           "id": "upstream.pre_xi_p",
@@ -9832,9 +10086,9 @@
     "max_windows": 3
   },
   "open": [
-    "Historical and live role clocks and training coverage differ. Archived raw lineage requires additional origin inputs for independent reruns.",
-    "A public release retains the output contract and official snapshots. Full replay requires source-run training tables, GK duration/squad evidence and exact inputs.",
-    "Published archives preserve sampled minute draws and team audits. Exact per-draw on-field intervals and assignment sets are not serialized."
+    "De frosne v2-, PR4- og PR8-input gemmes som mellemprodukter til PR9. Genberegning herfra afhænger af den verificerede Actions-arkivkopi.",
+    "Rå end-to-end v2/PR4/PR8 genfit er en særskilt testgrænse og indgår ikke i denne ækvivalenstest.",
+    "Tidligere publicering gemmer sample-minuttal og repræsentativ XI. Fulde opstillingsvægte og ind-/udskiftningsintervaller sammenlignes mellem de to nye kørsler."
   ],
   "research_backlog": [
     {

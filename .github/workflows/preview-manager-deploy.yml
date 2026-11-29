@@ -54,10 +54,22 @@ jobs:
           while time.monotonic()<end:
               try:
                   health=call('https://fpl-analytics-private-manager.onrender.com/health')
-                  if health.get('supports_B_WC_BB_horizon')is True and health.get('supports_B_WC_horizon')is True and health.get('supports_B_snapshot_policy')is True and health.get('preview_worker_sha256')=='c55c10acbf501cfbd4fd9d131d7cdce6ac3d01fa0c2a6b51aa90ee435e26eae0' and health.get('supports_full_history_refresh')is True and health.get('adapter_sha256')=='863baeff7e2ffc8ffd3df209e7c18eec3f94f5f7cb59e028367fdde6b5ab4d9a' and health.get('history_worker_sha256')=='0e8a5a4d98fdd990652b267db7b4b01aedc6ea03cc079d5f9b19c5d6555199af':
-                      print('Verified exact-source full history and B snapshot capability; original runtime retained:',health.get('runtime'))
+                  archive=health.get('private_archive',{})
+                  fingerprints={
+                      'preview_worker_sha256':'c55c10acbf501cfbd4fd9d131d7cdce6ac3d01fa0c2a6b51aa90ee435e26eae0',
+                      'adapter_sha256':'4c974d3be2f8c3e6a1b74be29720d3fd5672d1231b5ff709a1c2bd06459d4484',
+                      'history_worker_sha256':'0e8a5a4d98fdd990652b267db7b4b01aedc6ea03cc079d5f9b19c5d6555199af',
+                  }
+                  capabilities=('supports_B_WC_BB_horizon','supports_B_WC_horizon',
+                                'supports_B_snapshot_policy','supports_full_history_refresh')
+                  archive_checks=('owner_isolation','duplicate_protected','rollback_verified')
+                  if (all(health.get(key)==value for key,value in fingerprints.items())
+                      and all(health.get(key)is True for key in capabilities)
+                      and archive.get('status')=='ready' and archive.get('migration_version')==1
+                      and all(archive.get(key)is True for key in archive_checks)):
+                      print('Verified frozen runtime, B snapshot, history and Neon archive migration:',health.get('runtime'))
                       break
               except RuntimeError:pass
               time.sleep(15)
-          else:raise SystemExit('Deploy triggered, but the new B capability is not live within the verification window')
+          else:raise SystemExit('Deploy triggered, but the expected runtime and Neon archive were not verified within the release window')
           PY

@@ -1,5 +1,5 @@
-# FPL Model Lab — foreløbig masterplan v0.1
-Dato: 2026-11-28. Status: plan, ikke implementeret eller release-godkendt.
+# FPL Model Lab — masterplan v0.2
+Opdateret 2026-11-29. MM-katalog, offline adapter og read-only v1 leveres i fase 2–4.
 
 ## Vision og afgrænsning
 Ét matematisk framework, to brugerflader: eksisterende FPL Analytics til spillet og separat Model Lab til forskning. Produktionsmodeller og præregistrerede observationer forbliver frosne. Fortsat forskning er ønsket, men ingen matematisk optimering under kortlægning og strukturel etablering. Registrér spørgsmål i backlog uden at undersøge dem nu. Genbrug eksisterende kode, data, PR44/45/C1/66 og ældre app/model-lab.html, efter audit af deres faktiske anvendelighed.
@@ -18,7 +18,7 @@ En variabel klassificeres langs separate akser: entitetsniveau, tidsafhængighed
 ## Placering og datakontrakter
 - GitHub: autoritativ versionsstyret metadata/definitioner, matematik, kildekode, operator- og kompositionsmanifester, forskningslog. Brug eksisterende registre før nye formater. Start med lille maskinlæsbart katalog (JSON/YAML), ikke et nyt stort fysisk datalager.
 - GitHub Releases: eksisterende checksummede originale offentlige snapshots, store scenarier og historiske data. Referér frem for at duplikere.
-- Neon: private holdtilstande, kørsels-/forsøgsmetadata, beslutninger, resultater og referencer; integration afventer faktisk persistens og adgangskontrol. Ingen credentials eller private payloads i statisk app.
+- Neon: private holdtilstande, kørsels-/forsøgsmetadata, beslutninger, resultater og referencer; fase 1 har dokumenteret persistens og adgangskontrol på Render. PR66 afventer sine særskilte aktiveringskrav. Ingen credentials eller private payloads i statisk app.
 - Pages: separat Model Lab-indgang, først læseadgang til genereret offentlig katalogeksport. Ingen databaseforbindelsesstreng i browser. Private visninger kun via autentificeret backend.
 - Model Engine: genbrug eksisterende Python-runtime med kontraktadaptere, ingen ændring af matematik. Offline/lokale eller CI-jobs til tunge offentlige forsøg; Render gratis bruges primært til eksisterende managerberegning og begrænsede godkendte jobs, ikke ukontrolleret kandidatsøgning.
 
@@ -38,9 +38,9 @@ Generér katalogvisninger fra autoritative metadata. Vis manglende data som uken
 | Fase | Leverance | Gate |
 |---|---|---|
 | 1 | Neon, privat persistence og eksisterende PR66 trial prerequisites | Sikker recovery efter restart, ingen offentlig privat data, frosset trial og separate beslutninger/udfald |
-| 2 | Read-only audit af faktisk aktive MM/PM/TS/chips og deres upstream data | Kildepinnet katalog, dokumenteret dækningsgrad og ukendte, direkte/indirekte dependencies, ingen modelændring |
+| 2 | Den faktisk aktive MM-kæde og dens upstream data | Kildepinnet katalog, dækningsgrad og ukendte, direkte og indirekte afhængigheder med tidslag |
 | 3 | Maskinlæsbart katalog + statisk Model Lab v1 | Søgning/filter, variable/funktioner/komponenter og operatorvisning fra samme metadata, validerede links, desktop/mobil |
-| 4 | Minimale kontraktadaptere og kompositionsregistry | Eksisterende modeller wrap'et uden ny matematik, afvisning af inkompatible kompositioner |
+| 4 | Minimal offline MM-adapter, kompositionsmanifest og originalinput-test | Samme låste stage-, input- og scenarieidentiteter. Sammenlign frossen runner og adapter før read-only publicering |
 | 5 | Numerisk parity og Model Engine | Samme arkiverede inputs og fælles draws, samme MM/PM outputs, TS path/lineup/hits/chips inden for eksplicitte tolerancer; regressions og runtime |
 | 6 | Model Builder og Experiment Lab | Isoleret kørsel, ressourcebudget, reproducérbare manifester, genfinding af resultater, ingen produktionsændring |
 | 7 | Løbende forskning | Præregistrer hypoteser, test enkeltkomponent mod kontrol, holdout/prospektiv data, rapportér usikkerhed, separat releasegodkendelse |
@@ -50,5 +50,9 @@ Fase 2 kan ske parallelt med fase 1, men ingen databaseafhængig publicering ell
 ## Skøn (planlægningsbudget, ikke løfte)
 Audit/katalog 3–6 fokuserede arbejdssessioner; read-only UI 2–4; adaptere/parity 3–6; modelbygger og eksperimenter 4–8. Samlet ca. 12–24 fokuserede sessioner eksklusive Neon og større uventede dataproblemer. Første brugbare katalog kan komme efter 5–10 sessioner. Prioritér små afsluttede leverancer. ChatGPT: audit, dokumentation, metadata og UI-skitser; Codex: sammenhængende runtime-implementering, numeriske tests og deployment, én afgrænset opgave ad gangen. Ingen nye hostingudgifter i MVP; genvurder kun ved målt kapacitetsproblem.
 
-## Første konkrete opgave efter planen
+## Oprindeligt startpunkt for auditten
 Auditér én faktisk aktiv MM-vej fra rådata til output med pinned source, kortlæg variable, funktioner, komponenter, parametre og direkte/indirekte forbrugere. Dokumentér kildedækning, ikke spekulative værdier. Brug fixture_input.py, current_b_features.py, b_chain_contract.py og faktisk workflow/importkæde som startpunkter, ikke som bevis for hele runtime. Fortsæt derefter PM og TS. Forskningsspørgsmål om redundans, følsomhed, statistisk uafhængighed og overlap parkeres til fase 7. Denne masterplan er ikke et mandat til at implementere alt på én gang.
+
+## Fase 2–4 leverance
+
+MM har 267 katalogposter i 26 grupper, 16 stadier, klassificerede funktions- og variabelidentiteter samt et kompositionsmanifest for den verificerede GW13-udgivelse. Genberegningen starter fra de autentiske, arkiverede PR9-input og bevarer den fulde modelidentitet gennem taktisk opstilling, målmandsskift og shared PM-scenarier. Fase 5 kan udvide til rådata-rebuild og operatorer for PM og TS efter eksisterende release- og evidenskrav. Forskningsloggens spørgsmål er fortsat uundersøgte. [Dokumentation og reproduktion](model_lab/README.md)

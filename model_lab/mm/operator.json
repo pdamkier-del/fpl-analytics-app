@@ -1,114 +1,274 @@
 {
-  "schema": "fpl.mm.operator-map/0.1",
+  "schema": "fpl.mm.operator-map/1.0",
   "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
-  "status": "descriptive DAG only; not executable or numerical parity tested",
+  "status": "offline_research",
   "stages": [
     {
       "id": "source",
-      "label": "Source snapshot and roster",
+      "label": "Originale kilder",
       "source": "scripts/build_current_b_inputs.py",
       "symbol": "build",
       "requires": [],
+      "groups": [
+        "source_contract",
+        "identity",
+        "observations"
+      ],
       "outputs": [
-        "official snapshot",
-        "prior observations",
-        "original upstream p/q/s/c",
-        "role history"
+        "cutoff",
+        "source.bootstrap",
+        "source.historical_training",
+        "source.official_history"
+      ],
+      "definition": "Verificer kildesnapshots, spilleridentitet, fixtures og kendt-tid.",
+      "lines": [
+        85,
+        216
+      ]
+    },
+    {
+      "id": "baseline",
+      "label": "Frossen v2-grundmodel",
+      "source": "scripts/build_locked_live_v2_baseline.py",
+      "symbol": "build",
+      "requires": [
+        "source"
+      ],
+      "groups": [
+        "baseline",
+        "baseline_duration"
+      ],
+      "outputs": [
+        "baseline.projected_p",
+        "start_minutes_mean",
+        "cameo_minutes_mean",
+        "p_cameo_given_bench"
+      ],
+      "definition": "Frosne regressionskoefficienter, fast/slow GW-lag, exact-11 og særskilte betingede varighedspriorer.",
+      "lines": [
+        54,
+        173
+      ]
+    },
+    {
+      "id": "original_features",
+      "label": "Historisk og live featuretransformation",
+      "source": "scripts/verify_canonical_raw_rebuild.py",
+      "symbol": "STEPS",
+      "requires": [
+        "source",
+        "baseline"
+      ],
+      "groups": [
+        "upstream_role",
+        "upstream_workload",
+        "upstream_sequence",
+        "upstream_performance"
+      ],
+      "outputs": [
+        "base_logit",
+        "seq_hist_n",
+        "perf_last_rating_proxy",
+        "work_minutes_7d"
+      ],
+      "definition": "Oprindelig rollehistorik, observeret all-competition-belastning, sekvens og performance med verificeret cutoff.",
+      "lines": [
+        15,
+        20
+      ]
+    },
+    {
+      "id": "original_mm",
+      "label": "Oprindelig MM med performance og XI",
+      "source": "scripts/run_locked_live_mm_inference.py",
+      "symbol": "infer",
+      "requires": [
+        "source",
+        "baseline",
+        "original_features"
+      ],
+      "groups": [
+        "upstream",
+        "upstream_xi",
+        "fitted"
+      ],
+      "outputs": [
+        "new_p_start",
+        "new_q_sub",
+        "new_start_minutes",
+        "new_sub_minutes"
+      ],
+      "definition": "Fit på tidligere sæsonrækker i den aktuelle sæson, ratingjusteret taktisk XI og afgrænset startresidual.",
+      "lines": [
+        47,
+        110
       ]
     },
     {
       "id": "prefix",
-      "label": "PR4 historical features",
+      "label": "PR4 historisk featurevektor",
       "source": "scripts/audit_mm_components.py",
       "symbol": "prefix_features",
       "requires": [
-        "source"
+        "source",
+        "original_mm"
+      ],
+      "groups": [
+        "prefix"
       ],
       "outputs": [
-        "PR4 feature vector"
+        "pr4.history_n",
+        "start_share6",
+        "start_streak"
+      ],
+      "definition": "Tidligere klubrolle, starterandel, varigheder, hvile og belastning.",
+      "lines": [
+        64,
+        92
       ]
     },
     {
       "id": "role",
-      "label": "PR4 role profile and fitted start",
+      "label": "PR4 rolleprofil og fit",
       "source": "scripts/pr4_individual_mm.py",
-      "symbol": "role_features / fit_role",
+      "symbol": "fit_role",
       "requires": [
         "source",
-        "prefix"
+        "prefix",
+        "original_mm"
+      ],
+      "groups": [
+        "role"
       ],
       "outputs": [
         "p_role",
-        "role profile"
+        "role_band",
+        "role_duration"
+      ],
+      "definition": "42-dages rolleprofil og fast bands-fit. Varighedsprofilen registreres særskilt fra den varighed, som denne live arm sender videre.",
+      "lines": [
+        129,
+        139
       ]
     },
     {
       "id": "news",
-      "label": "PR8 normal role and news constraints",
+      "label": "PR8 normalrolle og tilgængelighed",
       "source": "scripts/experimental_role_injury_mm.py",
-      "symbol": "carry_normal_role / bounded_news",
+      "symbol": "bounded_news",
       "requires": [
         "source",
+        "original_mm",
         "role"
       ],
+      "groups": [
+        "availability"
+      ],
       "outputs": [
-        "PR8 p/q/s/c",
-        "latent normal role"
+        "pr8.p",
+        "pr8.q",
+        "pr8.s",
+        "pr8.c",
+        "normal_role_p"
+      ],
+      "definition": "Brug kun dokumenteret origin-nyhed og bevaret normalrolle. Senere GW bruger ikke originens kortsigtede nyhed som observation.",
+      "lines": [
+        32,
+        54
       ]
     },
     {
       "id": "features",
-      "label": "PR9 prior-only feature vector",
+      "label": "PR9 prior-only featurevektor",
       "source": "scripts/current_b_features.py",
       "symbol": "prior_features",
       "requires": [
         "source",
         "news"
       ],
+      "groups": [
+        "B"
+      ],
       "outputs": [
-        "NUM before physical override"
+        "logit_p",
+        "logit_q",
+        "stable_p",
+        "role_jump"
+      ],
+      "definition": "Genskab NUM kontrakt med strengt tidligere kendte observationer.",
+      "lines": [
+        16,
+        71
       ]
     },
     {
       "id": "load",
-      "label": "All-competition physical override",
+      "label": "Fysisk belastning på tværs af turneringer",
       "source": "scripts/b_physical_workload.py",
       "symbol": "features",
       "requires": [
         "source",
         "features"
       ],
+      "groups": [
+        "physical"
+      ],
       "outputs": [
-        "final NUM"
+        "rest_days",
+        "team_rest_days",
+        "minutes_7d",
+        "minutes_14d"
+      ],
+      "definition": "Overskriv B’s workloadfelter med verificerede all-competition-observationer.",
+      "lines": [
+        66,
+        83
       ]
     },
     {
       "id": "eligibility",
-      "label": "Persistent availability",
+      "label": "Vedvarende fravær",
       "source": "scripts/b_horizon_eligibility.py",
       "symbol": "annotate",
       "requires": [
         "source"
       ],
+      "groups": [
+        "horizon"
+      ],
       "outputs": [
-        "persistent cap"
+        "persistent_availability_cap"
+      ],
+      "definition": "Vedvarende fraværsloft kræver kildebeskrevet permanent exit eller sæsonlån.",
+      "lines": [
+        15,
+        30
       ]
     },
     {
       "id": "return",
-      "label": "Dated medical return",
+      "label": "Dateret forventet skadesretur",
       "source": "scripts/b_medical_return.py",
-      "symbol": "annotate",
+      "symbol": "probability",
       "requires": [
         "source"
       ],
+      "groups": [
+        "medical"
+      ],
       "outputs": [
-        "medical cap"
+        "medical_return_cap",
+        "medical_return_status"
+      ],
+      "definition": "Betinget empirisk overlevelse for første senere officielle optræden med censur og minimumsrisikosæt.",
+      "lines": [
+        57,
+        70
       ]
     },
     {
       "id": "B",
-      "label": "PR9 fit and constraints",
+      "label": "PR9 fit og projektion",
       "source": "scripts/mm_candidate_forecast.py",
       "symbol": "infer_B",
       "requires": [
@@ -117,71 +277,153 @@
         "eligibility",
         "return"
       ],
+      "groups": [
+        "stages"
+      ],
       "outputs": [
-        "B p/q/s/c"
+        "pr9.p",
+        "pr9.q",
+        "pr9.s",
+        "pr9.c"
+      ],
+      "definition": "Standardiseret logistisk startmodel. Bevar eksakte constraints og sænk cameo når marginal deltagelse kræver det.",
+      "lines": [
+        26,
+        69
       ]
     },
     {
       "id": "gk",
-      "label": "Joint GK and horizon absence policy",
-      "source": "scripts/run_joint_gk_preview.py",
-      "symbol": "current / run; gk_joint_bridge.prepare",
+      "label": "Fælles målmandsproces",
+      "source": "scripts/gk_joint_bridge.py",
+      "symbol": "prepare",
       "requires": [
         "B",
         "source"
       ],
+      "groups": [
+        "gk_detail",
+        "gk_solo"
+      ],
       "outputs": [
-        "GK mixture",
-        "match input"
+        "gk.start_weights",
+        "gk.start_pmf",
+        "gk.minute_pmf",
+        "gk.missing"
+      ],
+      "definition": "Eksklusiv start, betinget indskiftning og pulje for ukendte keepere.",
+      "lines": [
+        76,
+        148
       ]
     },
     {
       "id": "role_joint",
-      "label": "Joint outfield assignment",
+      "label": "Fælles taktisk opstilling",
       "source": "scripts/joint_role_bridge.py",
       "symbol": "apply_assignment",
       "requires": [
         "B",
         "source"
       ],
+      "groups": [
+        "tactics",
+        "tactical_detail"
+      ],
       "outputs": [
-        "outfield lineup mixture",
-        "corrected p/q"
+        "lineup_components",
+        "joint.p",
+        "joint.q",
+        "joint.s",
+        "joint.c"
+      ],
+      "definition": "Formationsvægte, rolle-q/H og en fælles lov for ti markspillere.",
+      "lines": [
+        35,
+        78
       ]
     },
     {
       "id": "physical",
-      "label": "Normal-match physical kernel",
+      "label": "Fysiske minutter og fælles tidslinjer",
       "source": "src/fpl_v1_1_model/experimental_physical_timeline.py",
       "symbol": "PhysicalKernel",
       "requires": [
         "gk",
         "role_joint"
       ],
+      "groups": [
+        "physical_detail",
+        "output"
+      ],
       "outputs": [
-        "final minute PMFs",
-        "joint timelines"
+        "minute_pmf",
+        "physical.p",
+        "physical.q",
+        "physical.s",
+        "physical.c",
+        "timeline"
+      ],
+      "definition": "Betingede Sobol-ensembler og parrede ind-/udskiftninger. PM bruger tidslinjen fra det samme matchsampler-kald.",
+      "lines": [
+        123,
+        207
       ]
     },
     {
       "id": "publish",
-      "label": "Shared MM/PM output",
+      "label": "MM/PM scenarieidentitet",
       "source": "scripts/publish_unified_b_chain.py",
       "symbol": "publish",
       "requires": [
         "physical"
       ],
+      "groups": [],
       "outputs": [
-        "public MM moments",
-        "shared PM scenarios"
+        "physical.shared_minutes",
+        "xmins",
+        "p60",
+        "p90"
+      ],
+      "definition": "Bevar samme spiller-, fixture- og draw-identitet ved publicering. Udgiv marginaler og fælles samples med verificerede checksums.",
+      "lines": [
+        31,
+        82
       ]
     }
   ],
   "notes": [
-    "Edges represent stage-level dependencies, not full field-level dataflow.",
-    "GK stage includes horizon absence marking before GK preparation; match input also contains PM fields. Publication consumes forecast/distribution produced by joint simulation, not physical kernel alone.",
-    "Final p/q/s/c are distinct from upstream PR8 and PR9 p/q/s/c. The physical PMF is generated by joint lineup/keeper/conditional ensembles; final moments summarize it, not independent causal inputs to it.",
-    "The preliminary mm_candidate.minute_masses sigma=30 is not the final physical timeline distribution.",
-    "No statistical independence assumed."
-  ]
+    "Historical v2, PR4/8/9, final B and PM paths share data but retain distinct identifiers and conditional meanings.",
+    "Current numbered pipeline uses run_joint_gk_preview.py --chain --physical-minutes with pinned joint-role and nonpenalty policies.",
+    "Fixture positions, exact team lookups and conditional joint draws persist through the existing numerical boundary.",
+    "MM is an offline adapter around the original code. The public archive supplies a separate read-only result interface."
+  ],
+  "id": "mm.b.unified",
+  "version": "1.0.0",
+  "track": "model_lab",
+  "contracts": {
+    "source_inputs": "fpl_v1_1_model.fixture_input.PreparedFixture + original history, PR9 target, source provenance and GK/tactical evidence",
+    "boundary": "prepared_match_and_shared_minute_law",
+    "output": "joint starter mixture, exact minute PMFs and original PhysicalKernel timelines with shared MM/PM draw indices",
+    "archive_output": "fpl-permanent-public-forecast/v1",
+    "compatibility": "B-MM-PM-TS-v1 / shared-PM-match-draws-v1",
+    "failure": "reject missing original bytes, unknown identities, mismatched source hash and incompatible scenario configuration"
+  },
+  "composition": {
+    "schema": "fpl.model-lab.composition/1.0",
+    "operator_ids": [
+      "mm.b.unified@1.0.0"
+    ],
+    "parameter_source": "catalog.json#designs and catalog.json#physical",
+    "required_identity": [
+      "model_source",
+      "source_hashes",
+      "configuration_sha256",
+      "information_cutoff",
+      "input_hashes",
+      "rng",
+      "archive_revision",
+      "forecast_sha256"
+    ]
+  }
 }
