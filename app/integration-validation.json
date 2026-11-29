@@ -4,12 +4,12 @@
   "chips_status": "diagnostic",
   "ts_ran": true,
   "chips_ran": true,
-  "forecast_cutoff": "2026-11-29T08:43:45.595677+00:00",
-  "forecast_sha256": "ba43c6f1d1b80e8874485823a17b9c44dac459a9bee8e512f141bc62780b9d9d",
+  "forecast_cutoff": "2026-11-29T17:47:32.845337+00:00",
+  "forecast_sha256": "2b785ab9f11c847f39c556e6015f0e362d00cb6f26b5cb1c913522b12d37949f",
   "gw": 13,
   "origin_deadline": "2026-12-01T18:30:00Z",
   "manager_state_source": "SYNTHETIC_VALIDATION_SQUAD_NOT_USER_TEAM_CURRENT_VERIFIED_PRICES",
-  "manager_state_sha256": "9050a1b16a613a2ad76b2e8af269ae0385551f4d9ff8bcab1631298e8fb26a8a",
+  "manager_state_sha256": "0fa34f1d64f1363a34bf1dcf10a782374c9d8660bb4a0ca59e78d199ad4d2ee5",
   "plan": {
     "current_gw": 13,
     "horizon_gws": [
@@ -28,7 +28,7 @@
       0.1296,
       0.07776
     ],
-    "objective": 103.6389346234781,
+    "objective": 102.79529999070331,
     "path": [
       {
         "gw": 13,
@@ -42,44 +42,46 @@
         "incoming": [
           68,
           79,
-          124,
+          368,
           426,
-          542
+          480
         ],
         "transfers": 5,
         "official_hit_points": 12,
         "uncertainty_penalty": 3.0,
-        "projected_manager_score": 43.31497957519807,
-        "utility_this_gw": 28.314979575198073,
+        "projected_manager_score": 44.34930095140598,
+        "utility_this_gw": 29.34930095140598,
         "free_transfers_before": 2,
         "free_transfers_after": 1,
         "bank_before": 382,
-        "bank_after": 227
+        "bank_after": 202
       },
       {
         "gw": 14,
         "outgoing": [
+          177,
           212,
           272
         ],
         "incoming": [
           411,
-          480
+          542,
+          598
         ],
-        "transfers": 2,
-        "official_hit_points": 4,
-        "uncertainty_penalty": 1.0,
-        "projected_manager_score": 53.765753801132746,
-        "utility_this_gw": 48.765753801132746,
+        "transfers": 3,
+        "official_hit_points": 8,
+        "uncertainty_penalty": 2.0,
+        "projected_manager_score": 58.36459992105529,
+        "utility_this_gw": 48.36459992105529,
         "free_transfers_before": 1,
         "free_transfers_after": 1,
-        "bank_before": 227,
-        "bank_after": 78
+        "bank_before": 202,
+        "bank_after": 68
       },
       {
         "gw": 15,
         "outgoing": [
-          177
+          179
         ],
         "incoming": [
           115
@@ -87,17 +89,17 @@
         "transfers": 1,
         "official_hit_points": 0,
         "uncertainty_penalty": 0.0,
-        "projected_manager_score": 58.64849114360346,
-        "utility_this_gw": 58.64849114360346,
+        "projected_manager_score": 58.35182578172137,
+        "utility_this_gw": 58.35182578172137,
         "free_transfers_before": 1,
         "free_transfers_after": 1,
-        "bank_before": 78,
-        "bank_after": 61
+        "bank_before": 68,
+        "bank_after": 51
       },
       {
         "gw": 16,
         "outgoing": [
-          179
+          306
         ],
         "incoming": [
           566
@@ -105,12 +107,12 @@
         "transfers": 1,
         "official_hit_points": 0,
         "uncertainty_penalty": 0.0,
-        "projected_manager_score": 65.27831266149778,
-        "utility_this_gw": 65.27831266149778,
+        "projected_manager_score": 66.55333208493361,
+        "utility_this_gw": 66.55333208493361,
         "free_transfers_before": 1,
         "free_transfers_after": 1,
-        "bank_before": 61,
-        "bank_after": 49
+        "bank_before": 51,
+        "bank_after": 38
       },
       {
         "gw": 17,
@@ -123,30 +125,30 @@
         "transfers": 1,
         "official_hit_points": 0,
         "uncertainty_penalty": 0.0,
-        "projected_manager_score": 60.56386413769765,
-        "utility_this_gw": 60.56386413769765,
+        "projected_manager_score": 61.651143448360536,
+        "utility_this_gw": 61.651143448360536,
         "free_transfers_before": 1,
         "free_transfers_after": 1,
-        "bank_before": 49,
-        "bank_after": 33
+        "bank_before": 38,
+        "bank_after": 22
       },
       {
         "gw": 18,
         "outgoing": [
-          306
+          111
         ],
         "incoming": [
-          334
+          385
         ],
         "transfers": 1,
         "official_hit_points": 0,
         "uncertainty_penalty": 0.0,
-        "projected_manager_score": 64.32424934122947,
-        "utility_this_gw": 64.32424934122947,
+        "projected_manager_score": 65.00866620359164,
+        "utility_this_gw": 65.00866620359164,
         "free_transfers_before": 1,
         "free_transfers_after": 1,
-        "bank_before": 33,
-        "bank_after": 19
+        "bank_before": 22,
+        "bank_after": 10
       }
     ]
   },
@@ -158,17 +160,17 @@
       "in": "Tavernier",
       "hit": 0,
       "decision_buffer": 3.0,
-      "bank_after": 227,
+      "bank_after": 202,
       "planner": "rolling_6gw_v3"
     },
     {
       "out_id": 51,
-      "in_id": 124,
+      "in_id": 368,
       "out": "George Hemmings",
-      "in": "Gro\u00df",
+      "in": "Szoboszlai",
       "hit": 0,
       "decision_buffer": 3.0,
-      "bank_after": 227,
+      "bank_after": 202,
       "planner": "rolling_6gw_v3"
     },
     {
@@ -178,17 +180,17 @@
       "in": "B.Fernandes",
       "hit": 4,
       "decision_buffer": 3.0,
-      "bank_after": 227,
+      "bank_after": 202,
       "planner": "rolling_6gw_v3"
     },
     {
       "out_id": 221,
-      "in_id": 542,
+      "in_id": 480,
       "out": "Drakes-Thomas",
-      "in": "E.Le F\u00e9e",
+      "in": "Gibbs-White",
       "hit": 4,
       "decision_buffer": 3.0,
-      "bank_after": 227,
+      "bank_after": 202,
       "planner": "rolling_6gw_v3"
     },
     {
@@ -198,7 +200,7 @@
       "in": "Evanilson",
       "hit": 4,
       "decision_buffer": 3.0,
-      "bank_after": 227,
+      "bank_after": 202,
       "planner": "rolling_6gw_v3"
     }
   ],
@@ -206,32 +208,32 @@
     "hold_squad_without_transfers": [
       {
         "gw": 13,
-        "expected_score": 13.741620408297408
+        "expected_score": 13.527287894477837
       },
       {
         "gw": 14,
-        "expected_score": 9.998297512064253
+        "expected_score": 9.250971393059768
       },
       {
         "gw": 15,
-        "expected_score": 12.217159294347864
+        "expected_score": 12.87967799541536
       },
       {
         "gw": 16,
-        "expected_score": 8.576990411262738
+        "expected_score": 8.392291426322954
       },
       {
         "gw": 17,
-        "expected_score": 12.693782075347391
+        "expected_score": 11.781589696575079
       },
       {
         "gw": 18,
-        "expected_score": 11.316555018069698
+        "expected_score": 11.304072015643687
       }
     ],
-    "hold_weighted_objective": 28.516495665504063,
-    "plan_gain_over_hold": 75.12243895797403,
-    "current_gw_gain_before_hits": 29.573359166900666,
+    "hold_weighted_objective": 27.933188421361567,
+    "plan_gain_over_hold": 74.86211156934175,
+    "current_gw_gain_before_hits": 30.822013056928142,
     "current_gw_official_hit_points": 12
   },
   "reason": "The original six-GW planner maximizes weighted XI plus captain points after official hits and the locked paid-transfer uncertainty buffer; compared below with keeping the same squad.",
@@ -242,19 +244,19 @@
       "position": "MID",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 6.63,
-      "p_play": 0.9755685431,
+      "xpts_mean": 6.24,
+      "p_play": 0.9705572717,
       "fixtures": 1,
       "role": "C"
     },
     {
-      "id": 124,
-      "web_name": "Gro\u00df",
-      "position": "MID",
+      "id": 79,
+      "web_name": "Evanilson",
+      "position": "FWD",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 5.4225,
-      "p_play": 0.9811398439,
+      "xpts_mean": 5.92,
+      "p_play": 0.954164204,
       "fixtures": 1,
       "role": "VC"
     },
@@ -264,8 +266,8 @@
       "position": "DEF",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 3.895,
-      "p_play": 0.9211797092,
+      "xpts_mean": 3.6025,
+      "p_play": 0.9221660113,
       "fixtures": 1,
       "role": "XI"
     },
@@ -275,8 +277,8 @@
       "position": "DEF",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 2.78,
-      "p_play": 0.9781780609,
+      "xpts_mean": 3.145,
+      "p_play": 0.9777912644,
       "fixtures": 1,
       "role": "XI"
     },
@@ -286,74 +288,8 @@
       "position": "DEF",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 0.655,
-      "p_play": 0.4633138019,
-      "fixtures": 1,
-      "role": "XI"
-    },
-    {
-      "id": 79,
-      "web_name": "Evanilson",
-      "position": "FWD",
-      "gw": 13,
-      "origin_gw": 12,
-      "xpts_mean": 5.2475,
-      "p_play": 0.9371619633,
-      "fixtures": 1,
-      "role": "XI"
-    },
-    {
-      "id": 321,
-      "web_name": "Walle Egeli",
-      "position": "FWD",
-      "gw": 13,
-      "origin_gw": 12,
-      "xpts_mean": 0.1825,
-      "p_play": 0.0759884093,
-      "fixtures": 1,
-      "role": "XI"
-    },
-    {
-      "id": 111,
-      "web_name": "Steele",
-      "position": "GKP",
-      "gw": 13,
-      "origin_gw": 12,
-      "xpts_mean": 0.4425,
-      "p_play": 0.1325295564,
-      "fixtures": 1,
-      "role": "XI"
-    },
-    {
-      "id": 68,
-      "web_name": "Tavernier",
-      "position": "MID",
-      "gw": 13,
-      "origin_gw": 12,
-      "xpts_mean": 5.355,
-      "p_play": 0.9696624633,
-      "fixtures": 1,
-      "role": "XI"
-    },
-    {
-      "id": 542,
-      "web_name": "E.Le F\u00e9e",
-      "position": "MID",
-      "gw": 13,
-      "origin_gw": 12,
-      "xpts_mean": 5.04,
-      "p_play": 0.9887783945,
-      "fixtures": 1,
-      "role": "XI"
-    },
-    {
-      "id": 212,
-      "web_name": "Hughes",
-      "position": "MID",
-      "gw": 13,
-      "origin_gw": 12,
-      "xpts_mean": 0.9025,
-      "p_play": 0.4367705347,
+      "xpts_mean": 0.7,
+      "p_play": 0.4610393263,
       "fixtures": 1,
       "role": "XI"
     },
@@ -363,21 +299,76 @@
       "position": "DEF",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 0.1725,
-      "p_play": 0.0743209258,
+      "xpts_mean": 0.165,
+      "p_play": 0.0763401507,
       "fixtures": 1,
-      "role": "Bench 1"
+      "role": "XI"
     },
     {
-      "id": 272,
-      "web_name": "Kusi-Asare",
+      "id": 111,
+      "web_name": "Steele",
+      "position": "GKP",
+      "gw": 13,
+      "origin_gw": 12,
+      "xpts_mean": 0.5225,
+      "p_play": 0.1857506688,
+      "fixtures": 1,
+      "role": "XI"
+    },
+    {
+      "id": 68,
+      "web_name": "Tavernier",
+      "position": "MID",
+      "gw": 13,
+      "origin_gw": 12,
+      "xpts_mean": 5.8725,
+      "p_play": 0.9779510955,
+      "fixtures": 1,
+      "role": "XI"
+    },
+    {
+      "id": 368,
+      "web_name": "Szoboszlai",
+      "position": "MID",
+      "gw": 13,
+      "origin_gw": 12,
+      "xpts_mean": 5.6075,
+      "p_play": 0.9874844851,
+      "fixtures": 1,
+      "role": "XI"
+    },
+    {
+      "id": 480,
+      "web_name": "Gibbs-White",
+      "position": "MID",
+      "gw": 13,
+      "origin_gw": 12,
+      "xpts_mean": 5.38,
+      "p_play": 0.9608096797,
+      "fixtures": 1,
+      "role": "XI"
+    },
+    {
+      "id": 212,
+      "web_name": "Hughes",
+      "position": "MID",
+      "gw": 13,
+      "origin_gw": 12,
+      "xpts_mean": 0.78,
+      "p_play": 0.4207511728,
+      "fixtures": 1,
+      "role": "XI"
+    },
+    {
+      "id": 321,
+      "web_name": "Walle Egeli",
       "position": "FWD",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 0.115,
-      "p_play": 0.0173628688,
+      "xpts_mean": 0.1325,
+      "p_play": 0.0771724256,
       "fixtures": 1,
-      "role": "Bench 2"
+      "role": "Bench 1"
     },
     {
       "id": 177,
@@ -385,8 +376,19 @@
       "position": "DEF",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 0.095,
-      "p_play": 0.061281843,
+      "xpts_mean": 0.09,
+      "p_play": 0.0614170312,
+      "fixtures": 1,
+      "role": "Bench 2"
+    },
+    {
+      "id": 272,
+      "web_name": "Kusi-Asare",
+      "position": "FWD",
+      "gw": 13,
+      "origin_gw": 12,
+      "xpts_mean": 0.0475,
+      "p_play": 0.0181415898,
       "fixtures": 1,
       "role": "Bench 3"
     },
@@ -396,8 +398,8 @@
       "position": "GKP",
       "gw": 13,
       "origin_gw": 12,
-      "xpts_mean": 0.0875,
-      "p_play": 0.0502713524,
+      "xpts_mean": 0.115,
+      "p_play": 0.0618884323,
       "fixtures": 1,
       "role": "GK bench"
     }
@@ -418,18 +420,18 @@
             "web_name": "B.Fernandes",
             "team": 16,
             "position": "MID",
-            "xpts_mean": 6.63,
-            "p_play": 0.9755685431,
+            "xpts_mean": 6.24,
+            "p_play": 0.9705572717,
             "gw": 13,
             "role": "C"
           },
           {
-            "id": 124,
-            "web_name": "Gro\u00df",
-            "team": 5,
-            "position": "MID",
-            "xpts_mean": 5.4225,
-            "p_play": 0.9811398439,
+            "id": 79,
+            "web_name": "Evanilson",
+            "team": 3,
+            "position": "FWD",
+            "xpts_mean": 5.92,
+            "p_play": 0.954164204,
             "gw": 13,
             "role": "VC"
           },
@@ -438,8 +440,18 @@
             "web_name": "Van Hecke",
             "team": 19,
             "position": "DEF",
-            "xpts_mean": 4.6825,
-            "p_play": 0.9692406828,
+            "xpts_mean": 4.8125,
+            "p_play": 0.9685835224,
+            "gw": 13,
+            "role": "XI"
+          },
+          {
+            "id": 472,
+            "web_name": "Murillo",
+            "team": 18,
+            "position": "DEF",
+            "xpts_mean": 4.7825,
+            "p_play": 0.9752149914,
             "gw": 13,
             "role": "XI"
           },
@@ -448,48 +460,28 @@
             "web_name": "Thomas",
             "team": 7,
             "position": "DEF",
-            "xpts_mean": 4.5775,
-            "p_play": 0.9272995648,
+            "xpts_mean": 4.52,
+            "p_play": 0.926776495,
             "gw": 13,
             "role": "XI"
           },
           {
-            "id": 656,
-            "web_name": "Mfuni",
-            "team": 7,
-            "position": "DEF",
-            "xpts_mean": 4.31,
-            "p_play": 0.9731441087,
-            "gw": 13,
-            "role": "XI"
-          },
-          {
-            "id": 379,
-            "web_name": "Isak",
-            "team": 14,
+            "id": 411,
+            "web_name": "Haaland",
+            "team": 15,
             "position": "FWD",
-            "xpts_mean": 5.355,
-            "p_play": 0.9671418261,
+            "xpts_mean": 4.9575,
+            "p_play": 0.94753818,
             "gw": 13,
             "role": "XI"
           },
           {
-            "id": 79,
-            "web_name": "Evanilson",
-            "team": 3,
-            "position": "FWD",
-            "xpts_mean": 5.2475,
-            "p_play": 0.9371619633,
-            "gw": 13,
-            "role": "XI"
-          },
-          {
-            "id": 496,
-            "web_name": "Kinsky",
-            "team": 19,
+            "id": 597,
+            "web_name": "Suzuki",
+            "team": 2,
             "position": "GKP",
-            "xpts_mean": 3.7825,
-            "p_play": 0.9892064897,
+            "xpts_mean": 3.7625,
+            "p_play": 0.965782814,
             "gw": 13,
             "role": "XI"
           },
@@ -498,88 +490,98 @@
             "web_name": "Tavernier",
             "team": 3,
             "position": "MID",
-            "xpts_mean": 5.355,
-            "p_play": 0.9696624633,
+            "xpts_mean": 5.8725,
+            "p_play": 0.9779510955,
             "gw": 13,
             "role": "XI"
           },
           {
-            "id": 480,
-            "web_name": "Gibbs-White",
-            "team": 18,
+            "id": 366,
+            "web_name": "Wirtz",
+            "team": 14,
             "position": "MID",
-            "xpts_mean": 5.215,
-            "p_play": 0.9612194004,
+            "xpts_mean": 5.6325,
+            "p_play": 0.9882055643,
             "gw": 13,
             "role": "XI"
           },
           {
-            "id": 154,
-            "web_name": "Palmer",
+            "id": 368,
+            "web_name": "Szoboszlai",
+            "team": 14,
+            "position": "MID",
+            "xpts_mean": 5.6075,
+            "p_play": 0.9874844851,
+            "gw": 13,
+            "role": "XI"
+          },
+          {
+            "id": 40,
+            "web_name": "Rogers",
             "team": 6,
             "position": "MID",
-            "xpts_mean": 5.1375,
-            "p_play": 0.9876889573,
+            "xpts_mean": 5.4125,
+            "p_play": 0.9642740241,
             "gw": 13,
             "role": "XI"
+          },
+          {
+            "id": 656,
+            "web_name": "Mfuni",
+            "team": 7,
+            "position": "DEF",
+            "xpts_mean": 4.175,
+            "p_play": 0.9731933973,
+            "gw": 13,
+            "role": "Bench 1"
           },
           {
             "id": 502,
             "web_name": "Robertson",
             "team": 19,
             "position": "DEF",
-            "xpts_mean": 3.4675,
-            "p_play": 0.9556192134,
-            "gw": 13,
-            "role": "Bench 1"
-          },
-          {
-            "id": 233,
-            "web_name": "Mykolenko",
-            "team": 9,
-            "position": "DEF",
-            "xpts_mean": 3.3425,
-            "p_play": 0.9415366315,
+            "xpts_mean": 3.83,
+            "p_play": 0.9542212899,
             "gw": 13,
             "role": "Bench 2"
           },
           {
-            "id": 493,
-            "web_name": "Kalimuendo",
-            "team": 18,
+            "id": 651,
+            "web_name": "J.Angulo",
+            "team": 20,
             "position": "FWD",
-            "xpts_mean": 0.1525,
-            "p_play": 0.1143789789,
+            "xpts_mean": 0.165,
+            "p_play": 0.0685382243,
             "gw": 13,
             "role": "Bench 3"
           },
           {
-            "id": 442,
-            "web_name": "Pope",
-            "team": 17,
+            "id": 495,
+            "web_name": "Austin",
+            "team": 19,
             "position": "GKP",
-            "xpts_mean": 0.055,
-            "p_play": 0.0139646525,
+            "xpts_mean": 0.045,
+            "p_play": 0.0152952502,
             "gw": 13,
             "role": "GK bench"
           }
         ],
-        "expected_score": 62.477479575198075,
+        "expected_score": 63.93430095140598,
         "squad_ids": [
+          40,
           68,
           79,
           112,
-          124,
-          154,
           173,
-          233,
-          379,
+          366,
+          368,
+          411,
           426,
-          442,
-          480,
-          493,
-          496,
+          472,
+          495,
           502,
+          597,
+          651,
           656
         ]
       },
@@ -591,19 +593,19 @@
             "position": "MID",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 6.63,
-            "p_play": 0.9755685431,
+            "xpts_mean": 6.24,
+            "p_play": 0.9705572717,
             "fixtures": 1,
             "role": "C"
           },
           {
-            "id": 124,
-            "web_name": "Gro\u00df",
-            "position": "MID",
+            "id": 79,
+            "web_name": "Evanilson",
+            "position": "FWD",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 5.4225,
-            "p_play": 0.9811398439,
+            "xpts_mean": 5.92,
+            "p_play": 0.954164204,
             "fixtures": 1,
             "role": "VC"
           },
@@ -613,8 +615,8 @@
             "position": "DEF",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 4.6825,
-            "p_play": 0.9692406828,
+            "xpts_mean": 4.8125,
+            "p_play": 0.9685835224,
             "fixtures": 1,
             "role": "XI"
           },
@@ -624,41 +626,41 @@
             "position": "DEF",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 4.5775,
-            "p_play": 0.9272995648,
+            "xpts_mean": 4.52,
+            "p_play": 0.926776495,
             "fixtures": 1,
             "role": "XI"
           },
           {
-            "id": 4,
-            "web_name": "Gabriel",
+            "id": 566,
+            "web_name": "Silva",
             "position": "DEF",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 4.1275,
-            "p_play": 0.9819840736,
+            "xpts_mean": 4.2875,
+            "p_play": 0.9834655661,
             "fixtures": 1,
             "role": "XI"
           },
           {
-            "id": 379,
-            "web_name": "Isak",
-            "position": "FWD",
+            "id": 598,
+            "web_name": "Elvedi",
+            "position": "DEF",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 5.355,
-            "p_play": 0.9671418261,
+            "xpts_mean": 4.08,
+            "p_play": 0.9796324516,
             "fixtures": 1,
             "role": "XI"
           },
           {
-            "id": 79,
-            "web_name": "Evanilson",
+            "id": 411,
+            "web_name": "Haaland",
             "position": "FWD",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 5.2475,
-            "p_play": 0.9371619633,
+            "xpts_mean": 4.9575,
+            "p_play": 0.94753818,
             "fixtures": 1,
             "role": "XI"
           },
@@ -668,8 +670,8 @@
             "position": "GKP",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 3.7825,
-            "p_play": 0.9892064897,
+            "xpts_mean": 3.685,
+            "p_play": 0.9880146586,
             "fixtures": 1,
             "role": "XI"
           },
@@ -679,8 +681,8 @@
             "position": "MID",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 5.355,
-            "p_play": 0.9696624633,
+            "xpts_mean": 5.8725,
+            "p_play": 0.9779510955,
             "fixtures": 1,
             "role": "XI"
           },
@@ -690,19 +692,19 @@
             "position": "MID",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 5.215,
-            "p_play": 0.9612194004,
+            "xpts_mean": 5.38,
+            "p_play": 0.9608096797,
             "fixtures": 1,
             "role": "XI"
           },
           {
-            "id": 542,
-            "web_name": "E.Le F\u00e9e",
+            "id": 124,
+            "web_name": "Gro\u00df",
             "position": "MID",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 5.04,
-            "p_play": 0.9887783945,
+            "xpts_mean": 5.3075,
+            "p_play": 0.9830045566,
             "fixtures": 1,
             "role": "XI"
           },
@@ -712,56 +714,56 @@
             "position": "FWD",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 4.0825,
-            "p_play": 0.9707027487,
+            "xpts_mean": 3.97,
+            "p_play": 0.9699835931,
             "fixtures": 1,
             "role": "Bench 1"
           },
           {
-            "id": 566,
-            "web_name": "Silva",
+            "id": 334,
+            "web_name": "Muharemovi\u0107",
             "position": "DEF",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 3.895,
-            "p_play": 0.9774693877,
+            "xpts_mean": 3.925,
+            "p_play": 0.9877381789,
             "fixtures": 1,
             "role": "Bench 2"
           },
           {
-            "id": 598,
-            "web_name": "Elvedi",
-            "position": "DEF",
+            "id": 542,
+            "web_name": "E.Le F\u00e9e",
+            "position": "MID",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 3.79,
-            "p_play": 0.9803235355,
+            "xpts_mean": 3.3475,
+            "p_play": 0.75871738,
             "fixtures": 1,
             "role": "Bench 3"
           },
           {
-            "id": 385,
-            "web_name": "Trafford",
+            "id": 109,
+            "web_name": "Verbruggen",
             "position": "GKP",
             "gw": 13,
             "origin_gw": 12,
-            "xpts_mean": 3.115,
-            "p_play": 0.9950670496,
+            "xpts_mean": 2.615,
+            "p_play": 0.9876646592,
             "fixtures": 1,
             "role": "GK bench"
           }
         ],
-        "expected_score": 62.19747957519807,
+        "expected_score": 61.476800951405984,
         "squad_ids": [
-          4,
           68,
           79,
+          109,
           112,
           124,
           173,
+          334,
           346,
-          379,
-          385,
+          411,
           426,
           480,
           496,
@@ -769,7 +771,7 @@
           566,
           598
         ],
-        "bank_after": 31,
+        "bank_after": 0,
         "outgoing": [
           50,
           51,
@@ -788,15 +790,15 @@
           321
         ],
         "incoming": [
-          4,
           68,
           79,
+          109,
           112,
           124,
           173,
+          334,
           346,
-          379,
-          385,
+          411,
           426,
           480,
           496,
@@ -806,12 +808,12 @@
         ]
       }
     },
-    "fh_gain": 19.1625,
-    "wc_gain": 51.9685264,
-    "bb_gain": 0.02106940308555466,
-    "q_fh": 15.82916666666667,
-    "q_wc": 45.30185973333334,
-    "q_bb": -6.645597263581112,
+    "fh_gain": 19.585,
+    "wc_gain": 52.34554115880991,
+    "bb_gain": 0.02755294269850994,
+    "q_fh": 16.25166666666667,
+    "q_wc": 45.678874492143244,
+    "q_bb": -6.639113723968157,
     "availability": {
       "wildcard": true,
       "triple_captain": true,
@@ -824,8 +826,8 @@
       "period_end_gw": 19,
       "candidate_id": null,
       "candidate_name": null,
-      "use_now_value": 6.2175,
-      "concrete_save_option_value": 7.9991776518855,
+      "use_now_value": 6.4075,
+      "concrete_save_option_value": 8.226449512708864,
       "latent_dgw_option_value": 9.494687500000001,
       "unresolved_dgw_probability": 0.25,
       "structural_dgw_probability": 0.25,
@@ -834,7 +836,7 @@
       "save_source": "latent_dgw",
       "best_future_gw": 16,
       "best_future_candidate_name": "E.Le F\u00e9e",
-      "use_edge": -3.277187500000001
+      "use_edge": -3.0871875000000015
     },
     "tc_status": "diagnostic_manual_confirmation_required",
     "future_chip_gw": null,
@@ -852,8 +854,8 @@
         "chip": "free_hit",
         "decision": "SAVE",
         "expected_use_gw": null,
-        "expected_gain": 19.1625,
-        "net_value": 15.82916666666667,
+        "expected_gain": 19.585,
+        "net_value": 16.25166666666667,
         "reason": "Keep this chip: another action has the highest locked net value; reassess at the next deadline.",
         "manual_decision_required": false
       },
@@ -861,8 +863,8 @@
         "chip": "wildcard",
         "decision": "USE_NOW_DIAGNOSTIC",
         "expected_use_gw": 13,
-        "expected_gain": 51.9685264,
-        "net_value": 45.30185973333334,
+        "expected_gain": 52.34554115880991,
+        "net_value": 45.678874492143244,
         "reason": "Original coordinator prefers this current chip over normal transfers and competing chips.",
         "manual_decision_required": false
       },
@@ -870,8 +872,8 @@
         "chip": "bench_boost",
         "decision": "SAVE",
         "expected_use_gw": null,
-        "expected_gain": 0.02106940308555466,
-        "net_value": -6.645597263581112,
+        "expected_gain": 0.02755294269850994,
+        "net_value": -6.639113723968157,
         "reason": "Keep this chip: another action has the highest locked net value; reassess at the next deadline.",
         "manual_decision_required": false
       },
@@ -879,10 +881,10 @@
         "chip": "triple_captain",
         "decision": "SAVE_TC",
         "expected_use_gw": null,
-        "expected_gain": 6.2175,
+        "expected_gain": 6.4075,
         "save_value": 9.494687500000001,
         "concrete_future_option_gw": 16,
-        "concrete_future_option_value": 7.9991776518855,
+        "concrete_future_option_value": 8.226449512708864,
         "reason": "Original TC stopping policy compares use now with concrete future options and its anonymous DGW prior. TC requires a manual choice; no fixed future use GW is inferred.",
         "manual_decision_required": true
       }
