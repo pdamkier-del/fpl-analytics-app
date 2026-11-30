@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths: ['.github/workflows/publish-parameter-explorer.yml']
   workflow_dispatch:
+    inputs:
+      model_lab_revision:
+        description: 'Optional exact Model Lab source revision for an Explorer-only Pages overlay'
+        required: false
+        type: string
 permissions:
   contents: read
   actions: read
@@ -12,6 +17,7 @@ permissions:
   id-token: write
 jobs:
   deploy:
+    if: ${{ inputs.model_lab_revision == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -95,3 +101,63 @@ jobs:
       - uses: actions/deploy-pages@v4
         with:
           artifact_name: parameter-explorer-pages-${{ github.run_id }}
+
+  publish-model-lab:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.model_lab_revision != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    concurrency:
+      group: fpl-pages-publication
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: https://pdamkier-del.github.io/fpl-analytics-app/model-lab/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.model_lab_revision }}
+          path: lab-source
+          sparse-checkout: model_lab/site
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: free-github-static-20261010
+          path: lab-assets
+          sparse-checkout: app/model-lab
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Locate the validated Pages artifact that supplied the live forecast
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python lab-source/model_lab/site/publish.py locate --github-env "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.MODEL_LAB_PRODUCTION_RUN }}
+          name: ${{ env.MODEL_LAB_PRODUCTION_ARTIFACT }}
+          path: .production-artifact
+      - name: Validate and overlay Model Lab on the currently served production artifact
+        env:
+          LAB_REVISION: ${{ inputs.model_lab_revision }}
+        run: |
+          python lab-source/model_lab/site/publish.py prepare --assets lab-assets/app/model-lab \
+            --revision "$LAB_REVISION" --out .lab-pages --receipt lab-publication.json \
+            --existing-tar .production-artifact/artifact.tar
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .lab-pages
+          name: model-lab-pages-${{ github.run_id }}
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: model-lab-pages-${{ github.run_id }}
+      - name: Read back served Explorer assets and production checksums
+        run: |
+          python lab-source/model_lab/site/publish.py verify --assets lab-assets/app/model-lab \
+            --receipt lab-publication.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-lab-publication-receipt
+          path: lab-publication.json
