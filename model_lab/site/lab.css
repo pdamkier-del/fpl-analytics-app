@@ -140,6 +140,20 @@ td.wrap {white-space:normal;min-width:170px}
 .plot-key {display:inline-flex;align-items:center;gap:4px}
 .plot-key::before {content:'●';color:var(--green)}
 .plot-key:nth-child(2)::before {color:#9e592a}.plot-key:nth-child(3)::before {color:#326d9e}
+.plot-key[data-series]::before {content:'';width:16px;border-top:2px solid;color:#235d99}
+.plot-key[data-series=working]::before {color:#ad531b;border-top-style:dashed}
+.plot-key[data-series=delta]::before {color:#187e77;border-top-style:dotted}
+.model-context {display:flex;align-items:center;gap:7px 14px;flex-wrap:wrap;margin:0 0 16px;padding:8px 11px;background:#fff;border:1px solid var(--edge);border-radius:8px;font-size:12px}
+.model-context a {font-weight:650}
+.model-context [data-model=reference] {color:#235d99}
+.model-context [data-model=working] {color:#914818}
+.workbench {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:9px 13px;align-items:end;margin:10px 0}
+.workbench label {display:block;font-size:12px;font-weight:650;color:var(--muted);min-width:0}
+.workbench label span {display:block;margin-bottom:4px}
+.workbench input[type=file] {height:auto;min-height:39px}
+.workbench-actions {margin:9px 0}
+.workbench-status {margin-top:7px;font-size:12px;overflow-wrap:anywhere;max-width:none}
+.workspace-results .table-wrap,.workspace-results .grid {margin-top:10px}
 .matrix td {font-variant-numeric:tabular-nums}.matrix .positive {background:#d5e9d8}.matrix .negative {background:#f4ded1}
 .stage-track {margin:12px 0;display:grid;gap:8px;padding:0;list-style:none}
 .stage-track li {display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.6fr);gap:8px;background:#f0f4ee;border-radius:6px;border:1px solid var(--edge);padding:8px}

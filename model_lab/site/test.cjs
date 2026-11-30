@@ -51,7 +51,7 @@ async function jsonResource(context,path) {
 }
 
 async function checkText(locator, expected) {
-  await locator.waitFor({timeout:30000});
+  await locator.filter({hasText:expected}).waitFor({timeout:30000});
   assert.match(await locator.innerText(),expected);
 }
 async function required(locator, message) {
@@ -221,7 +221,9 @@ async function synthetic(browser) {
   await page.close();
 }
 
-(async()=>{
+module.exports = {address,executable,routeNetwork,jsonResource,checkText,required};
+
+if(require.main===module) (async()=>{
   const browser=await chromium.launch({executablePath:executable,args:['--no-sandbox']});
   try {for(const width of [1440,390]) await check(browser,width); await synthetic(browser);}
   finally {await browser.close();}

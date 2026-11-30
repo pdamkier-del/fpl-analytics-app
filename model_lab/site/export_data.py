@@ -213,7 +213,35 @@ def catalogue_for_ts(library, forecast):
     return weights
 
 
-def export(paths, inputs, library, out):
+def workspace_assets(out, assets, forecast, models, runs, history):
+    from model_lab.engine.contracts import digest
+    from model_lab.engine.workspace import PUBLIC_INDEX, RESULT, reference_for
+
+    if runs is None and history is None:
+        return None
+    require(runs is not None and history is not None,'Publish runs with their separate historical dataset')
+    index = read(runs/'index.json')
+    reference = reference_for(forecast)
+    require(index['schema']==PUBLIC_INDEX and index['reference']==reference,'Workspace and Explorer use different references')
+    require(all(v['definition'] in models for v in index['capabilities'].values()),'Unknown intervention definition')
+    for spec in index['examples']:
+        name = spec['request']['intervention']['kind']+'.json'
+        require(spec['file']=='workspace/'+name and name in {'reference.json','mm.json','pm.json','ts.json'},
+                'Unknown curated run path')
+        run = read(runs/name)
+        require(run['schema']==RESULT and run['request']==spec['request'] and run['request']['reference']==reference['id'] and
+                run['id']==spec['run']==digest({k:v for k,v in run.items() if k!='id'}), 'Run receipt differs from the publication index')
+        save(out,spec['file'],run,assets)
+    history = read(history)
+    require(history['schema']=='fpl.model-lab.historical-scores/1.0' and history['season']==forecast['season'] and
+            history['class']=='original_as_issued' and all(v['definition'] in models for v in history['targets'].values()),
+            'Historical evaluation cannot be attributed to this library')
+    save(out,'workspace/index.json',index,assets)
+    save(out,'workspace/historical.json',history,assets)
+    return {'index':'workspace/index.json','history':'workspace/historical.json','reference':reference}
+
+
+def export(paths, inputs, library, out, *, runs=None, history_path=None):
     archive = Original(paths)
     forecast = archive.forecast
     archive.validate_weekly(forecast)
@@ -350,6 +378,7 @@ def export(paths, inputs, library, out):
             for field in missing:
                 missing[field] += row[field] is None
         sources[name]['missing'] = missing
+    workspace = workspace_assets(out,files,forecast,models,runs,history_path)
     public = {
         'schema':'fpl.model-lab.explorer-data/1.0','origins':[
             {'id':manifest['revision_id'],'label':f'{forecast["season"]} · GW{manifest["origin_gw"]}',
@@ -364,6 +393,8 @@ def export(paths, inputs, library, out):
                          'files':receipt['files'],'bytes':receipt['size_bytes']},
         'shortlist_weights':weights,'coverage':coverage,'assets':files.copy(),
     }
+    if workspace:
+        public['workspace'] = workspace
     save(out,'index.json',public,files)
     return coverage
 
@@ -372,8 +403,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ('paths','inputs','library','out'):
         parser.add_argument('--'+option,required=True,type=Path)
+    parser.add_argument('--runs',type=Path)
+    parser.add_argument('--history',type=Path)
     options = parser.parse_args()
-    result = export(RuntimePaths.from_document(read(options.paths)),options.inputs,read(options.library),options.out)
+    result = export(RuntimePaths.from_document(read(options.paths)),options.inputs,read(options.library),options.out,
+                    runs=options.runs,history_path=options.history)
     print(json.dumps(result,sort_keys=True))
 
 

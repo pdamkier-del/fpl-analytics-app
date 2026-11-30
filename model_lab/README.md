@@ -106,3 +106,7 @@ FPL_FROZEN_MM="$FROZEN" FPL_TS_RUNTIME="$MANAGER_RUNTIME" FPL_MODEL_LAB_FORECAST
 ```
 
 Brug ved databasetesten `FPL_TEST_POSTGRES_URL` til en midlertidig lokal PostgreSQL og installer psycopg fra den fastlåste servicekontrakt. Sammenlign replaykvitteringernes alle felter bortset fra køretiderne. [Databasens eksisterende kontrakt](https://github.com/pdamkier-del/fpl-analytics-app/blob/5984798ac567340f9693c489c24b08f7f0e7d26a/service/neon_private_archive.py)
+
+## Interactive Model Workspace
+
+Tre fase 1C-indgreb kan sammenlignes med den frosne reference i samme Explorer. Arbejdsgangen for en ny konfiguration bruger en downloadet anmodning, den lokale isolerede runtime og en signeret resultatimport. De originale GW8–11-prognoser og endelige udfald giver en særskilt målevisning med spiller-, klub-, positions-, rolle- og periodefiltre. [Anvendelse, tal og verifikation](../docs/model-lab/WORKSPACE.md)

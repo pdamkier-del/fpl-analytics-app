@@ -31,13 +31,15 @@ library.audit = {checks: audit.checks, counts: audit.field_and_dependency_covera
   ports: audit.ports, decision: audit.decision, revision: audit.base_audit_revision};
 library.site_source = process.env.LAB_SOURCE_REVISION || null;
 const version = createHash('sha256');
-for (const name of ['lab.css', 'lab.js', 'plots.js']) version.update(fs.readFileSync(path.join(__dirname,name)));
+const scripts = ['lab.css','lab.js','plots.js','workspace.js'];
+for (const name of scripts) version.update(fs.readFileSync(path.join(__dirname,name)));
 version.update(JSON.stringify(library)).update(JSON.stringify(data));
 const build = version.digest('hex').slice(0,20);
 
 const template = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const routes = {all:'home', mm:'variables', pm:'variables', ts:'variables', library:'variables',
-  players:'players', teams:'teams', matches:'matches', data:'data', models:'models'};
+  players:'players', teams:'teams', matches:'matches', data:'data', models:'models',
+  workspace:'workspace',evaluation:'evaluation'};
 for (const [scope, view] of Object.entries(routes)) {
   const target = scope === 'all' ? directory : path.join(directory, scope);
   fs.mkdirSync(target, {recursive: true});
@@ -45,7 +47,7 @@ for (const [scope, view] of Object.entries(routes)) {
     .replaceAll('@@ROOT@@', scope === 'all' ? './' : '../').replaceAll('@@BUILD@@',build);
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
-for (const asset of ['lab.css', 'lab.js', 'plots.js']) fs.copyFileSync(path.join(__dirname, asset), path.join(directory, asset));
+for (const asset of scripts) fs.copyFileSync(path.join(__dirname, asset), path.join(directory, asset));
 fs.cpSync(dataDirectory, path.join(directory,'archive'), {recursive:true});
 fs.writeFileSync(path.join(directory, 'library.json'), JSON.stringify(library) + '\n');
 

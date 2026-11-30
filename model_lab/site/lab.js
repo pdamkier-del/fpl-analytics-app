@@ -4,15 +4,17 @@ const repository = 'https://github.com/pdamkier-del/fpl-analytics-app';
 const base = new URL(document.body.dataset.root, location.href);
 const buildId = document.body.dataset.build;
 const P = window.LabPlots;
+const W = window.ModelWorkspace;
 const integer = new Intl.NumberFormat('da-DK');
 const number = new Intl.NumberFormat('da-DK',{maximumFractionDigits:4});
 const percent = new Intl.NumberFormat('da-DK',{style:'percent',maximumFractionDigits:2});
 const localTime = new Intl.DateTimeFormat('da-DK',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Copenhagen'});
 const localDay = new Intl.DateTimeFormat('da-DK',{day:'numeric',month:'short',timeZone:'Europe/Copenhagen'});
 const routeNames = {home:'Forside',variables:'Variabler',functions:'Funktioner',parameters:'Parametre',operator:'Operatorer',
-  models:'Model Explorer',players:'Spillere',teams:'Hold',matches:'Kampe',data:'Data og arkiver',
+  models:'Model Explorer',players:'Spillere',teams:'Hold',matches:'Kampe',data:'Data og arkiver',workspace:'Model Workspace',evaluation:'Historisk evaluering',
   evidence:'Verifikation',research:'Forskningslog',composition:'Komposition',compare:'Spillersammenligning',search:'Søgning',trace:'Numerisk spor'};
-const routes = {home:'',variables:'library/',models:'models/',players:'players/',teams:'teams/',matches:'matches/',data:'data/'};
+const routes = {home:'',variables:'library/',models:'models/',players:'players/',teams:'teams/',matches:'matches/',data:'data/',
+  workspace:'workspace/',evaluation:'evaluation/'};
 const captions = {mm:'MM · Minutter',pm:'PM · Point',ts:'TS · Transfers',shared:'Fælles'};
 const names = {source_verified:'Kildeverificeret',observed:'Observeret',derived:'Afledt',estimated:'Estimeret',simulated:'Simuleret',
   decision:'Besluttet',parameter:'Parameter',frozen:'Frossen',active:'Aktiv',legacy_diagnostic:'Historisk diagnostik',
@@ -57,8 +59,8 @@ function address(view, values={}) {
   const url = new URL(location,base);
   if(scope==='shared') url.searchParams.set('view','shared');
   else if(view!=='home'&&(!routes[view]||scope&&scope!=='all'&&view!=='variables')) url.searchParams.set('view',view);
-  for(const [key,value] of Object.entries(parameters)) if(value!=='' && value!==undefined && value!==null) url.searchParams.set(key,value);
-  return url.href;
+  for(const [key,value] of Object.entries(parameters)) if((value!==''||key==='ws') && value!==undefined && value!==null) url.searchParams.set(key,value);
+  return W.carry(url).href;
 }
 function goLink(label,view,parameters={},className) {return link(label,address(view,parameters),className,true);}
 function defLink(id,label=id,className='') {return goLink(label,'variables',{var:id},className);}
@@ -150,12 +152,11 @@ async function fetchFile(relative, expected) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 function part(relative) {
-  if(!pending.has(relative)) {
-    const expected=archive.assets[relative];
-    if(!expected) return Promise.reject(new Error('Data findes ikke i denne origin'));
-    pending.set(relative,fetchFile('archive/'+relative,expected).catch((error)=>{pending.delete(relative);throw error;}));
-  }
-  return pending.get(relative);
+  const expected=archive.assets[relative];
+  if(!expected) return Promise.reject(new Error('Data findes ikke i denne origin'));
+  const key=origin().sha256+':'+expected.sha256+':'+relative;
+  if(!pending.has(key)) pending.set(key,fetchFile('archive/'+relative,expected).catch((error)=>{pending.delete(key);throw error;}));
+  return pending.get(key);
 }
 function player(id) {return playerById.get(Number(id));}
 function team(id) {return teamById.get(Number(id));}
@@ -218,6 +219,9 @@ function home(out) {
   out.append(add(el('section',undefined,'hero'),intro,chain),
     kpis([[integer.format(stats.variables),'Definitioner'],[integer.format(stats.direct_edges),'Direkte relationer'],
       [integer.format(cover.players),'Spillere i arkivet'],[integer.format(cover.matches),'Kampe med fælles draws']]),
+    ...(archive.workspace?[add(el('div',undefined,'grid'),
+      card('Model Workspace','workspace',{},'Sammenlign den låste reference med tre verificerede genberegninger.'),
+      card('Historisk evaluering','evaluation',{},'Undersøg originale deadlineprognoser på tværs af spillere, hold og gameweeks.'))]:[]),
     sectionHead('Undersøg arkivet',goLink(origin().label+'–'+origin().gws.at(-1),'data',{id:'forecast'},'pill')),
     add(el('div',undefined,'cards'),
       card('Spillere','players',{},'Historiske observationer, minutter, point og seksugersprognoser.'),
@@ -440,7 +444,7 @@ function showDefinition(out,row) {
   const stageLinks=branches.map((id)=>goLink(stageById.get(id).label,'models',{id:stageById.get(id).op.id,stage:id},'pill'));
   out.replaceChildren(...[statusFor(row),el('h2',row.id),el('p',row.meaning),
     alias.length?el('small','Alias: '+alias.join(', ')):null,formula(row),verifiedFunctionChart(row),readout(facts),
-    add(el('div',undefined,'doc-links'),sourceLink(row.source),sourceFile('PHASE_1C_AUDIT.json')),
+    add(el('div',undefined,'doc-links'),sourceLink(row.source),sourceFile('PHASE_1C_AUDIT.json')),W.interventionLink(row.id),
     stageLinks.length?details('Anvendelse i beregningsstadier',add(el('div',undefined,'pills'),...stageLinks)):null,
     details('Matematisk evidens og begrænsninger',evidence,row.note?el('p',row.note):null,
       schema?el('p','Port '+contract.port+' · '+schema.scenario_order):null),definitionValues(row),linkage(row)].filter(Boolean));
@@ -685,6 +689,8 @@ async function playerView(out,params) {
       table(['GW','Kamp',...weekFields.map(key=>metricName('weekly',key))],fixtures.map(({match,profile})=>
         [match.gw,matchLink(match,true),...weekFields.map(key=>linkValue(profile.weekly[key],'weekly',key,{player:current.id,match:match.id}))]),'Seksugersprognose')),
     playerFixturePanel(current,fixtures,params.get('match')),playerHistory(current,history));
+  const comparison=await W.playerPanel(current,fixtures,params);
+  if(comparison) out.insertBefore(comparison,out.children[3]);
 }
 
 function comparisonControls(params) {
@@ -791,6 +797,7 @@ async function teamView(out,params) {
   matchup.addEventListener('change',activeMatch);activeMatch();
   const roster=archive.players.filter(row=>row.team===club.id);
   out.append(heading(club.name,`${origin().label} · ${roster.length} spillere`,backLink('teams')),
+    ...(archive.workspace?[add(el('div',undefined,'actions workbench-actions'),goLink('Historisk evaluering af holdet','evaluation',{team:club.id}))]:[]),
     panel('Angreb og forsvar',sourceNote('estimates'),P.line('Inklusive målintensiteter',[
       {name:'Holdets målintensitet',values:matches.map(m=>m.teams[club.id].rates[m.fixture.home===club.id?'lambda_home_goals':'lambda_away_goals'])},
       {name:'Modstanderens målintensitet',values:matches.map(m=>m.teams[club.id].rates[m.fixture.home===club.id?'lambda_away_goals':'lambda_home_goals'])}],
@@ -892,6 +899,8 @@ async function matchView(out,params) {
     panel('Kampens prognoseorigin',matchOptions,readout([['Cutoff',date(origin().cutoff)],['Kampordinal',defLink('physical.rng',format(fixture.ordinal))],
       ['Scenarieversion',origin().scenario.version],['Fælles draws',pack.draw_count],['Hjemmeintensitet',linkValue(firstRate,'goal_rates',goalFields[0])]])),
     add(el('div',undefined,'grid'),...det),matchEvents,...matchScenarios(pack));
+  const comparison=await W.matchPanel(pack,params);
+  if(comparison) out.insertBefore(comparison,out.children[2]);
 }
 
 const sourceKinds = {
@@ -1113,6 +1122,8 @@ async function traceView(out,params) {
     vectorPanel || el('span',undefined,'sr-only'),
     math || panel('Numeriske beregningstrin',notice('Underliggende trin er utilgængelige som verificerbare tal for dette arkivfelt.')),
     panel('Dokumenterede direkte input',deps.length?add(el('div',undefined,'rel-list'),...deps):el('p','Ingen direkte input registreret.')));
+  const comparison=await W.tracePanel(p,selected,group,field,params);
+  if(comparison) out.insertBefore(comparison,out.children[2]);
 }
 function searchView(out,params) {
   const query=params.get('q')||'';
@@ -1161,7 +1172,7 @@ function context() {
   const url = new URL(location.href);
   const part=url.pathname.slice(base.pathname.length).split('/')[0];
   const scope=['mm','pm','ts'].includes(part)?part:'all';
-  const defaults={library:'variables',players:'players',teams:'teams',matches:'matches',data:'data',models:'models'};
+  const defaults={library:'variables',players:'players',teams:'teams',matches:'matches',data:'data',models:'models',workspace:'workspace',evaluation:'evaluation'};
   const view=url.searchParams.get('view') || defaults[part] || (scope==='all'?'home':'variables');
   return {view:view==='shared'?'variables':view,scope:view==='shared'?'shared':scope,params:url.searchParams};
 }
@@ -1171,7 +1182,7 @@ async function render() {
   const out=el('div');$('view').replaceChildren(out);
   const routes={home,variables,functions:(o,p)=>dimensionLibrary(o,p,'functions'),parameters:(o,p)=>dimensionLibrary(o,p,'parameters'),
     operator:(o,p)=>modelView(o,p,true),models:(o,p)=>modelView(o,p),players:playerView,teams:teamView,matches:matchView,data:dataView,
-    compare:compareView,trace:traceView,search:searchView,evidence:evidenceView,research:researchView,
+    compare:compareView,trace:traceView,search:searchView,evidence:evidenceView,research:researchView,workspace:W.view,evaluation:W.evaluation,
     composition:(o)=>modelView(o,new URLSearchParams({id:library.compositions.find(v=>v.flow).composition_sha256}))};
   const handler=routes[view] || home;
   const main=view==='compare'?'players':view==='composition'?'models':view;
@@ -1180,6 +1191,8 @@ async function render() {
   $('crumbs').replaceChildren();
   document.title=(routeNames[view]||'Model Lab')+' · FPL Model Lab';
   if(view!=='home') headingRef(main);
+  document.querySelectorAll('[data-nav-origin]').forEach(a=>{a.href=W.carry(new URL(a.dataset.navOrigin)).href;});
+  W.showContext(params);
   try {await handler(out,params,scope);} catch(error) {
     out.replaceChildren(heading('Visning utilgængelig'),notice(error.message),goLink('Gå til forsiden','home',{},'button'));
     console.error(error);
@@ -1191,7 +1204,7 @@ async function render() {
     if(archive.schema!=='fpl.model-lab.explorer-data/1.0' || !library.compositions.some(c=>c.forecast_sha256===origin().sha256))
       throw new Error('Bibliotek og arkiv har forskellige origin-identiteter');
     prepareIndexes();
-    document.querySelectorAll('[data-nav], .brand, .footer a:first-child').forEach((a)=>{a.dataset.route='';});
+    document.querySelectorAll('[data-nav], .brand, .footer a:first-child').forEach((a)=>{a.dataset.route='';a.dataset.navOrigin=a.href;});
     document.addEventListener('click',(event)=>{
       const anchor=event.target.closest('a[data-route]');
       if(!anchor||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
