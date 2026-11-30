@@ -388,7 +388,7 @@
         {
           "id": "pm.control.expected_minutes",
           "meaning": "Original upstream MM exposure used for event rates",
-          "unit": "min",
+          "unit": "control_exposure_minute",
           "origin": "estimated",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -424,7 +424,7 @@
               "layer": "same_origin"
             }
           ],
-          "note": "Oprindelig MM/forventet eksponering i upstream PM-rater. Arkiveret som felt i PM-input. Den endelige B-ensemble-PMF har separat identitet."
+          "note": "Forventet kontrolexponering fra den ældre MM-profil til PM-rater. Egne modellenheder og ingen tidslinje."
         },
         {
           "id": "pm.mm.p_start",
@@ -1629,7 +1629,7 @@
               61
             ]
           },
-          "latex": "(1-e^{-(\\lambda_Y+\\lambda_R)})\\lambda_Y/(\\lambda_Y+\\lambda_R)",
+          "latex": "e=\\min(90,M)/90,\\quad s=e(r_Y+r_R),\\quad p_Y=\\begin{cases}(1-e^{-s})r_Y/(r_Y+r_R)&s>0\\\\0&s=0\\end{cases}",
           "lifecycle": "active",
           "status": "source_verified",
           "mathematical_type": "probability",
@@ -1647,7 +1647,8 @@
               "id": "pm.control.expected_minutes",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Eksponering og hazards skal være ikke-negative. Nul samlet hazard eller nul kontrolexponering giver nul kortsandsynlighed."
         },
         {
           "id": "pm.p_red",
@@ -1665,7 +1666,7 @@
               61
             ]
           },
-          "latex": "(1-e^{-(\\lambda_Y+\\lambda_R)})\\lambda_R/(\\lambda_Y+\\lambda_R)",
+          "latex": "e=\\min(90,M)/90,\\quad s=e(r_Y+r_R),\\quad p_R=\\begin{cases}(1-e^{-s})r_R/(r_Y+r_R)&s>0\\\\0&s=0\\end{cases}",
           "lifecycle": "active",
           "status": "source_verified",
           "mathematical_type": "probability",
@@ -1683,7 +1684,8 @@
               "id": "pm.control.expected_minutes",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Eksponering og hazards skal være ikke-negative. Nul samlet hazard eller nul kontrolexponering giver nul kortsandsynlighed."
         },
         {
           "id": "pm.p_own_goal",
@@ -2404,7 +2406,7 @@
           "id": "pm.minutes_played",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "minutes_played",
@@ -2426,13 +2428,14 @@
               "id": "pm.bps.raw.minutes_played",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.bg_rate90",
           "meaning": "Proxy for baggrunds-BPS fra verificerede råaktioner",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "bg_rate90",
@@ -2491,13 +2494,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "2025/26-ledgerfunktionens råaktionssum. Præcise kryds og dispossessed fungerer som dokumenterede proxyer i den frosne model."
+          "note": "2025/26-ledgerfunktionens råaktionssum. Præcise kryds og dispossessed fungerer som dokumenterede proxyer i den frosne model.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.cross_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "cross_rate90",
@@ -2524,13 +2528,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.cbi_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "cbi_rate90",
@@ -2565,13 +2570,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.recovery_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "recovery_rate90",
@@ -2598,13 +2604,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.tackle_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "tackle_rate90",
@@ -2631,13 +2638,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.keypass_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "keypass_rate90",
@@ -2664,13 +2672,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.dribble_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "dribble_rate90",
@@ -2697,13 +2706,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.foulwon_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "foulwon_rate90",
@@ -2730,13 +2740,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.sot_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "sot_rate90",
@@ -2763,13 +2774,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.passbps_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "passbps_rate90",
@@ -2800,13 +2812,14 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.negative_rate90",
           "meaning": "Verified BPS ledger field; source formula pending",
           "unit": "BPS/90 min",
-          "origin": "derived_or_observed",
+          "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
           "code_name": "negative_rate90",
@@ -2853,7 +2866,8 @@
               "layer": "prior_gw"
             }
           ],
-          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger."
+          "note": "A_row er det frosne count-/BPS-transform i originalens background-ledger.",
+          "previous_origin": "derived_or_observed"
         },
         {
           "id": "pm.bg_mean_rate90",
@@ -3141,7 +3155,7 @@
               120
             ]
           },
-          "latex": "\\lambda_{open}=\\max(0,\\lambda_{incl}-\\lambda_{pen}p^{active}_{conv}-\\sum_i p_{OG,i})",
+          "latex": "g=\\lambda_{\\mathrm{incl}}-\\lambda_{\\mathrm{pen}}p^{\\mathrm{active}}_{\\mathrm{conv}}-\\sum_i p_{\\mathrm{OG},i},\\quad\\lambda_{\\mathrm{open}}=\\begin{cases}\\max(0,g)&g\\ge-10^{-12}\\\\\\text{afvis}&g<-10^{-12}\\end{cases}",
           "lifecycle": "active",
           "status": "source_verified",
           "mathematical_type": "scalar",
@@ -3168,7 +3182,7 @@
               "layer": "joint_draw"
             }
           ],
-          "note": "Negativt målbudget over 1e-12 i absolutværdi afvises."
+          "note": "Residual under −1e−12 afvises. For positiv intensitet kræves positiv scorervægt i alle relevante tidsintervaller."
         },
         {
           "id": "pm.goal_event",
@@ -6434,7 +6448,7 @@
         {
           "id": "pm.perf_last_def_actions__axis_cb",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "count",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6461,12 +6475,13 @@
               "id": "pm.axis_cb",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_def_actions__axis_fullback",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "count",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6493,12 +6508,13 @@
               "id": "pm.axis_fullback",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_def_actions__axis_wingback",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "count",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6525,12 +6541,13 @@
               "id": "pm.axis_wingback",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_def_actions__axis_dm",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "count",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6557,12 +6574,13 @@
               "id": "pm.axis_dm",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_def_actions__axis_cm",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "count",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6589,12 +6607,13 @@
               "id": "pm.axis_cm",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_def_actions__axis_attacking_mid",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "count",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6621,12 +6640,13 @@
               "id": "pm.axis_attacking_mid",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_def_actions__axis_forward",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "count",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6653,12 +6673,13 @@
               "id": "pm.axis_forward",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_minutes__axis_cb",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6685,12 +6706,13 @@
               "id": "pm.axis_cb",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_minutes__axis_fullback",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6717,12 +6739,13 @@
               "id": "pm.axis_fullback",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_minutes__axis_wingback",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6749,12 +6772,13 @@
               "id": "pm.axis_wingback",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_minutes__axis_dm",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6781,12 +6805,13 @@
               "id": "pm.axis_dm",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_minutes__axis_cm",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6813,12 +6838,13 @@
               "id": "pm.axis_cm",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_minutes__axis_attacking_mid",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6845,12 +6871,13 @@
               "id": "pm.axis_attacking_mid",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_minutes__axis_forward",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6877,12 +6904,13 @@
               "id": "pm.axis_forward",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_rating_proxy__axis_cb",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "score",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6909,12 +6937,13 @@
               "id": "pm.axis_cb",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_rating_proxy__axis_fullback",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "score",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6941,12 +6970,13 @@
               "id": "pm.axis_fullback",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_rating_proxy__axis_wingback",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "score",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -6973,12 +7003,13 @@
               "id": "pm.axis_wingback",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_rating_proxy__axis_dm",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "score",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -7005,12 +7036,13 @@
               "id": "pm.axis_dm",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_rating_proxy__axis_cm",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "score",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -7037,12 +7069,13 @@
               "id": "pm.axis_cm",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_rating_proxy__axis_attacking_mid",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "score",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -7069,12 +7102,13 @@
               "id": "pm.axis_attacking_mid",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.perf_last_rating_proxy__axis_forward",
           "meaning": "Product of performance feature and tactical axis",
-          "unit": "product",
+          "unit": "score",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -7101,7 +7135,8 @@
               "id": "pm.axis_forward",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Inputenheden bevares ved produkt med den dimensionsløse rolleandel."
         },
         {
           "id": "pm.dc.mu_soft",
@@ -8365,7 +8400,7 @@
         {
           "id": "pm.hist_bg",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8414,7 +8449,7 @@
         {
           "id": "pm.hist_n",
           "meaning": "Count all prior ledger rows",
-          "unit": "scalar",
+          "unit": "count",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8430,7 +8465,7 @@
           "latex": "\\#\\{t_i<t_0\\}",
           "lifecycle": "active",
           "status": "source_verified",
-          "mathematical_type": "scalar",
+          "mathematical_type": "integer",
           "information_set": "prior_gw",
           "direct_dependencies": [
             {
@@ -8449,12 +8484,13 @@
               "id": "cutoff",
               "layer": "same_origin"
             }
-          ]
+          ],
+          "note": "Antal alle kvalificerede rækker. Beregningen gemmer det som et flydende featuretal."
         },
         {
           "id": "pm.hist_cross",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8503,7 +8539,7 @@
         {
           "id": "pm.hist_cbi",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8552,7 +8588,7 @@
         {
           "id": "pm.hist_recovery",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8601,7 +8637,7 @@
         {
           "id": "pm.hist_tackle",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8650,7 +8686,7 @@
         {
           "id": "pm.hist_keypass",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8699,7 +8735,7 @@
         {
           "id": "pm.hist_dribble",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8748,7 +8784,7 @@
         {
           "id": "pm.hist_foulwon",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8797,7 +8833,7 @@
         {
           "id": "pm.hist_sot",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8846,7 +8882,7 @@
         {
           "id": "pm.hist_passbps",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",
@@ -8895,7 +8931,7 @@
         {
           "id": "pm.hist_negative",
           "meaning": "Weighted mean last up to 30 pre-cutoff ledger rows, half-life 3 observations; 0 if empty",
-          "unit": "scalar",
+          "unit": "BPS/90 min",
           "origin": "derived",
           "entity": "player_fixture",
           "time": "dynamic",

@@ -1,0 +1,75 @@
+"""Allowlisted numerical calls and their binding configurations."""
+from dataclasses import dataclass
+from types import MappingProxyType
+
+from model_lab.engine.contracts import REFERENCE_RNG, fixture_coordinates, integer, keys, real, require
+
+MATCH = 'b.mm-pm.fixture@1.0.0'
+WEEK = 'b.pm.weekly@1.0.0'
+PLAN = 'b.ts.plan@1.0.0'
+PM_REFERENCE = 'b.mm-pm.archive-replay@1.0.0'
+TS_REFERENCE = 'b.ts.archive-replay@1.0.0'
+COMPOSITION = 'fpl.model-lab.composition/phase1c-1.0'
+
+
+@dataclass(frozen=True)
+class Operator:
+    runtime: str
+    inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
+    internal: tuple[str, ...] = ()
+
+
+OPERATORS = MappingProxyType({
+    MATCH: Operator('mm_pm', ('archive_forecast',), ('fixture_samples',), ('mm_timeline','pm_events')),
+    WEEK: Operator('dispatcher', ('archive_forecast','fixture_samples'), ('weekly_samples',)),
+    PLAN: Operator('manager', ('weekly_samples','manager_state'), ('recommendation',)),
+    PM_REFERENCE: Operator('mm_pm', ('archive_forecast',), ('reference_receipt',)),
+    TS_REFERENCE: Operator('manager', ('archive_forecast',), ('reference_receipt',)),
+})
+
+
+def configuration(operator, config, original):
+    require(isinstance(operator,str) and operator in OPERATORS, 'Unknown operator or version')
+    if operator == MATCH:
+        keys(config, ('fixture_uuid','ordinal','mm_override','appearance_bonus'), 'MM/PM configuration')
+        fx = config['fixture_uuid']
+        fixture_coordinates(original.fixtures, fx, config['ordinal'])
+        require(integer(config['appearance_bonus'],0,1), 'Only the reference or one test appearance point is allowed')
+        override = config['mm_override']
+        if override is not None:
+            keys(override, ('player_uuid','start_minutes_mean'), 'MM parameter')
+            uid = override['player_uuid']
+            require(isinstance(uid,str) and uid in original.rosters[fx] and original.players[uid][2] != 1
+                    and real(override['start_minutes_mean'],1,90), 'Outfield start duration must be 1 to 90 physical minutes')
+    elif operator == PLAN:
+        keys(config, ('rho','shortlist_rho'), 'TS configuration')
+        require(type(config['rho']) is float and config['rho'] in (.6,.9) and
+                type(config['shortlist_rho']) is float and config['shortlist_rho'] == .6,
+                'Unapproved TS objective or shortlist discount')
+    else:
+        keys(config, (), 'fixed operator configuration')
+    return config
+
+
+def composition(original, *, fixture_id, override=None, appearance_bonus=0, rho=.6):
+    return {'schema':COMPOSITION,'origin_forecast_sha256':original.sha,'rng_profile':REFERENCE_RNG,
+            'stages':[
+                {'operator':MATCH,'parameters':{'fixture_uuid':fixture_id,'ordinal':original.fixtures.get(fixture_id),
+                                               'mm_override':override,'appearance_bonus':appearance_bonus}},
+                {'operator':WEEK,'parameters':{}},
+                {'operator':PLAN,'parameters':{'rho':rho,'shortlist_rho':.6}},
+            ]}
+
+
+def validate_composition(manifest, original):
+    keys(manifest, ('schema','origin_forecast_sha256','rng_profile','stages'), 'composition')
+    require(manifest['schema'] == COMPOSITION and manifest['origin_forecast_sha256'] == original.sha
+            and manifest['rng_profile'] == REFERENCE_RNG, 'Incompatible composition origin or RNG profile')
+    stages = manifest['stages']
+    require(isinstance(stages,list) and len(stages) == 3, 'Expected three compatible stages')
+    for stage, expected in zip(stages,(MATCH,WEEK,PLAN),strict=True):
+        keys(stage,('operator','parameters'), 'stage')
+        require(stage['operator'] == expected, 'Incompatible operator edge, stage, or version')
+        configuration(expected,stage['parameters'],original)
+    return stages

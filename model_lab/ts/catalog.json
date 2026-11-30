@@ -135,37 +135,7 @@
       "name": "Pris- og prognoseinput",
       "variables": [
         {
-          "id": "ts.id",
-          "meaning": "Officielt FPL-element-ID i sæsonen; forecastets UUID bevares som separat tværkildenøgle",
-          "unit": "id",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "",
-          "direct_dependencies": [
-            {
-              "id": "player_uuid",
-              "layer": "ts_deadline"
-            },
-            {
-              "id": "season",
-              "layer": "ts_deadline"
-            }
-          ],
-          "entity": "player",
-          "mathematical_type": "identifier",
-          "information_set": "ts_deadline",
-          "source": {
-            "file": "scripts/run_live_locked_ts.py",
-            "symbol": "project",
-            "lines": [
-              42,
-              52
-            ],
-            "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
-          },
-          "latex": null,
-          "lifecycle": "active"
+          "ref": "fpl_element"
         },
         {
           "id": "ts.web_name",
@@ -177,7 +147,7 @@
           "note": "",
           "direct_dependencies": [
             {
-              "id": "ts.id",
+              "id": "fpl_element",
               "layer": "ts_deadline"
             }
           ],
@@ -198,19 +168,15 @@
         },
         {
           "id": "ts.position",
-          "meaning": "Officiel FPL-fantasyposition 1–4 som GKP/DEF/MID/FWD, særskilt fra historisk positionskode",
+          "meaning": "FPL’s position til TS som GKP, DEF, MID eller FWD. Kilde er forecastets officielle element_type-kode.",
           "unit": "category",
-          "origin": "observed",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "",
           "direct_dependencies": [
             {
-              "id": "ts.id",
-              "layer": "ts_deadline"
-            },
-            {
-              "id": "pos",
+              "id": "official_element_type",
               "layer": "ts_deadline"
             }
           ],
@@ -226,41 +192,11 @@
             ],
             "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
           },
-          "latex": null,
+          "latex": "1\\mapsto\\mathrm{GKP},\\quad 2\\mapsto\\mathrm{DEF},\\quad 3\\mapsto\\mathrm{MID},\\quad 4\\mapsto\\mathrm{FWD}",
           "lifecycle": "active"
         },
         {
-          "id": "ts.team",
-          "meaning": "Club ID",
-          "unit": "id",
-          "origin": "observed",
-          "time": "dynamic",
-          "status": "source_verified",
-          "note": "",
-          "direct_dependencies": [
-            {
-              "id": "ts.id",
-              "layer": "ts_deadline"
-            },
-            {
-              "id": "team_id",
-              "layer": "ts_deadline"
-            }
-          ],
-          "entity": "player",
-          "mathematical_type": "identifier",
-          "information_set": "ts_deadline",
-          "source": {
-            "file": "scripts/run_live_locked_ts.py",
-            "symbol": "project",
-            "lines": [
-              42,
-              52
-            ],
-            "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
-          },
-          "latex": null,
-          "lifecycle": "active"
+          "ref": "team_id"
         },
         {
           "id": "ts.price_tenths",
@@ -272,7 +208,7 @@
           "note": "",
           "direct_dependencies": [
             {
-              "id": "ts.id",
+              "id": "fpl_element",
               "layer": "ts_deadline"
             },
             {
@@ -337,7 +273,7 @@
           "note": "",
           "direct_dependencies": [
             {
-              "id": "ts.id",
+              "id": "fpl_element",
               "layer": "ts_deadline"
             },
             {
@@ -407,7 +343,7 @@
           "note": "",
           "direct_dependencies": [
             {
-              "id": "ts.id",
+              "id": "fpl_element",
               "layer": "ts_deadline"
             },
             {
@@ -440,13 +376,17 @@
           "id": "ts.data_asof",
           "meaning": "B-forecastets cutoff er den seneste af PM-inputtid og verificeret målmandsevidens",
           "unit": "UTC",
-          "origin": "observed",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "",
           "direct_dependencies": [
             {
               "id": "cutoff",
+              "layer": "ts_deadline"
+            },
+            {
+              "id": "ts.goalkeeper_evidence_at",
               "layer": "ts_deadline"
             }
           ],
@@ -461,7 +401,7 @@
               277
             ]
           },
-          "latex": null,
+          "latex": "t_{\\mathrm{asof}}=\\max(t_{\\mathrm{PM}},t_{\\mathrm{GK}})",
           "lifecycle": "active"
         },
         {
@@ -611,9 +551,6 @@
           "ref": "player_uuid"
         },
         {
-          "ref": "team_id"
-        },
-        {
           "ref": "fixture_uuid"
         },
         {
@@ -621,6 +558,31 @@
         },
         {
           "ref": "cutoff"
+        },
+        {
+          "ref": "official_element_type"
+        },
+        {
+          "id": "ts.goalkeeper_evidence_at",
+          "meaning": "Officiel målmandskvitterings observationstid fra samme forecast.",
+          "unit": "UTC",
+          "origin": "observed",
+          "mathematical_type": "timestamp",
+          "source": {
+            "file": "scripts/run_joint_gk_preview.py",
+            "symbol": "current",
+            "lines": [
+              111,
+              277
+            ]
+          },
+          "direct_dependencies": [],
+          "information_set": "ts_deadline",
+          "entity": "forecast",
+          "status": "source_verified",
+          "time": "dynamic",
+          "lifecycle": "active",
+          "latex": null
         }
       ]
     },
@@ -5490,7 +5452,7 @@
           "note": "",
           "direct_dependencies": [
             {
-              "id": "ts.id",
+              "id": "fpl_element",
               "layer": "ts_deadline"
             },
             {
@@ -5716,7 +5678,7 @@
               "layer": "ts_plan"
             },
             {
-              "id": "ts.team",
+              "id": "team_id",
               "layer": "ts_deadline"
             },
             {
@@ -6126,7 +6088,7 @@
           "note": "",
           "direct_dependencies": [
             {
-              "id": "ts.id",
+              "id": "fpl_element",
               "layer": "ts_deadline"
             },
             {
@@ -6170,14 +6132,14 @@
         {
           "id": "ts.actual.minutes",
           "meaning": "Official realized weekly minutes, missing lookup defaults 0 in replay scorer",
-          "unit": "min",
+          "unit": "official_fpl_minute",
           "origin": "observed",
           "time": "dynamic",
           "status": "source_verified",
-          "note": "",
+          "note": "Officiel udfaldsvariabel. Først tilgængelig efter det outcome-cutoff hvor kampen er endeligt verificeret.",
           "direct_dependencies": [
             {
-              "id": "ts.id",
+              "id": "fpl_element",
               "layer": "ts_deadline"
             },
             {
@@ -6210,7 +6172,7 @@
           "note": "",
           "direct_dependencies": [
             {
-              "id": "ts.id",
+              "id": "fpl_element",
               "layer": "ts_deadline"
             },
             {
@@ -6769,6 +6731,10 @@
             {
               "id": "ts.forecast_sha256",
               "layer": "ts_deadline"
+            },
+            {
+              "id": "ts.snapshot.validation_now",
+              "layer": "ts_deadline"
             }
           ],
           "entity": "decision_path",
@@ -6783,7 +6749,7 @@
             ],
             "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
           },
-          "latex": "\\max(t_{\\mathrm{forecast}},t_{\\mathrm{manager}})\\le t_d<t_{\\mathrm{deadline}}",
+          "latex": "\\max(t_{\\mathrm{forecast}},t_{\\mathrm{manager}})\\le t_d<t_{\\mathrm{deadline}},\\quad t_d\\le t_{\\mathrm{now}}",
           "lifecycle": "active"
         },
         {
@@ -6814,6 +6780,29 @@
           },
           "latex": null,
           "lifecycle": "active"
+        },
+        {
+          "id": "ts.snapshot.validation_now",
+          "meaning": "Den faktiske UTC-klokke hvor snapshotvalideringen udføres.",
+          "unit": "UTC",
+          "origin": "observed",
+          "mathematical_type": "timestamp",
+          "source": {
+            "file": "scripts/b_snapshot_policy.py",
+            "symbol": "validate_snapshot",
+            "lines": [
+              16,
+              27
+            ],
+            "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
+          },
+          "direct_dependencies": [],
+          "information_set": "ts_deadline",
+          "entity": "forecast",
+          "status": "source_verified",
+          "time": "dynamic",
+          "lifecycle": "active",
+          "latex": null
         }
       ]
     },
@@ -6992,22 +6981,13 @@
         },
         {
           "id": "ts.guard.virtual_team",
-          "meaning": "Neon-kontrakten kan lagre hver virtuel arm separat i observationstracket",
+          "meaning": "Record-kind til en hypotetisk armtilstand i observationsnavnerummet.",
           "unit": "state",
-          "origin": "observed",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
-          "note": "Lagringskontrakten adskiller opgaverne i Neon. PR #66 fastlægger 16 kvalificerede runder, fælles start og uafhængig opdatering af hver arm. Denne post aktiverer ingen observation.",
-          "direct_dependencies": [
-            {
-              "id": "ts.guard.manager_state",
-              "layer": "ts_observation"
-            },
-            {
-              "id": "ts.guard.verified_execution",
-              "layer": "ts_observation"
-            }
-          ],
+          "note": "Generisk v1-lagring kontrollerer record-kind, ejer, track og JSON-payload. Protokollen fra PR #66 kræver særskilt fælles starttilstand og efterfølgende overgange pr. arm.",
+          "direct_dependencies": [],
           "entity": "decision_path",
           "mathematical_type": "structured",
           "information_set": "ts_observation",
@@ -7021,7 +7001,7 @@
             "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a"
           },
           "latex": null,
-          "lifecycle": "active"
+          "lifecycle": "optional_inactive"
         },
         {
           "id": "ts.guard.settlement",
@@ -7184,10 +7164,10 @@
     "bank": "ts.bank",
     "free_transfers": "ts.free_transfers",
     "chips_used": "ts.chips_used",
-    "id": "ts.id",
+    "id": "fpl_element",
     "web_name": "ts.web_name",
     "position": "ts.position",
-    "team": "ts.team",
+    "team": "team_id",
     "price_tenths": "ts.price_tenths",
     "gw": "gw",
     "origin_gw": "ts.origin_gw",

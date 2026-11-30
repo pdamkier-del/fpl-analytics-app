@@ -64,7 +64,7 @@ const executablePath = process.env.BROWSER_PATH || '/usr/bin/chromium';
       await page.locator('.scope-nav').getByRole('link', {name: 'Fælles variabler'}).click();
       await page.locator('#detail h2').waitFor();
       assert.equal(await page.locator('#detail h2').innerText(), 'math.shrinkage');
-      assert.equal(await page.locator('#hits').innerText(), '82 af 82');
+      assert.equal(await page.locator('#hits').innerText(), '84 af 84');
       await page.locator('.scope-nav').getByRole('link', {name: 'MM', exact:true}).click();
       await page.locator('#detail math').waitFor();
       assert.match(await page.locator('#hits').innerText(), /268 af 268/);
