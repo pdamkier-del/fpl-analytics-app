@@ -1,0 +1,713 @@
+{
+  "schema": "model-lab-test-oracles/1.0",
+  "evidence_class": "synthetic",
+  "notes": "Not actual FPL observations; logical fixture for adapter tests. Field names illustrative, adapt to implementation. Binary LL uses natural log, EPS=1e-6 from pinned evaluator; no boundary p in primary rows. Deltas working minus reference. Absolute tolerance 1e-12.",
+  "reference": [
+    {
+      "id": "r1",
+      "player": "A1",
+      "club": "A",
+      "role": "starter",
+      "origin_gw": 6,
+      "target_gw": 6,
+      "fixture": "F101",
+      "season": "synthetic-season",
+      "origin_id": "O6",
+      "lead": 0,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "A1:F101:start",
+      "label_revision": "L1",
+      "prediction": 0.8,
+      "cohort_source": "frozen_reference",
+      "model_id": "M0"
+    },
+    {
+      "id": "r2",
+      "player": "A2",
+      "club": "A",
+      "role": "rotation",
+      "origin_gw": 6,
+      "target_gw": 6,
+      "fixture": "F101",
+      "season": "synthetic-season",
+      "origin_id": "O6",
+      "lead": 0,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "A2:F101:start",
+      "label_revision": "L1",
+      "prediction": 0.3,
+      "cohort_source": "frozen_reference",
+      "model_id": "M0"
+    },
+    {
+      "id": "r3",
+      "player": "B1",
+      "club": "B",
+      "role": "rotation",
+      "origin_gw": 6,
+      "target_gw": 6,
+      "fixture": "F102",
+      "season": "synthetic-season",
+      "origin_id": "O6",
+      "lead": 0,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "B1:F102:start",
+      "label_revision": "L1",
+      "prediction": 0.2,
+      "cohort_source": "frozen_reference",
+      "model_id": "M0"
+    },
+    {
+      "id": "r4",
+      "player": "A1",
+      "club": "A",
+      "role": "starter",
+      "origin_gw": 7,
+      "target_gw": 8,
+      "fixture": "F202",
+      "season": "synthetic-season",
+      "origin_id": "O7",
+      "lead": 1,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "A1:F202:start",
+      "label_revision": "L1",
+      "prediction": 0.4,
+      "cohort_source": "frozen_reference",
+      "model_id": "M0"
+    },
+    {
+      "id": "r5",
+      "player": "A1",
+      "club": "A",
+      "role": "starter",
+      "origin_gw": 8,
+      "target_gw": 8,
+      "fixture": "F202",
+      "season": "synthetic-season",
+      "origin_id": "O8",
+      "lead": 0,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "A1:F202:start",
+      "label_revision": "L1",
+      "prediction": 0.7,
+      "cohort_source": "frozen_reference",
+      "model_id": "M0"
+    }
+  ],
+  "working": [
+    {
+      "id": "r5",
+      "player": "A1",
+      "club": "A",
+      "role": "starter",
+      "origin_gw": 8,
+      "target_gw": 8,
+      "fixture": "F202",
+      "season": "synthetic-season",
+      "origin_id": "O8",
+      "lead": 0,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "A1:F202:start",
+      "label_revision": "L1",
+      "prediction": 0.6,
+      "cohort_source": "frozen_reference",
+      "model_id": "M1"
+    },
+    {
+      "id": "r4",
+      "player": "A1",
+      "club": "A",
+      "role": "starter",
+      "origin_gw": 7,
+      "target_gw": 8,
+      "fixture": "F202",
+      "season": "synthetic-season",
+      "origin_id": "O7",
+      "lead": 1,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "A1:F202:start",
+      "label_revision": "L1",
+      "prediction": 0.7,
+      "cohort_source": "frozen_reference",
+      "model_id": "M1"
+    },
+    {
+      "id": "r3",
+      "player": "B1",
+      "club": "B",
+      "role": "rotation",
+      "origin_gw": 6,
+      "target_gw": 6,
+      "fixture": "F102",
+      "season": "synthetic-season",
+      "origin_id": "O6",
+      "lead": 0,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "B1:F102:start",
+      "label_revision": "L1",
+      "prediction": 0.6,
+      "cohort_source": "frozen_reference",
+      "model_id": "M1"
+    },
+    {
+      "id": "r2",
+      "player": "A2",
+      "club": "A",
+      "role": "rotation",
+      "origin_gw": 6,
+      "target_gw": 6,
+      "fixture": "F101",
+      "season": "synthetic-season",
+      "origin_id": "O6",
+      "lead": 0,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "A2:F101:start",
+      "label_revision": "L1",
+      "prediction": 0.4,
+      "cohort_source": "frozen_reference",
+      "model_id": "M1"
+    },
+    {
+      "id": "r1",
+      "player": "A1",
+      "club": "A",
+      "role": "starter",
+      "origin_gw": 6,
+      "target_gw": 6,
+      "fixture": "F101",
+      "season": "synthetic-season",
+      "origin_id": "O6",
+      "lead": 0,
+      "entity_scope": "player_fixture",
+      "target_id": "synthetic.start",
+      "unit": "probability",
+      "label_id": "A1:F101:start",
+      "label_revision": "L1",
+      "prediction": 0.9,
+      "cohort_source": "frozen_reference",
+      "model_id": "M1"
+    }
+  ],
+  "labels": [
+    {
+      "label_id": "A1:F101:start",
+      "label_revision": "L1",
+      "season": "synthetic-season",
+      "player": "A1",
+      "fixture": "F101",
+      "target_id": "synthetic.start",
+      "value": 1,
+      "final": true
+    },
+    {
+      "label_id": "A2:F101:start",
+      "label_revision": "L1",
+      "season": "synthetic-season",
+      "player": "A2",
+      "fixture": "F101",
+      "target_id": "synthetic.start",
+      "value": 0,
+      "final": true
+    },
+    {
+      "label_id": "B1:F102:start",
+      "label_revision": "L1",
+      "season": "synthetic-season",
+      "player": "B1",
+      "fixture": "F102",
+      "target_id": "synthetic.start",
+      "value": 1,
+      "final": true
+    },
+    {
+      "label_id": "A1:F202:start",
+      "label_revision": "L1",
+      "season": "synthetic-season",
+      "player": "A1",
+      "fixture": "F202",
+      "target_id": "synthetic.start",
+      "value": 1,
+      "final": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "base_all",
+      "filter": {
+        "origin_gw": 6
+      },
+      "matched_ids": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "expected": {
+        "n": 3,
+        "brier": {
+          "reference": 0.2566666666666667,
+          "working": 0.11000000000000003,
+          "delta": -0.14666666666666667
+        },
+        "log_loss": {
+          "reference": 0.7297521358956809,
+          "working": 0.37567058772993595,
+          "delta": -0.35408154816574494
+        }
+      }
+    },
+    {
+      "id": "club_A",
+      "filter": {
+        "origin_gw": 6,
+        "club": "A"
+      },
+      "matched_ids": [
+        "r1",
+        "r2"
+      ],
+      "expected": {
+        "n": 2,
+        "brier": {
+          "reference": 0.06499999999999999,
+          "working": 0.08500000000000002,
+          "delta": 0.02000000000000003
+        },
+        "log_loss": {
+          "reference": 0.2899092476264711,
+          "working": 0.30809306971190853,
+          "delta": 0.01818382208543745
+        }
+      }
+    },
+    {
+      "id": "club_B",
+      "filter": {
+        "origin_gw": 6,
+        "club": "B"
+      },
+      "matched_ids": [
+        "r3"
+      ],
+      "expected": {
+        "n": 1,
+        "brier": {
+          "reference": 0.6400000000000001,
+          "working": 0.16000000000000003,
+          "delta": -0.4800000000000001
+        },
+        "log_loss": {
+          "reference": 1.6094379124341003,
+          "working": 0.5108256237659907,
+          "delta": -1.0986122886681096
+        }
+      }
+    },
+    {
+      "id": "player_A1",
+      "filter": {
+        "origin_gw": 6,
+        "player": "A1"
+      },
+      "matched_ids": [
+        "r1"
+      ],
+      "expected": {
+        "n": 1,
+        "brier": {
+          "reference": 0.03999999999999998,
+          "working": 0.009999999999999995,
+          "delta": -0.029999999999999985
+        },
+        "log_loss": {
+          "reference": 0.2231435513142097,
+          "working": 0.10536051565782628,
+          "delta": -0.11778303565638343
+        }
+      }
+    },
+    {
+      "id": "role_rotation",
+      "filter": {
+        "origin_gw": 6,
+        "role": "rotation"
+      },
+      "matched_ids": [
+        "r2",
+        "r3"
+      ],
+      "expected": {
+        "n": 2,
+        "brier": {
+          "reference": 0.36500000000000005,
+          "working": 0.16000000000000003,
+          "delta": -0.20500000000000002
+        },
+        "log_loss": {
+          "reference": 0.9830564281864164,
+          "working": 0.5108256237659907,
+          "delta": -0.47223080442042564
+        }
+      }
+    },
+    {
+      "id": "compound_empty",
+      "filter": {
+        "origin_gw": 6,
+        "club": "B",
+        "role": "starter"
+      },
+      "matched_ids": [],
+      "expected": {
+        "n": 0,
+        "brier": {
+          "reference": null,
+          "working": null,
+          "delta": null
+        },
+        "log_loss": {
+          "reference": null,
+          "working": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "id": "same_target_distinct_origins",
+      "filter": {
+        "target_gw": 8,
+        "player": "A1"
+      },
+      "matched_ids": [
+        "r4",
+        "r5"
+      ],
+      "expected": {
+        "n": 2,
+        "brier": {
+          "reference": 0.225,
+          "working": 0.12500000000000003,
+          "delta": -0.09999999999999998
+        },
+        "log_loss": {
+          "reference": 0.6364828379064438,
+          "working": 0.4337502838523616,
+          "delta": -0.2027325540540822
+        }
+      }
+    },
+    {
+      "id": "lead_1",
+      "filter": {
+        "lead": 1
+      },
+      "matched_ids": [
+        "r4"
+      ],
+      "expected": {
+        "n": 1,
+        "brier": {
+          "reference": 0.36,
+          "working": 0.09000000000000002,
+          "delta": -0.26999999999999996
+        },
+        "log_loss": {
+          "reference": 0.916290731874155,
+          "working": 0.35667494393873245,
+          "delta": -0.5596157879354225
+        }
+      }
+    },
+    {
+      "id": "all_origins",
+      "filter": {},
+      "matched_ids": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ],
+      "expected": {
+        "n": 5,
+        "brier": {
+          "reference": 0.24400000000000005,
+          "working": 0.11600000000000002,
+          "delta": -0.12800000000000003
+        },
+        "log_loss": {
+          "reference": 0.692444416699986,
+          "working": 0.3989024661789062,
+          "delta": -0.29354195052107984
+        }
+      }
+    },
+    {
+      "id": "missing_candidate",
+      "filter": {
+        "origin_gw": 6
+      },
+      "mutation": {
+        "arm": "working",
+        "remove_id": "r3"
+      },
+      "matched_ids": [
+        "r1",
+        "r2"
+      ],
+      "eligible": 3,
+      "excluded": 1,
+      "coverage": 0.6666666666666666,
+      "expected": {
+        "n": 2,
+        "brier": {
+          "reference": 0.06499999999999999,
+          "working": 0.08500000000000002,
+          "delta": 0.02000000000000003
+        },
+        "log_loss": {
+          "reference": 0.2899092476264711,
+          "working": 0.30809306971190853,
+          "delta": 0.01818382208543745
+        }
+      }
+    },
+    {
+      "id": "identity_arm",
+      "filter": {
+        "origin_gw": 6
+      },
+      "mutation": {
+        "copy_reference_predictions": true
+      },
+      "matched_ids": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "expected": {
+        "n": 3,
+        "brier": {
+          "reference": 0.2566666666666667,
+          "working": 0.2566666666666667,
+          "delta": 0
+        },
+        "log_loss": {
+          "reference": 0.7297521358956809,
+          "working": 0.7297521358956809,
+          "delta": 0
+        }
+      }
+    }
+  ],
+  "invalid_cases": [
+    {
+      "id": "duplicate",
+      "mutation": {
+        "arm": "working",
+        "duplicate_id": "r1"
+      },
+      "expected": "reject_duplicate_key"
+    },
+    {
+      "id": "label_revision",
+      "mutation": {
+        "arm": "working",
+        "row": "r1",
+        "replace": {
+          "label_revision": "L2"
+        }
+      },
+      "expected": "reject_or_explicitly_exclude_incompatible_label_revision"
+    },
+    {
+      "id": "origin_mismatch",
+      "mutation": {
+        "arm": "working",
+        "row": "r1",
+        "replace": {
+          "origin_id": "OTHER"
+        }
+      },
+      "expected": "not_a_matched_pair"
+    },
+    {
+      "id": "unit_mismatch",
+      "mutation": {
+        "arm": "working",
+        "row": "r1",
+        "replace": {
+          "unit": "points"
+        }
+      },
+      "expected": "reject_incompatible_unit"
+    },
+    {
+      "id": "grain_mismatch",
+      "mutation": {
+        "arm": "working",
+        "row": "r1",
+        "replace": {
+          "entity_scope": "player_gw"
+        }
+      },
+      "expected": "reject_incompatible_grain"
+    },
+    {
+      "id": "invalid_probability",
+      "mutation": {
+        "arm": "working",
+        "row": "r1",
+        "replace": {
+          "prediction": 1.1
+        }
+      },
+      "expected": "reject_invalid_probability"
+    },
+    {
+      "id": "nonfinal_label",
+      "mutation": {
+        "label": "A1:F101:start",
+        "replace": {
+          "final": false
+        }
+      },
+      "expected": "unavailable_no_score_for_label"
+    },
+    {
+      "id": "cohort_drift",
+      "mutation": {
+        "arm": "working",
+        "row": "r2",
+        "replace": {
+          "role": "starter"
+        }
+      },
+      "expected": "use_frozen_reference_cohort_or_reject_conflict"
+    }
+  ],
+  "scenario_cases": {
+    "joint_team_total": {
+      "draw_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "player_A": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "player_B": [
+        6,
+        4,
+        2,
+        0
+      ],
+      "expected": {
+        "sum_draws": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "mean": 6,
+        "population_variance": 0,
+        "incorrect_independence_variance": 10
+      }
+    },
+    "empirical_law": {
+      "draws": [
+        0,
+        2,
+        5,
+        10
+      ],
+      "outcome": 5,
+      "expected": {
+        "mean": 4.25,
+        "p_ge_5": 0.5,
+        "brier_ge_5": 0.25,
+        "crps": 1.1875
+      }
+    },
+    "double_gw": {
+      "fixture_points": [
+        2,
+        5
+      ],
+      "expected_week_points": 7,
+      "weekly_record_count": 1
+    },
+    "blank_gw": {
+      "fixture_ids": [],
+      "expected_week_points": 0,
+      "fixture_record_count": 0,
+      "eligible_start_labels": 0
+    },
+    "missing_fixture": {
+      "fixture_ids": [
+        "F1",
+        "F2"
+      ],
+      "fixture_points": [
+        2,
+        null
+      ],
+      "expected_week_points": null,
+      "status": "partial"
+    },
+    "probability_delta": {
+      "reference": 0.5,
+      "working": 0.6,
+      "expected": {
+        "absolute": 0.1,
+        "percentage_points": 10,
+        "relative_percent": 20
+      }
+    },
+    "zero_ref": {
+      "reference": 0,
+      "working": 0.1,
+      "expected": {
+        "absolute": 0.1,
+        "relative_percent": null
+      }
+    },
+    "paired_eligibility": {
+      "same_seed": true,
+      "compatible_draw_identity": false,
+      "expected": "marginal_only_no_paired_draw_delta"
+    },
+    "different_objectives": {
+      "reference_weights": [
+        1,
+        0.6
+      ],
+      "working_weights": [
+        1,
+        0.9
+      ],
+      "expected": "display_separately_no_performance_delta"
+    }
+  }
+}
