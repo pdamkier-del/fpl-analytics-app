@@ -80,7 +80,7 @@ def pinned_scorer(repo):
                 sys.modules.pop(name,None)
 
 
-def recovered_forecast(repo,week,archiver,snapshot):
+def issued_snapshot(repo,week,snapshot):
     commit = week['publication_commit']
     require(type(commit) is str and len(commit)==40 and all(c in '0123456789abcdef' for c in commit), 'Bad publication revision')
     published = git(repo,'show','-s','--format=%cI',commit).decode().strip()
@@ -96,6 +96,12 @@ def recovered_forecast(repo,week,archiver,snapshot):
     require(f['gws'][0]==week['gw'],'Forecast was not issued for this origin')
     docs = checked('existing-app-data.json','existing_app_data_sha256')
     require(docs['forecast_sha256']==f['forecast_sha256'],'Catalogue belongs to another forecast')
+    return f,mm,docs,published
+
+
+def recovered_forecast(repo,week,archiver,snapshot):
+    f,mm,docs,published = issued_snapshot(repo,week,snapshot)
+    commit = week['publication_commit']
     declared = week['archive_basis']=='prospective_ledger'
     if declared:
         manifest = json.loads(blob(repo,commit,LEDGER+'prospective-ledger-manifest.json'))

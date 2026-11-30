@@ -213,11 +213,11 @@ def catalogue_for_ts(library, forecast):
     return weights
 
 
-def workspace_assets(out, assets, forecast, models, runs, history):
+def workspace_assets(out, assets, forecast, models, runs, history, replay=None):
     from model_lab.engine.contracts import digest
     from model_lab.engine.workspace import PUBLIC_INDEX, RESULT, reference_for
 
-    if runs is None and history is None:
+    if runs is None and history is None and replay is None:
         return None
     require(runs is not None and history is not None,'Publish runs with their separate historical dataset')
     index = read(runs/'index.json')
@@ -238,10 +238,33 @@ def workspace_assets(out, assets, forecast, models, runs, history):
             'Historical evaluation cannot be attributed to this library')
     save(out,'workspace/index.json',index,assets)
     save(out,'workspace/historical.json',history,assets)
-    return {'index':'workspace/index.json','history':'workspace/historical.json','reference':reference}
+    result = {'index':'workspace/index.json','history':'workspace/historical.json','reference':reference}
+    if replay is not None:
+        from model_lab.site.historical_scores import COVERAGE, RECOVERY_FILES, SCHEMA, gw6_recovery
+        scores, coverage = (read(replay/name) for name in ('scores.json','coverage.json'))
+        require(scores['schema']==SCHEMA and coverage['schema']==COVERAGE and scores['class']=='retrospective_replay' and
+                scores['season']==coverage['season']==forecast['season'] and scores['targets']==history['targets'] and
+                scores['evaluator']==history['evaluator'] and scores['review']==history['review'],
+                'Historical replay uses an incompatible scorer or archive')
+        require({(s['target_gw'],s['forecast']) for s in scores['sources']}==
+                {(s['gw'],s['forecast']) for s in coverage['origins'] if s['class']=='retrospective_replay'},
+                'Historical replay and coverage origins differ')
+        for key,name,doc in (('replay','workspace/replay-scores.json',scores),('coverage','workspace/coverage.json',coverage)):
+            save(out,name,doc,assets)
+            result[key] = name
+        gw6 = next((source for source in scores['sources'] if source['gw']==6),None)
+        if gw6:
+            for name in RECOVERY_FILES:
+                payload = gw6_recovery(replay/'gw6-recovery'/name,name,gw6)
+                relative = 'workspace/gw6-recovery/'+name
+                dest = out/relative
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                dest.write_bytes(payload)
+                assets[relative] = {'sha256':sha256(payload).hexdigest(),'bytes':len(payload)}
+    return result
 
 
-def export(paths, inputs, library, out, *, runs=None, history_path=None):
+def export(paths, inputs, library, out, *, runs=None, history_path=None, replay=None):
     archive = Original(paths)
     forecast = archive.forecast
     archive.validate_weekly(forecast)
@@ -378,7 +401,7 @@ def export(paths, inputs, library, out, *, runs=None, history_path=None):
             for field in missing:
                 missing[field] += row[field] is None
         sources[name]['missing'] = missing
-    workspace = workspace_assets(out,files,forecast,models,runs,history_path)
+    workspace = workspace_assets(out,files,forecast,models,runs,history_path,replay)
     public = {
         'schema':'fpl.model-lab.explorer-data/1.0','origins':[
             {'id':manifest['revision_id'],'label':f'{forecast["season"]} · GW{manifest["origin_gw"]}',
@@ -405,9 +428,10 @@ def main():
         parser.add_argument('--'+option,required=True,type=Path)
     parser.add_argument('--runs',type=Path)
     parser.add_argument('--history',type=Path)
+    parser.add_argument('--historical-replay',type=Path)
     options = parser.parse_args()
     result = export(RuntimePaths.from_document(read(options.paths)),options.inputs,read(options.library),options.out,
-                    runs=options.runs,history_path=options.history)
+                    runs=options.runs,history_path=options.history,replay=options.historical_replay)
     print(json.dumps(result,sort_keys=True))
 
 

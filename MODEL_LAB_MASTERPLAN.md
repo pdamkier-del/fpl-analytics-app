@@ -91,3 +91,7 @@ Den første interaktive arbejdsgang anvender den låste GW13–18-reference og �
 Den historiske evaluering genbruger originale prognoser og endelige udfald fra GW8–11. Scorerne kan udforskes på frosne spiller-, klub-, positions-, rolle- og GW-udsnit. De målte udfald gælder de historiske originalprognoser. Hypotetiske GW13–18-interventioner har deres egne numeriske kvitteringer. Den præregistrerede observation og produktionen fortsætter med deres eksisterende protokoller. [Historisk evaluering](https://pdamkier-del.github.io/fpl-analytics-app/model-lab/evaluation/)
 
 Næste integration for en ny parameterfamilie kræver en selvstændig, versionsstyret port og verifikation af dens dataflow, skala, historiske tilgængelighed og referenceparitet. Det operative scope er stadig den godkendte tretrinskæde med en syntetisk starttilstand. [Fase 1C og revisionsgrænser](model_lab/PHASE_1C_AUDIT.json)
+
+## Historical Engine
+
+Oktober-B-kapslerne GW6–8 giver en separat historisk replayport med eksakt arkivparitet og fælles scoreudsnit. En fast, versionsstyret kontrol af fælles rolletildeling demonstrerer begge arme på samme oplysningstidspunkt og labelrevision. Den eksisterende browserside viser originalerne og den retrospektive genberegning som hver sin prognoseserie. Dækningsmatricen dokumenterer forecastvinduer GW8–13 og de manglende felter for rullende TS. [Kilder, resultater og reproduktion](docs/model-lab/HISTORICAL_ENGINE.md)
