@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {execFile}=require('node:child_process');
+const {sign}=require('node:crypto');
 const {promisify}=require('node:util');
 const {chromium}=require('playwright');
 const {address,executable,routeNetwork,jsonResource,checkText}=require('./test.cjs');
@@ -182,7 +183,17 @@ async function roleFlow(context,page) {
     const details=page.locator('details').filter({has:page.getByText('Importér signeret rollekørsel',{exact:true})});
     await details.locator('summary').click();
     await trust(page,details);
-    await page.getByLabel('Signeret beregningsresultat').setInputFiles(path.join(folder,'role-0','signed-scores.json'));
+    const upload=page.getByLabel('Signeret beregningsresultat');
+    const file=path.join(folder,'role-0','signed-scores.json');
+    const envelope=JSON.parse(await fs.readFile(file));
+    const tampered=JSON.parse(Buffer.from(envelope.payload,'base64'));
+    tampered.rows[0].at(-1).start.y=1-tampered.rows[0].at(-1).start.y;
+    const bytes=Buffer.from(JSON.stringify(tampered));
+    const signature=sign(null,bytes,await fs.readFile(path.join(folder,'private.pem'))).toString('base64');
+    await upload.setInputFiles({name:'wrong-label.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({...envelope,payload:bytes.toString('base64'),signature}))});
+    await checkText(details.locator('.workbench-status'),/scorede udfald/);
+    await upload.setInputFiles(file);
     await page.getByText(/Lokal genberegning · Signatur, fælles reference/).waitFor();
     assert.equal(Number(await counts.getAttribute('data-n')),667);
     assert.match(await region.innerText(),/0,00/);
