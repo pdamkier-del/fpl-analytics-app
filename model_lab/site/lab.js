@@ -5,16 +5,18 @@ const base = new URL(document.body.dataset.root, location.href);
 const buildId = document.body.dataset.build;
 const P = window.LabPlots;
 const W = window.ModelWorkspace;
+const B = window.ModelBuilder;
 const integer = new Intl.NumberFormat('da-DK');
 const number = new Intl.NumberFormat('da-DK',{maximumFractionDigits:4});
 const percent = new Intl.NumberFormat('da-DK',{style:'percent',maximumFractionDigits:2});
 const localTime = new Intl.DateTimeFormat('da-DK',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Copenhagen'});
 const localDay = new Intl.DateTimeFormat('da-DK',{day:'numeric',month:'short',timeZone:'Europe/Copenhagen'});
 const routeNames = {home:'Forside',variables:'Variabler',functions:'Funktioner',parameters:'Parametre',operator:'Operatorer',
-  models:'Model Explorer',players:'Spillere',teams:'Hold',matches:'Kampe',data:'Data og arkiver',workspace:'Model Workspace',evaluation:'Historisk evaluering',
+  models:'Model Explorer',players:'Spillere',teams:'Hold',matches:'Kampe',data:'Data og arkiver',workspace:'Model Workspace',
+  builder:'Mathematical Builder',evaluation:'Historisk evaluering',
   evidence:'Verifikation',research:'Forskningslog',composition:'Komposition',compare:'Spillersammenligning',search:'Søgning',trace:'Numerisk spor'};
 const routes = {home:'',variables:'library/',models:'models/',players:'players/',teams:'teams/',matches:'matches/',data:'data/',
-  workspace:'workspace/',evaluation:'evaluation/'};
+  workspace:'workspace/',builder:'builder/',evaluation:'evaluation/'};
 const captions = {mm:'MM · Minutter',pm:'PM · Point',ts:'TS · Transfers',shared:'Fælles'};
 const names = {source_verified:'Kildeverificeret',observed:'Observeret',derived:'Afledt',estimated:'Estimeret',simulated:'Simuleret',
   decision:'Besluttet',parameter:'Parameter',frozen:'Frossen',active:'Aktiv',legacy_diagnostic:'Historisk diagnostik',
@@ -221,6 +223,7 @@ function home(out) {
       [integer.format(cover.players),'Spillere i arkivet'],[integer.format(cover.matches),'Kampe med fælles draws']]),
     ...(archive.workspace?[add(el('div',undefined,'grid'),
       card('Model Workspace','workspace',{},'Sammenlign den låste reference med tre verificerede genberegninger.'),
+      archive.builder?card('Mathematical Builder','builder',{},'Redigér en tidsvægt og se dens virkning på transferplanen.'):null,
       card('Historisk evaluering','evaluation',{},'Undersøg originale deadlineprognoser på tværs af spillere, hold og gameweeks.'))]:[]),
     sectionHead('Undersøg arkivet',goLink(origin().label+'–'+origin().gws.at(-1),'data',{id:'forecast'},'pill')),
     add(el('div',undefined,'cards'),
@@ -444,7 +447,7 @@ function showDefinition(out,row) {
   const stageLinks=branches.map((id)=>goLink(stageById.get(id).label,'models',{id:stageById.get(id).op.id,stage:id},'pill'));
   out.replaceChildren(...[statusFor(row),el('h2',row.id),el('p',row.meaning),
     alias.length?el('small','Alias: '+alias.join(', ')):null,formula(row),verifiedFunctionChart(row),readout(facts),
-    add(el('div',undefined,'doc-links'),sourceLink(row.source),sourceFile('PHASE_1C_AUDIT.json')),W.interventionLink(row.id),
+    add(el('div',undefined,'doc-links'),sourceLink(row.source),sourceFile('PHASE_1C_AUDIT.json')),W.interventionLink(row.id),B.definitionLink(row.id),
     stageLinks.length?details('Anvendelse i beregningsstadier',add(el('div',undefined,'pills'),...stageLinks)):null,
     details('Matematisk evidens og begrænsninger',evidence,row.note?el('p',row.note):null,
       schema?el('p','Port '+contract.port+' · '+schema.scenario_order):null),definitionValues(row),linkage(row)].filter(Boolean));
@@ -1172,7 +1175,8 @@ function context() {
   const url = new URL(location.href);
   const part=url.pathname.slice(base.pathname.length).split('/')[0];
   const scope=['mm','pm','ts'].includes(part)?part:'all';
-  const defaults={library:'variables',players:'players',teams:'teams',matches:'matches',data:'data',models:'models',workspace:'workspace',evaluation:'evaluation'};
+  const defaults={library:'variables',players:'players',teams:'teams',matches:'matches',data:'data',models:'models',
+    workspace:'workspace',builder:'builder',evaluation:'evaluation'};
   const view=url.searchParams.get('view') || defaults[part] || (scope==='all'?'home':'variables');
   return {view:view==='shared'?'variables':view,scope:view==='shared'?'shared':scope,params:url.searchParams};
 }
@@ -1182,7 +1186,7 @@ async function render() {
   const out=el('div');$('view').replaceChildren(out);
   const routes={home,variables,functions:(o,p)=>dimensionLibrary(o,p,'functions'),parameters:(o,p)=>dimensionLibrary(o,p,'parameters'),
     operator:(o,p)=>modelView(o,p,true),models:(o,p)=>modelView(o,p),players:playerView,teams:teamView,matches:matchView,data:dataView,
-    compare:compareView,trace:traceView,search:searchView,evidence:evidenceView,research:researchView,workspace:W.view,evaluation:W.evaluation,
+    compare:compareView,trace:traceView,search:searchView,evidence:evidenceView,research:researchView,workspace:W.view,builder:B.view,evaluation:W.evaluation,
     composition:(o)=>modelView(o,new URLSearchParams({id:library.compositions.find(v=>v.flow).composition_sha256}))};
   const handler=routes[view] || home;
   const main=view==='compare'?'players':view==='composition'?'models':view;

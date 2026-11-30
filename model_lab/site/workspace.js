@@ -13,7 +13,7 @@ window.ModelWorkspace = (() => {
     sampled:{name:'Middel af minuttræk',unit:'Minutter',group:'forecast',field:'mean_minutes',project:(p)=>mean(p.minutes)},
   };
   const signedRuns=new Map();
-  let trustedKey=null, signedHistory=null;
+  let trustedKey=null, signedHistory=null, signedRoleScores=null;
   const short=(value)=>value.slice(0,12);
   const mean=(values)=>values.length?values.reduce((total,x)=>total+x,0)/values.length:null;
   const digestText=(bytes)=>Array.from(new Uint8Array(bytes),(byte)=>byte.toString(16).padStart(2,'0')).join('');
@@ -149,7 +149,8 @@ window.ModelWorkspace = (() => {
   }
   function offlinePanel(spec,original) {
     const files=signedFiles(run=>{
-        if(run.schema!==runSchema||run.class!=='hypothetical'||!same(run.request,spec)||run.runtime!==original.runtime||
+        if(run.schema!==runSchema||run.class!=='hypothetical'||!same(run.request,spec)||
+            ![original.runtime,archive.builder?.workspace_runtime].includes(run.runtime)||!run.runtime||
             !/^[a-f0-9]{64}$/.test(run.id)||run.plan.manager!==original.plan.manager||run.clock!==original.clock||
             !same(run.plan.horizon,reference().gws)||run.fixture.uuid!==spec.fixture_uuid||
             run.fixture.draws!==origin().scenario.draws||run.proof.recommendation_sha256!==run.artifacts['b.ts.plan@1.0.0']||
@@ -276,7 +277,7 @@ window.ModelWorkspace = (() => {
     return panel('Konsekvenser for kampens spillere',el('p',keys.length+' af '+result.size+' spillere med ændrede scenarier eller forventninger.'),
       details('Se alle berørte spillere',table(['Spiller','Hold','Position','Rolle i reference','Δ xM','Δ xP','Δ spilletid'],rows,'Alle berørte spillere')));
   }
-  function planPanel(original,run) {
+  function planPanel(original,run,{builder=false}={}) {
     const a=original.plan,b=run?.plan;
     if(b&&(a.manager!==b.manager||!same(a.horizon,b.horizon))) throw new Error('TS-planerne har forskelligt startpunkt.');
     const armNames=b?['Reference','Working Model']:['Reference'];
@@ -288,12 +289,15 @@ window.ModelWorkspace = (() => {
     const rows=a.horizon.flatMap((gw,i)=>teams.map((arm,j)=>{
       const result=arm.path[i];
       return [gw,armNames[j],transfers(result.incoming),transfers(result.outgoing),number.format(result.projected_manager_score),
-        result.official_hit_points,number.format(result.bank_after/10),result.free_transfers_after];
+        result.official_hit_points,...(builder?[(j?run:original).uncertainty_penalties[i]]:[]),
+        number.format(result.bank_after/10),result.free_transfers_after];
     }));
     return panel('Konsekvens for TS · seks-GW-plan',el('p','Chipfri beregning fra samme syntetiske hold og samme priser. Planen viser forslag og forventede point.'),chart,
       b&&same(a.path,b.path)?el('p','De to kørsler giver samme seks-GW-sti og samme forventede holdscore i hver GW.'):null,
-      readout(teams.map((arm,i)=>[armNames[i]+' · Planværdi (ρ = '+number.format(arm.weights[1])+')',number.format(arm.objective)])),
-      table(['GW','Model','Køb','Salg','xP før hits','Hitpoint','Bank (£m)','FT efter'],rows,'Seks-GW-plan'),
+      readout(teams.map((arm,i)=>[armNames[i]+(builder?' · Egen målfunktionsværdi':' · Planværdi (ρ = '+number.format(arm.weights[1])+')'),
+        number.format(arm.objective)])),
+      builder?el('p','Målfunktionsværdier bruger modellernes egne vægte. Tabellen viser forventede point og transferbeslutninger for hver GW. Historiske FPL-point er ikke afregnet.'):null,
+      table(['GW','Model','Køb','Salg','xP før hits','Hitpoint',...(builder?['Hitbuffer']:[]),'Bank (£m)','FT efter'],rows,'Seks-GW-plan'),
       details('Startopstilling, kaptajn og bænk i første GW',table(['Model','Spiller','Rolle'],teams.flatMap((arm,i)=>arm.lineup.map(row=>[
         armNames[i],playerLink(row.id),row.role==='C'?'Kaptajn':row.role==='VC'?'Vicekaptajn':row.role])),'Holdets startopstilling')),
       defLink('ts.projected_manager_score','Definition af holdets forventede point'));
@@ -331,7 +335,9 @@ window.ModelWorkspace = (() => {
       add(el('div',undefined,'workbench'),labelInput('ρ til forhåndsvisning',range),defLink('ts.weights_v41','Åbn vægtens definition')),target));
   }
   async function view(out,params) {
-    out.append(heading('Model Workspace','Frosset reference og kontrollerede genberegninger af MM, PM og TS.',goLink('Historisk evaluering','evaluation',{},'button')));
+    out.append(heading('Model Workspace','Frosset reference og kontrollerede genberegninger af MM, PM og TS.',
+      add(el('div',undefined,'actions'),goLink('Historisk evaluering','evaluation',{},'button'),
+        archive.builder?goLink('Mathematical Builder','builder',{},'button'):null)));
     if(!reference()) {out.append(notice('Model Workspace er ikke tilgængelig i denne publicering.'));return;}
     let {spec,error}=selected(params);
     if(!spec&&!error&&Object.hasOwn(names,params.get('intervention'))) {
@@ -380,22 +386,27 @@ window.ModelWorkspace = (() => {
     const p=player(row.id), label=history.players[row.id].name;
     return p?.uuid===row.uuid?goLink(label,'players',{id:row.id}):label;
   }
-  const replayLabels=['B · fælles rolletildeling','B · uden fælles rolletildeling'];
-  function replayProvenance(source) {
+  function comparisonLabels(data) {
+    return data.analysis?['B · styrke 0,50','B · styrke '+strengthLabel(data.analysis.configuration.strength)]:
+      ['B · fælles rolletildeling','B · uden fælles rolletildeling'];
+  }
+  const strengthLabel=value=>value.toLocaleString('da-DK',{minimumFractionDigits:2,maximumFractionDigits:16});
+  function replayProvenance(source,labels) {
     const receipt=source.receipt;
+    const arms=source.candidate_receipt?[receipt.arms.reference,source.candidate_receipt]:
+      [receipt.arms.reference,receipt.arms['no-joint-roles']];
     return details('GW'+source.gw+' · '+short(receipt.id),readout([
       ['Reference-kernel',el('code',receipt.runtime.model)],['Oktober-runtime',el('code',receipt.runtime.commit)],
       ['Fælles input',el('code',source.inputs)],['Fælles kohorte',el('code',source.cohort)],
       ['Forecast-cutoff',date(source.cutoff)],['Udfaldsrevision',el('code',source.label_revision)]]),
-    table(['Model','Konfiguration','Forecast','400 træk pr. spiller–kamp'],Object.values(receipt.arms).sort((a,b)=>
-      Number(b.configuration.joint_role_assignment)-Number(a.configuration.joint_role_assignment)).map((arm,i)=>[
-      replayLabels[i],el('code',arm.configuration_sha256),el('code',arm.forecast_sha256),el('code',arm.scenario_sha256)]),
+    table(['Model','Konfiguration','Forecast','400 træk pr. spiller–kamp'],arms.map((arm,i)=>[
+      labels[i],el('code',arm.configuration_sha256),el('code',arm.forecast_sha256),el('code',arm.scenario_sha256)]),
     'Genberegningens checksums'));
   }
   function historicalView(data) {
     const paired=data.class==='retrospective_replay';
     return details(paired?'Genberegninger, endelige udfald og scorerversion':'Originale prognoser, endelige udfald og scorerversion',
-      paired?add(el('div'),...data.sources.map(replayProvenance)):
+      paired?add(el('div'),...data.sources.map(s=>replayProvenance(s,comparisonLabels(data)))):
         table(['GW','Forecast-cutoff','Deadline','Prognose'],data.sources.map(source=>[
           source.gw,date(source.cutoff),date(source.deadline),link(short(source.forecast),repository+'/tree/'+source.commit+'/app/mm-preview/current')]),'Originale prognoseversioner'),
       readout([['Udfald hentet',date(data.label_observed_at)],['Udfaldsrevision',el('code',data.label_revision)],
@@ -439,20 +450,87 @@ window.ModelWorkspace = (() => {
     return details('Importér lokalt reproduceret replay',el('p',
       'Vælg en lokal signeret gentagelse af de publicerede GW6–8-kørsler. Browseren afstemmer udfald og scorerækker til den publicerede kvittering.'),files);
   }
+  function validateRoleScores(data,published) {
+    const request=data.analysis, config=request?.configuration;
+    const strength=config?.strength;
+    const checksum=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+    const fields=['schema','class','split','season','review','report_sha256','label_revision','label_observed_at',
+      'evaluator','log_loss_epsilon','roundoff_tolerance','row_fields','targets','metrics'];
+    const originIds=new Set(request?.origins?.map(s=>s.id));
+    const available=published.sources.filter(source=>originIds.has(source.origin));
+    const expectedOrigins=available.map(s=>({gw:s.gw,id:s.origin}));
+    if(fields.some(key=>!same(data[key],published[key]))||request?.schema!=='fpl.model-lab.role-strength-request/1.0'||
+      !Number.isFinite(strength)||strength<0||strength>1||config.joint_role_assignment!==true||
+      config.operator!==published.analysis.configuration.operator||!available.length||!same(request.origins,expectedOrigins)||
+      !Array.isArray(data.sources)||data.sources.length!==available.length)
+      throw new Error('Rollekørslen bruger et andet inputsæt, en anden scorer eller en ukendt operator.');
+    const originIndex=published.row_fields.indexOf('origin');
+    const reference=published.rows.filter(row=>originIds.has(row[originIndex]));
+    const goodNumber=(got,want)=>Number.isFinite(got)&&Math.abs(got-want)<=1e-12+Math.abs(want)*1e-14;
+    const compatible=(prediction,prior)=>{
+      if(prior===null) return prediction===null;
+      if(!prediction||!same(Object.keys(prediction).sort(),Object.keys(data.targets).sort())) return false;
+      return Object.entries(data.targets).every(([target,descriptor])=>{
+        const row=prediction[target];
+        if(!row||row.y!==prior[target].y||!Number.isFinite(row.p)) return false;
+        const {p,y}=row, residual=p-y, epsilon=data.log_loss_epsilon;
+        if(descriptor.kind==='binary') {
+          const q=Math.min(1-epsilon,Math.max(epsilon,p));
+          return p>=0&&p<=1&&row.bin===Math.min(9,Math.floor(p*10))&&goodNumber(row.brier,residual**2)&&
+            goodNumber(row.log_loss,-(y*Math.log(q)+(1-y)*Math.log1p(-q)));
+        }
+        return (target!=='minutes'||p>=0&&p<=90)&&goodNumber(row.mae,Math.abs(residual))&&
+          goodNumber(row.bias,residual)&&goodNumber(row.mse,residual**2);
+      });
+    };
+    if(available.some(({candidate_receipt:anchor,...base},i)=>{
+      const {candidate_receipt:receipt,...provided}=data.sources[i]||{};
+      return !same(provided,base)||!receipt||receipt.schema!=='fpl.model-lab.role-strength-replay/1.0'||
+        !same(receipt.request,request)||!same(receipt.configuration,config)||!same(receipt.runtime,anchor.runtime)||
+        !same(receipt.origin,anchor.origin)||!same(receipt.keeper_sources,anchor.keeper_sources)||
+        !same(receipt.rng,anchor.rng)||receipt.draws!==anchor.draws||receipt.reference_replay!==base.receipt.id||
+        !['id','forecast_sha256','audit_sha256','scenario_sha256','configuration_sha256'].every(key=>checksum(receipt[key]))||
+        (strength===.5&&receipt.forecast_sha256!==base.forecast);
+    })||!Array.isArray(data.rows)||reference.length!==data.rows.length||
+      data.rows.some((row,i)=>!Array.isArray(row)||row.length!==published.row_fields.length||
+        !same(row.slice(0,-1),reference[i].slice(0,-1))||!compatible(row.at(-1),reference[i].at(-2)))||
+      data.scored!==available.reduce((total,row)=>total+row.matched,0))
+      throw new Error('Kandidaten afviger fra det verificerede referencegrundlag eller de scorede udfald.');
+    return {...published,...data,players:published.players};
+  }
+  function roleImport(out,published) {
+    const files=signedFiles(data=>{
+      const checked=validateRoleScores(data,published);
+      if(!out.isConnected) return;
+      signedRoleScores=checked;
+      const url=new URL(location.href);
+      url.searchParams.set('dataset','role-local');
+      for(const field of ['from','to','historical_origin','role']) url.searchParams.delete(field);
+      navigate(url.href);
+    },8_000_000);
+    return details('Importér signeret rollekørsel',el('p',
+      'Browseren verificerer signaturen med din valgte nøgle og kontrollerer operatorversion, frosne referenceværdier, udfald og scoreregler.'),files);
+  }
   async function evaluation(out,params) {
     out.append(heading('Historisk evaluering','Prognoser og verificerede genberegninger målt mod endelige FPL-udfald.',goLink('Model Workspace','workspace',{},'button')));
     if(!archive.workspace) {out.append(notice('Historiske scores er utilgængelige i denne publicering.'));return;}
     const current=params.get('dataset');
     const canReplay=Boolean(archive.workspace.replay);
-    const dataset=current==='local'&&signedHistory?'local':canReplay&&['replay','local'].includes(current)?'replay':'original';
+    const hasRole=Boolean(archive.builder?.role_scores);
+    const dataset=current==='role-local'&&signedRoleScores?'role-local':hasRole&&['role','role-local'].includes(current)?'role':
+      current==='local'&&signedHistory?'local':canReplay&&['replay','local'].includes(current)?'replay':'original';
     const [data,coverage]=await Promise.all([
-      dataset==='local'?signedHistory:part(dataset==='replay'?archive.workspace.replay:archive.workspace.history),
+      dataset==='role-local'?signedRoleScores:dataset==='local'?signedHistory:part(
+        dataset==='role'?archive.builder.role_scores:dataset==='replay'?archive.workspace.replay:archive.workspace.history),
       archive.workspace.coverage?part(archive.workspace.coverage):null]);
     if(!out.isConnected) return;
     const paired=data.class==='retrospective_replay';
+    const labels=comparisonLabels(data);
     if(canReplay) {
       const list=[['original','Originale prognoser · GW8–11'],['replay','Retrospektiv sammenligning · GW6–8']];
       if(signedHistory) list.push(['local','Lokalt importeret gentagelse']);
+      if(hasRole) list.push(['role','MM-rolletildeling · styrke 0,50 og 0,75 · GW6–8']);
+      if(signedRoleScores) list.push(['role-local','Lokal MM-rolletildeling · styrke '+strengthLabel(signedRoleScores.analysis.configuration.strength)]);
       const select=options(list,dataset);
       select.addEventListener('change',()=>{
         const url=new URL(location.href);url.searchParams.set('dataset',select.value);
@@ -461,7 +539,9 @@ window.ModelWorkspace = (() => {
       });
       out.append(panel('Datagrundlag',add(el('div',undefined,'workbench'),labelInput('Prognoseserie',select)),
         el('p',paired?'Retrospektiv udviklingsdiagnostik · Fælles input og udfald · Origin-GW (lead 0)':'Originale før-deadline-prognoser · Origin-GW (lead 0)'),
-        dataset==='local'?el('p','Signaturen og de publicerede replaykvitteringer er afstemt i denne fane.'):null));
+        dataset==='local'?el('p','Signaturen og de publicerede replaykvitteringer er afstemt i denne fane.'):null,
+        dataset==='role-local'?el('p','Lokal genberegning · Signatur, fælles reference og scorerækker verificeret i denne fane.'):null,
+        data.analysis?goLink('Åbn styrkeparameteren i Mathematical Builder','builder',{slot:'role'}):null));
     }
     const rows=data.rows.map(values=>Object.fromEntries(data.row_fields.map((key,i)=>[key,values[i]])));
     const gws=data.sources.map(row=>row.gw), gwOptions=gws.map(gw=>[gw,'GW'+gw]);
@@ -516,7 +596,7 @@ window.ModelWorkspace = (() => {
         if(value!==null) cell.dataset.value=value;
         return cell;
       };
-      const metrics=paired?table(['Score',...replayLabels,'Forskel'],keys.map(key=>{
+      const metrics=paired?table(['Score',...labels,'Forskel'],keys.map(key=>{
         const ref=scoreMean(scores,key),run=scoreMean(working,key);
         return [data.metrics[key],metricCell(key,'reference',ref),metricCell(key,'working',run),metricCell(key,'delta',finiteDelta(ref,run))];
       }),'Parrede historiske scores'):add(el('div',undefined,'kpis'),...keys.map(key=>scoreCard(data.metrics[key],scoreMean(scores,key),key)));
@@ -530,7 +610,7 @@ window.ModelWorkspace = (() => {
         const last=gws.filter(gw=>gw>=from&&gw<=to);
         const byWeek=(key)=>last.map(gw=>scoreMean(compatible.filter(r=>r.gw===gw).map(r=>r[key][target]),metric));
         const curves=series(byWeek('values'),paired?byWeek('working'):null);
-        if(paired) curves.forEach((row,i)=>{row.name=replayLabels[i];});
+        if(paired) curves.forEach((row,i)=>{row.name=labels[i];});
         chart.append(P.line(data.metrics[metric]+' pr. GW',curves,last.map(gw=>'GW'+gw),
           'Gennemsnit på de samme spiller–kamp-rækker pr. GW.','GW','Score'));
         if(info.kind==='binary') {
@@ -574,6 +654,10 @@ window.ModelWorkspace = (() => {
       add(el('div',undefined,'panel workspace-results'),title,targetLink,stats,availability,chart,ledger,historicalView(data)));
     if(coverage) out.append(coveragePanel(coverage));
     if(dataset==='replay') out.append(panel('Lokal reproduktion',historicalImport(out,data)));
+    if(data.analysis) {
+      const published=dataset==='role'?data:await part(archive.builder.role_scores);
+      if(out.isConnected) out.append(panel('Lokal MM-genberegning',roleImport(out,published)));
+    }
     if(controls.target.options.length) update();
   }
   async function playerPanel(p,weeks,params) {
@@ -611,5 +695,6 @@ window.ModelWorkspace = (() => {
     const kind={'pm.mm.start_minutes_mean':'mm','pm.appearance_pts':'pm','ts.weights_v41':'ts'}[id];
     return kind?goLink('Åbn godkendt ændring i Model Workspace','workspace',{intervention:kind},'button'):null;
   }
-  return {carry,showContext,view,evaluation,playerPanel,matchPanel,tracePanel,interventionLink};
+  return {carry,showContext,view,evaluation,playerPanel,matchPanel,tracePanel,interventionLink,
+    signedFiles,same,download,planPanel};
 })();

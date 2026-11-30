@@ -126,8 +126,8 @@ def verify_live(asset_root, receipt_path, attempts=14):
         sleep(5)
     else:
         raise ValueError('Pages has not served the tested Model Lab manifest')
-    wanted = [name for name in assets if name.startswith('archive/workspace/') or
-              name.endswith(('index.html','lab.js','lab.css','plots.js','workspace.js','library.json','archive/index.json'))]
+    wanted = [name for name in assets if name.startswith(('archive/workspace/','archive/builder/')) or name.endswith((
+        'index.html','lab.js','lab.css','plots.js','workspace.js','builder_math.js','builder.js','library.json','archive/index.json'))]
     with ThreadPoolExecutor(max_workers=6) as pool:
         for name,value in zip(wanted,pool.map(lambda name:get('model-lab/'+name),wanted),strict=True):
             require(hash_bytes(value)==assets[name],'Served Model Lab asset differs: '+name)

@@ -189,10 +189,20 @@ def shared_sources(runtime, origin):
     return {p.relative_to(source).as_posix():file_sha(p) for p in paths}
 
 
-def replay(runtime, capsules, destination, weeks):
-    identity = verify_runtime(runtime)
+def run_arm(runtime, origin, output, arm, *, strength=None):
     env = worker_env('mm_pm')
     env['PYTHONPATH'] = os.pathsep.join(map(str,(ROOT,runtime/'src',runtime/'scripts',runtime/'analysis')))
+    argv = [sys.executable,'-m','model_lab.engine.historical_worker','--inputs',str(origin.inputs),
+            '--source',str(origin.source),'--arm',arm,'--out',str(output)]
+    if strength is not None:
+        argv.extend(('--strength',str(strength)))
+    start = monotonic()
+    subprocess.run(argv,cwd=runtime,env=env,check=True,timeout=420)
+    return round(monotonic()-start,3)
+
+
+def replay(runtime, capsules, destination, weeks):
+    identity = verify_runtime(runtime)
     destination.mkdir(parents=True,exist_ok=True)
     for gw in weeks:
         origin = Origin.recover(runtime,capsules,gw)
@@ -204,11 +214,7 @@ def replay(runtime, capsules, destination, weeks):
             arms, seconds = {},{}
             for arm in ARMS:
                 arm_path = stage/arm
-                start = monotonic()
-                subprocess.run([sys.executable,'-m','model_lab.engine.historical_worker','--inputs',str(origin.inputs),
-                                '--source',str(origin.source),'--arm',arm,'--out',str(arm_path)],
-                               cwd=runtime,env=env,check=True,timeout=420)
-                seconds[arm] = round(monotonic()-start,3)
+                seconds[arm] = run_arm(runtime,origin,arm_path,arm)
                 forecast = check_result(origin,arm_path,arm)
                 configuration = {'joint_role_assignment':arm=='reference','strength':.5 if arm=='reference' else None}
                 arms[arm] = {'configuration':configuration,'configuration_sha256':digest(configuration),

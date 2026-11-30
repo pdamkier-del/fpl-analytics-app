@@ -10,7 +10,7 @@ from math import fsum, isfinite
 from pathlib import Path
 from zipfile import ZipFile
 
-from model_lab.engine.archive import Original, RuntimePaths, file_sha, read
+from model_lab.engine.archive import LAB, Original, RuntimePaths, file_sha, read
 from model_lab.engine.contracts import DRAWS, require, timestamp, validate_vector
 from model_lab.pm.archive_input import PRIVATE_TEXT, check_json, verify
 
@@ -264,7 +264,55 @@ def workspace_assets(out, assets, forecast, models, runs, history, replay=None):
     return result
 
 
-def export(paths, inputs, library, out, *, runs=None, history_path=None, replay=None):
+def builder_assets(out, assets, paths, workspace, folder, historical, replay):
+    from model_lab.engine.builder import INDEX, RESULT, REQUEST, builder_runtime
+    from model_lab.engine.contracts import digest
+    from model_lab.engine.operators import MATCH, WEEK
+    from model_lab.engine.weight_expression import blend, compile_weights, power
+    from model_lab.engine.workspace import runtime_key
+    from model_lab.site.historical_scores import ROLE_SCHEMA
+
+    require(workspace and replay and folder and historical,'Builder requires the established Workspace and Historical Engine')
+    index = read(folder/'index.json')
+    common = runtime_key(paths,workspace['reference'])
+    require(index['schema']==INDEX and index['reference']==workspace['reference'] and
+            index['workspace_runtime']==common and index['runtime']==builder_runtime(common),
+            'Builder export uses another reference or execution runtime')
+    baseline = read(folder/'reference.json')
+    for label, fn in (('reference',power(.6)),('v41',power(.9)),('blend',blend())):
+        run = read(folder/f'{label}.json')
+        compiled = compile_weights(fn)
+        relative = f'builder/{label}.json'
+        require(index['examples'][label]=={'path':relative,'id':run['id']} and run['schema']==RESULT and
+                run['request']['schema']==REQUEST and run['request']['reference']==index['reference']['id'] and
+                run['request']['origin']==index['reference']['origin'] and run['runtime']==index['runtime'] and
+                run['id']==digest({k:v for k,v in run.items() if k!='id'}) and run['function_id']==compiled['sha256'] and
+                run['plan']['weights']==list(compiled['weights']) and run['shortlist']==baseline['shortlist'] and
+                all(run['artifacts'][op]==baseline['artifacts'][op] for op in (MATCH,WEEK)) and
+                run['plan']['forecast']==baseline['plan']['forecast'] and run['plan']['manager']==baseline['plan']['manager'],
+                'Builder run or fixed upstream evidence differs from the index')
+        save(out,relative,run,assets)
+    old, candidate = read(replay/'scores.json'), read(historical)
+    require(candidate['schema']==ROLE_SCHEMA and candidate['analysis']['configuration']['strength']==.75 and
+            all(candidate[k]==old[k] for k in ('targets','evaluator','season','review','label_revision','players','row_fields')) and
+            [row[:-1] for row in candidate['rows']]==[row[:-1] for row in old['rows']] and
+            [{k:v for k,v in s.items() if k!='candidate_receipt'} for s in candidate['sources']]==old['sources'],
+            'Role-strength scores use another reference, cohort or evaluator')
+    require(all(s['candidate_receipt']['runtime']['adapter_sha256']==file_sha(LAB/'engine/historical_worker.py')
+                for s in candidate['sources']), 'Role-strength scores use another adapter revision')
+    graph = index['graph']
+    # Port names are public contract metadata. Keep them as values so the
+    # shared archive guard continues to reject private manager_state objects.
+    public_graph = {'ports':list(graph['ports'].items()),'external':graph['external'],
+                    'stages':{name:{'operator':stage['operator'],'inputs':list(stage['inputs'].items())}
+                              for name,stage in graph['stages'].items()}}
+    save(out,'builder/index.json',{**index,'graph':public_graph},assets)
+    save(out,'builder/role-scores.json',candidate,assets)
+    return {'index':'builder/index.json','role_scores':'builder/role-scores.json',
+            'workspace_runtime':index['workspace_runtime']}
+
+
+def export(paths, inputs, library, out, *, runs=None, history_path=None, replay=None, builder=None, role_scores=None):
     archive = Original(paths)
     forecast = archive.forecast
     archive.validate_weekly(forecast)
@@ -418,6 +466,9 @@ def export(paths, inputs, library, out, *, runs=None, history_path=None, replay=
     }
     if workspace:
         public['workspace'] = workspace
+    if builder or role_scores:
+        public['builder'] = builder_assets(out,files,paths,workspace,builder,role_scores,replay)
+        public['assets'] = files.copy()
     save(out,'index.json',public,files)
     return coverage
 
@@ -429,9 +480,12 @@ def main():
     parser.add_argument('--runs',type=Path)
     parser.add_argument('--history',type=Path)
     parser.add_argument('--historical-replay',type=Path)
+    parser.add_argument('--builder',type=Path)
+    parser.add_argument('--role-scores',type=Path)
     options = parser.parse_args()
     result = export(RuntimePaths.from_document(read(options.paths)),options.inputs,read(options.library),options.out,
-                    runs=options.runs,history_path=options.history,replay=options.historical_replay)
+                    runs=options.runs,history_path=options.history,replay=options.historical_replay,
+                    builder=options.builder,role_scores=options.role_scores)
     print(json.dumps(result,sort_keys=True))
 
 
