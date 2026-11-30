@@ -13,30 +13,7 @@
           "ref": "player_uuid"
         },
         {
-          "id": "fpl_element",
-          "meaning": "Sæsonens FPL-id",
-          "unit": "id",
-          "origin": "observed",
-          "time": "piecewise",
-          "status": "source_verified",
-          "direct_dependencies": [
-            {
-              "id": "source.bootstrap",
-              "layer": "source_receipt"
-            }
-          ],
-          "entity": "player",
-          "mathematical_type": "identifier",
-          "information_set": "same_origin",
-          "source": {
-            "file": "scripts/build_current_b_inputs.py",
-            "symbol": "build",
-            "lines": [
-              85,
-              216
-            ]
-          },
-          "latex": null
+          "ref": "fpl_element"
         },
         {
           "ref": "season"
@@ -3000,7 +2977,8 @@
               207
             ]
           },
-          "note": "Målmænds q er afledt af deres fælles minut-PMF og startermarginal. Reservevægt er en anden størrelse."
+          "note": "Målmænds q er afledt af deres fælles minut-PMF og startermarginal. Reservevægt er en anden størrelse.",
+          "distribution_family": "conditional_cameo_given_bench"
         },
         {
           "id": "physical.s",
@@ -3135,7 +3113,7 @@
         {
           "id": "xmins",
           "meaning": "Forventet minutmasse",
-          "unit": "min",
+          "unit": "expected_physical_minute",
           "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
@@ -3156,7 +3134,8 @@
               123,
               207
             ]
-          }
+          },
+          "note": "Forventning under den endelige fysiske B-minut-PMF, pr. kamp og spiller."
         },
         {
           "id": "p_play",
@@ -3250,7 +3229,7 @@
         {
           "id": "base_logit",
           "meaning": "Logit af frossen v2-start med numerisk afskæring",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "logit",
           "status": "source_verified",
@@ -3272,12 +3251,13 @@
               88,
               330
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_fit_fast",
           "meaning": "Sum af rolle-q gange klippet rollekapacitet",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "probability",
           "status": "source_verified",
@@ -3311,12 +3291,13 @@
               66,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_h_fast",
           "meaning": "Rolle-q-vægtet hierarki",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "probability",
           "status": "source_verified",
@@ -3350,12 +3331,13 @@
               66,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_qmax_fast",
           "meaning": "Største taktiske rolleandel",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "probability",
           "status": "source_verified",
@@ -3389,12 +3371,13 @@
               66,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_evidence_fast",
           "meaning": "Log-transformeret vægtet rolleevidens",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "score",
           "status": "source_verified",
@@ -3428,12 +3411,13 @@
               66,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_fit_slow",
           "meaning": "Sum af rolle-q gange klippet rollekapacitet",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "probability",
           "status": "source_verified",
@@ -3471,12 +3455,13 @@
               66,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_h_slow",
           "meaning": "Rolle-q-vægtet hierarki",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "probability",
           "status": "source_verified",
@@ -3514,12 +3499,13 @@
               66,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_qmax_slow",
           "meaning": "Største taktiske rolleandel",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "probability",
           "status": "source_verified",
@@ -3557,12 +3543,13 @@
               66,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_evidence_slow",
           "meaning": "Log-transformeret vægtet rolleevidens",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "score",
           "status": "source_verified",
@@ -3596,12 +3583,13 @@
               66,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "role_started_last_gw",
           "meaning": "Startindikator i klubbens seneste kendte kamp",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "bool",
           "status": "source_verified",
@@ -3635,7 +3623,8 @@
               172
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "upstream.expected_role",
@@ -5186,7 +5175,7 @@
         {
           "id": "xi_selected_map",
           "meaning": "Indikator for valgt i den bedst scorede upstream XI",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "bool",
           "status": "source_verified",
@@ -5228,12 +5217,13 @@
               170
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "xi_assignment_score",
           "meaning": "Score for spillerens valgte upstream rolle",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "score",
           "status": "source_verified",
@@ -5275,12 +5265,13 @@
               170
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "xi_q_role",
           "meaning": "Taktisk q for spillerens valgte upstream rolle",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "probability",
           "status": "source_verified",
@@ -5326,12 +5317,13 @@
               170
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "xi_hierarchy",
           "meaning": "H for spillerens valgte upstream rolle",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "probability",
           "status": "source_verified",
@@ -5373,12 +5365,13 @@
               170
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "xi_score_margin",
           "meaning": "Forskel mellem spillerens tildelte score og bedste anden kvalificerede spiller i samme rolle",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "score",
           "status": "source_verified",
@@ -5420,12 +5413,13 @@
               170
             ]
           },
-          "latex": "S(i,r)-\\max_{j\\ne i,\\ q_{jr}\\ge.005}S(j,r)"
+          "latex": "S(i,r)-\\max_{j\\ne i,\\ q_{jr}\\ge.005}S(j,r)",
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "xi_role_competitors",
           "meaning": "Antal andre kvalificerede upstream spillere ved spillerens valgte rolle",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "count",
           "status": "source_verified",
@@ -5467,12 +5461,13 @@
               170
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated_pending"
         },
         {
           "id": "xi_formation_score_gap",
           "meaning": "Scoreforskel mellem bedste og næstbedste upstream formation",
-          "origin": "derived_or_estimated_pending",
+          "origin": "derived",
           "time": "dynamic",
           "unit": "score",
           "status": "source_verified",
@@ -5514,7 +5509,8 @@
               170
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated_pending"
         }
       ]
     },
@@ -5528,7 +5524,7 @@
           "id": "gk.prior",
           "meaning": "180-day weighted population starter-duration PMF",
           "unit": "distribution",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "\\pi_m=\\sum_j w_j\\mathbf{1}\\{m_j=m\\}/\\sum_j w_j,\\quad w_j=2^{-\\Delta t_j/180\\mathrm{d}}",
@@ -5569,13 +5565,14 @@
               33,
               52
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.personal_counts",
           "meaning": "Weighted player-club starter-duration counts",
           "unit": "weighted counts",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "n_m=\\sum_{j\\in(player,club)} w_j\\mathbf1\\{M_j=m\\}",
@@ -5616,7 +5613,8 @@
               33,
               52
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "ref": "gk.start_pmf"
@@ -5625,7 +5623,7 @@
           "id": "gk.start_weights",
           "meaning": "Capped exclusive starter weights",
           "unit": "probability vector",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -5662,13 +5660,14 @@
               148
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.missing",
           "meaning": "Unlisted start mass",
           "unit": "probability",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "(1-\\sum_{i\\mathrm{\\ listed}}p_i)_+",
@@ -5689,13 +5688,14 @@
               76,
               148
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.reserve_weight",
           "meaning": "max(B cameo q, B p_start) for viable keeper; selection weight not cameo probability",
           "unit": "weight",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "w_i=\\max(p_{B,i},q_{B,i})\\quad\\text{for viable keepers}",
@@ -5724,13 +5724,14 @@
               76,
               148
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.minute_pmf",
           "meaning": "Unconditional PMF from starter and replacement process",
           "unit": "distribution",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "P(M_i=m)=p_iK_i(m)+\\sum_{j\\ne i}p_j K_j(90-m)\\,w_i/\\sum_{k\\ne j} w_k \\quad(0<m<90)",
@@ -5763,7 +5764,8 @@
               55,
               73
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         }
       ]
     },
@@ -5777,7 +5779,7 @@
           "id": "gk.known_candidates",
           "meaning": "Recent confirmed squads and prior 90-day starters",
           "unit": "set",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -5802,13 +5804,14 @@
               124
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.available_known",
           "meaning": "Known candidates not excluded by cap",
           "unit": "set",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -5833,13 +5836,14 @@
               124
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.global_rate",
           "meaning": "(outside starts + 0.5)/(contexts+1)",
           "unit": "probability",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "(n_{\\rm novel}+.5)/(n+1)",
@@ -5868,13 +5872,14 @@
               63,
               97
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.alpha",
           "meaning": "sole outsider starts + 5*global_rate",
           "unit": "weight",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "n_{solo,novel}+5r_{global}",
@@ -5899,13 +5904,14 @@
               63,
               97
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.beta",
           "meaning": "sole non-outsider starts + 5*(1-global_rate)",
           "unit": "weight",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "n_{solo}-n_{solo,novel}+5(1-r_{global})",
@@ -5930,13 +5936,14 @@
               63,
               97
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.risk",
           "meaning": "alpha/(alpha+beta)",
           "unit": "probability",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "\\alpha/(\\alpha+\\beta)",
@@ -5961,13 +5968,14 @@
               63,
               97
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "gk.other_risk_credible90",
           "meaning": "Beta 5% and 95% quantiles",
           "unit": "interval",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "(F^{-1}_{\\mathrm{Beta}(\\alpha,\\beta)}(.05),F^{-1}_{\\mathrm{Beta}(\\alpha,\\beta)}(.95))",
@@ -5992,7 +6000,8 @@
               63,
               97
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         }
       ]
     },
@@ -6006,7 +6015,7 @@
           "id": "tactical.q",
           "meaning": "Smoothed role-minute shares (not cameo q)",
           "unit": "distribution",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -6039,13 +6048,15 @@
               63
             ]
           },
-          "latex": "q_r=(m_r+.05)/\\sum_{k\\in R}(m_k+.05)"
+          "latex": "q_r=(m_r+.05)/\\sum_{k\\in R}(m_k+.05)",
+          "previous_origin": "derived_or_estimated",
+          "distribution_family": "frozen_tactical_role_share"
         },
         {
           "id": "tactical.H",
           "meaning": "Role-specific hierarchy from weighted starts and capacity",
           "unit": "vector",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -6074,13 +6085,14 @@
               63
             ]
           },
-          "latex": "H_r=\\min(.995,K_r(N_{i,r}+.1)/(N_r+.1\\max(1,n_r)))\\quad(N_{i,r}>0)"
+          "latex": "H_r=\\min(.995,K_r(N_{i,r}+.1)/(N_r+.1\\max(1,n_r)))\\quad(N_{i,r}>0)",
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "tactical.capacity",
           "meaning": "Weighted observed role starts / game weight",
           "unit": "count",
-          "origin": "derived_or_estimated",
+          "origin": "estimated",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -6105,13 +6117,14 @@
               63
             ]
           },
-          "latex": "K_r=\\sum_j w^H_jN_{j,r}/\\sum_j w^H_j"
+          "latex": "K_r=\\sum_j w^H_jN_{j,r}/\\sum_j w^H_j",
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "tactical.evidence",
           "meaning": "Sum weighted role-minute mass",
           "unit": "weight",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -6136,13 +6149,14 @@
               63
             ]
           },
-          "latex": "\\sum_j w^q_j\\min(1.35,\\max(0,M_j)/90)"
+          "latex": "\\sum_j w^q_j\\min(1.35,\\max(0,M_j)/90)",
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "tactical.disagreement_share",
           "meaning": "Weighted disagreement / appearance evidence",
           "unit": "fraction",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -6171,13 +6185,14 @@
               63
             ]
           },
-          "latex": "\\sum_j w^q_j I_j/\\sum_j w^q_j"
+          "latex": "\\sum_j w^q_j I_j/\\sum_j w^q_j",
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "tactical.compatibility",
           "meaning": "0.02+0.78*q_exact+0.20*q_family",
           "unit": "scalar",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "latex": ".02+.78q_{exact}+.20q_{family}",
@@ -6198,13 +6213,14 @@
               132,
               143
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "tactical.reference",
           "meaning": "1/max(10, roster size)",
           "unit": "scalar",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "1/\\max(10,\\lvert R\\rvert)",
@@ -6233,13 +6249,14 @@
               132,
               143
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "tactical.score",
           "meaning": "log(compatibility)+importance*log((.05+H)/(.05+reference))",
           "unit": "scalar",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "latex": "\\log(c)+I\\log((.05+H)/(.05+r))",
@@ -6272,13 +6289,14 @@
               132,
               143
             ]
-          }
+          },
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "tactical.assignment",
           "meaning": "Entropy transport assignment matrix",
           "unit": "matrix",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -6311,13 +6329,14 @@
               143
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated"
         },
         {
           "id": "tactical.lineup_weight",
           "meaning": "Birkhoff-decomposed formation mixture weight",
           "unit": "probability",
-          "origin": "derived_or_estimated",
+          "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
           "note": "definition inspected; field dependencies pending",
@@ -6342,7 +6361,8 @@
               143
             ]
           },
-          "latex": null
+          "latex": null,
+          "previous_origin": "derived_or_estimated"
         }
       ]
     },
@@ -7876,7 +7896,7 @@
         {
           "id": "physical.shared_minutes",
           "meaning": "MM-tidslinjens minuttal i PM’s fælles simulationsindeks",
-          "unit": "joint sample",
+          "unit": "physical_minute",
           "origin": "derived",
           "time": "dynamic",
           "status": "source_verified",
@@ -7901,7 +7921,8 @@
               44
             ]
           },
-          "latex": null
+          "latex": null,
+          "note": "Den normaliserede [0,90]-fysiske klokke pr. kamp og draw."
         }
       ]
     },

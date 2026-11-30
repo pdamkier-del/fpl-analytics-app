@@ -1,5 +1,7 @@
 # MM, PM og TS i Model Lab
 
+Fase 1C introducerer en isoleret, eksekverbar offline sti for det originale GW13–18-arkiv og syntetisk manager-state. Reproduktionskommandoer og godkendelsesgrænser står i auditten. [Fase 1C](PHASE_1_AUDIT.md#fase-1c--matematisk-kontrol-og-isoleret-eksekvering)
+
 Biblioteket beskriver den aktive B-minut- og pointkæde ved `161b67b6fb8786a38e78c245b92a03ad841575d8`. Versionsstyrede definitioner, direkte afhængigheder, tidslag, parametre og forskningsspørgsmål ligger i `mm/catalog.json`. `mm/operator.json` beskriver stadierne og den frosne kontrakt. Værktøjet afleder indirekte input, kildefunktionsindeks og en offentlig biblioteksvisning fra de samme poster. P, Q, S og C er kvalificeret pr. stadium. Taktisk rolle-q og målmandsreservevægt har egne identiteter.
 
 Arbejdet beskriver den frosne matematik, afgrænser dens datakilder og tester en offline Python-adapter. Genberegningen bruger offentlig historik og de ægte mellemprodukter fra v2, PR4 og PR8, genestimerer PR9 og anvender den oprindelige taktiske, fysiske og fælles MM/PM-vej. Den mulige oversættelse fra regulært kampur til FPL-minutter og providerens generiske tackle-alias er eksplicit ukendte. Kataloget klassificerer funktionelle relationer. Det indfører ingen ny antagelse om statistisk uafhængighed.

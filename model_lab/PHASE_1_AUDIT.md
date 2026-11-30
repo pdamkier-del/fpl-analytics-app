@@ -1,5 +1,7 @@
 # FPL Model Lab · Godkendelsesaudit af fase 1
 
+Fase 1C’s afgørelse står i rapportens sidste afsnit. Nedenstående oprindelige audit beskriver udgangspunktet for draft PR #80. [Samtlige kontroller i fase 1C](PHASE_1C_AUDIT.json)
+
 30. november 2026. Auditeret revision `faabfefcea9fd4b32fd3cb68d650f49e607327e2` fra draft PR #79. Numeriske referencer er MM/PM `161b67b6fb8786a38e78c245b92a03ad841575d8` og B-manager `5984798ac567340f9693c489c24b08f7f0e7d26a`.
 
 ## Afgørelse
@@ -129,3 +131,70 @@ python -m model_lab.audit_phase1 archive --release "$LAB_TMP/release" --inputs "
 ```
 
 De numeriske archivegenskabelser kan køres med de eksisterende MM-, PM- og TS-kommandoer i runbooken. Auditens ændringer er afgrænset til rapport, maskinlæsbar evidens og kode til isolerede forsøg.
+
+## Fase 1C · Matematisk kontrol og isoleret eksekvering
+
+30. november 2026. Grundlaget er auditrevision `9e1c430344846fdedba6a8b5924ccdcbc83187e9` fra draft PR #80. **PASS for et afgrænset, offline Model Builder-forløb med tre faste trin** på det originale GW13–18-input og en syntetisk starttrup. **FAIL for fri eksekverbar komposition på tværs af kataloget**. Private live-kørsler og original TC-paritet er **BLOCKED**. Den maskinlæsbare rapport genklassificerer alle 41 kontroller, angiver deres evidens og knytter den semantiske status til hvert felt og hver kant. [Oprindelig auditrevision](https://github.com/pdamkier-del/fpl-analytics-app/pull/80) · [Maskinlæsbar rapport](PHASE_1C_AUDIT.json)
+
+### Katalog og matematisk dækning
+
+56 dokumenterede definitionsfejl er rettet. Tallet omfatter de to TS-aliaser `ts.id` og `ts.team`, som nu peger på `fpl_element` og `team_id`. De tre fejlklassificerede kanter er fjernet. Gennemgangen fjernede også én forkert antaget afhængighed for den generiske `virtual_team`-række og erstattede den redundante positionskant med den direkte officielle positionskode. Alle 67 blandede proveniensetiketter er normaliseret til én kategori, herunder særskilte kategorier for observation, afledning, estimat, simulation og beslutning. [Felt- og kantafgørelser](PHASE_1C_AUDIT.json) · [Katalogregler](catalog_contracts.py)
+
+De 568 tidligere uafgjorte definitioner og 2.187 kanter er gennemgået systematisk efter afstand til de eksekverbare porte og tilgængelig matematisk evidens. Af dem fik 19 definitioner og 98 kanter ny semantisk evidens. Den reviderede graf har 730 definitioner og 2.291 kanter. Samlet er 174 definitioner og 207 kanter semantisk verificeret, hvoraf 139 og 181 ligger i de nye portes afhængighedskæder. En struktur- eller kildekontrol giver ingen semantisk godkendelse. De 550 definitioner og 2.084 kanter uden selvstændigt bevis er `NOT TESTED`. De seks ukendte definitioner er `BLOCKED`. [Prøver og per-række optælling](phase1c_evidence.py) · [Evidensinventar](PHASE_1C_AUDIT.json)
+
+Prøverne genberegnede momenterne fra 4.044 fysiske minutfordelinger og de 4.044 tilsvarende empiriske PM-sammendrag. Kataloget skelner mellem det regulære simulerede ur, det officielle FPL-udfald og den upstream MM-eksponering, der indgår i ratemodellen. De fælles minuttræk anvender det fysiske ur. En verificeret oversættelse til det officielle minutlabel er `BLOCKED`. Rolleprøverne dækker cutoff, støtte for målmand og markspillere, rolleaksernes summer og 21 produkter, hvor den dimensionsløse rolleandel bevarer performancevariablens enhed. Den langsomme upstream rollefordeling, den endelige fælles rolle-/opstillingsfordeling og indskiftningssandsynligheden har separate identiteter og anvendelser. TS-scoreren blev kontrolleret ved udtømmende opstillings- og udskiftningskontrol på 400 draws og 110 kaptajn/vice-par. [Uafhængige feltprøver](phase1c_evidence.py) · [TS-scoreprøve](engine/scorer_probe.py)
+
+### Bindende porte og scenarieproveniens
+
+| Port | Kontrolleret form og identitet |
+| --- | --- |
+| `archive_forecast` | 674 spillere, seks GW og 400 aligned draws. Sæson, spiller-UUID, sæsonens FPL-ID, klub, position, pris, kamp og cutoff bindes til den originale udgivelse. |
+| `mm_timeline` | Heltal pr. draw og spiller for varighed, indgang og udgang. Frosne fysiske begrænsninger for målmænd, markspillere og udskiftninger håndhæves. |
+| `pm_events` | Fælles ordnet målhændelsesledger inden for kampuret og den samme klub-/spillerakse. Køres inde i den koblede MM/PM-worker. |
+| `fixture_samples` | 400 par af fysiske minutter og FPL-point pr. spiller i den verificerede kamp. Eksakt kampordinal, konfiguration og tidslinje-/hændelsesdigest. |
+| `weekly_samples` | Spiller/GW/400 med samme draw-orden og snapshotpriser. Den eksperimentelle overførsel understøtter én berørt kamp pr. spilleruge. |
+| `manager_state` | Syntetisk 15-spillertrup, købspriser og bank i £0,1m, heltals-FT og tidskontrakt `cutoff ≤ beslutning < deadline`. |
+| `recommendation` | Chipfri seks-GW-transfersti, beregnede hitpoint, bank, FT og lovlig nomineret opstilling efter første handling. Anbefalingen refererer input og starttilstand. |
+| `reference_receipt` | Replaykvittering for det frosne vindue, sammenlignet med de arkiverede kvitteringer. |
+
+Registeret binder de kompatible producent- og forbrugerversioner og afviser ukendte versioner og parametre før processtart. Referenceinput forankres i uafhængigt pinnede arkiv- og publiceringsdigests. Et nyt output autentificeres med HMAC af den dispatcher, der modtog det fra workeren. Type, cutoff, RNG-profil og upstream-artefakthashes følger samme kuvert. En genberegnet checksum på ændrede bytes giver derfor ingen adgang. HMAC-beviset gælder den lokale dispatchers levetid. Varig reproduktion bruger de arkiverede inputreferencer, versionsdigests og kørselsmanifestet. [Porte](engine/contracts.py) · [Operatorregister](engine/operators.py) · [Dispatcher](engine/dispatcher.py)
+
+Den interne analytiske kampport tolererer op til `1e-12` roundoff ved endepunkterne for minutter og deltagelsessandsynlighed. Den eksperimentelle ugeprojektion afgrænser sådan roundoff til de gyldige endepunkter, og større afvigelser afvises. Det arkiverede payload læses byteidentisk. [Domænekontrol](engine/archive.py) · [Ugeprojektion](engine/dispatcher.py)
+
+Den koblede referenceprofil bruger PCG64 med seed `93000000 + ordinal` og 400 draws i den originale sorterede kamporden. MM-tidslinjen og PM-hændelserne skiftes til at forbruge samme kamp-RNG i workeren. MM-kernens Sobol-ensemble er frosset til 128 tilstande og seed `20261024`. En uafhængig fremtidig RNG-profil kræver særskilt version, data og paritetstest. [Koblet worker](engine/worker.py) · [Frossen PM-kvittering](pm/replay-evidence.json)
+
+### Interventioner og procesisolation
+
+| Kontrol | Status | Observeret resultat |
+| --- | --- | --- |
+| C1 | PASS | `rho` 0,60 → 0,90 ændrede objektiv-/beamvægte og transfersti. Samme starttrup, forecast og draws. Shortlist fastholdt 0,60. |
+| C2 | PASS | Den lokale pointregel tilføjede ét point til 11.811 optrædener i 400 draws. Tidslinje-, målhændelses- og BPS/bonus-hashes matchede. |
+| C3a/C3b | PASS | Den tilberedte nominelle startvarighed for én markspiller blev sat til 44 fysiske minutter. 49 spilleres 400-pointvektorer ændredes. Et nyt verificeret ugentligt output blev ført til TS, som genberegnede samme transfersti og målfunktionsværdi for den syntetiske trup. |
+| C4a/C4b | PASS | Forkert enhed, form, brøkdelsminutter, manglende tidslinjespiller, ugyldig ordinal, fremtidige labels, ukendt operator, forkert version og ugyldig rho afvist. Selvforseglet forskydning af draws blev afvist for arkivinput og workeroutput. |
+| C5 | PASS | Gendannet fixture-output og hele TS v3-resultatet matchede artefakternes hashes i seriel og parallel kørsel. |
+| C6a/C6b | PASS | Fire samtidige workerprocesser med separate PID’er, afbrydelse, timeout og injiceret undtagelse efter binding af PM-alias. Efterfølgende kørsel gav referenceartefakter. Forælderens importsti og numeriske modulbindinger matchede før og efter. Den serielle TS-alias-genoprettelse blev også genkørt. |
+
+Den eksekverbare sti er `b.mm-pm.fixture@1.0.0` → `b.pm.weekly@1.0.0` → `b.ts.plan@1.0.0`. Hver numerisk kørsel ejer sin proces. De historiske lavniveauadaptere er fortsat tilgængelige som frosne referenceværktøjer med den oprindelige dokumenterede procesgrænse. En fremtidig Builder benytter dispatcheren som adgang til numerisk eksekvering. [Interventionstest](test_phase1c.py) · [Sammenligning af replays](engine/reference.py)
+
+### Register og referencevalidering
+
+Verificeret med syntetiske data på PostgreSQL 17.12. Den særskilte migrering i `fpl_archive` bruger checksumadresserede, immutable records og følger kæden operatorversion → konfiguration → komposition → eksperiment → resultat. SQL kontrollerer referencekæde, versionsmatch, rå payload-checksum og ejer-/trackgrænser. Den begrænsede skriverolle kan læse og indsætte i den scope, en betroet applikation har sat. Uden scope gav en direkte SELECT nul rækker. Transaktionen rullede en delvis kæde tilbage. Af to samtidige gentagelser indsatte én rækken. Alle ni records blev genlæst via nye forbindelser. [Migrering](registry/001_contract_records.sql) · [Skriveadapter](registry/store.py) · [Registertest](test_phase1c.py) · [Forsøgsresultat](PHASE_1C_AUDIT.json)
+
+MM/PM-replayet matchede hvert arkiveret numerisk felt for 60 kampe, 24.000 fælles kamptræk og 1.665.600 spillertræk inklusive den skjulte målmandspulje. TS matchede begge arme og 43 ordnede kandidatsæt. Denne sammenligning udelader målt køretid. Der bestod 122 frosne MM/PM-tests, 92 frosne manager-/registertests, 11 eksisterende Lab-tests og 10 fase 1C-tests. KaTeX genererede 292 MathML-udtryk, og katalogets browserregression bestod ved 1440 og 390 px lokalt. De målte køretider og replaygrænser findes i maskinrapporten. [PM-kvittering](pm/replay-evidence.json) · [TS-kvittering](ts/replay-evidence.json) · [Maskinrapport](PHASE_1C_AUDIT.json)
+
+### Afgrænsning og næste skridt
+
+1. En minimal offline Builder kan udstille inputproveniens, den faste rækkefølge og de allerede godkendte parametre og holde resultater i `model_lab`. Den skal vise `BLOCKED` for TC og angive `NOT TESTED` for ubeviste felter. Der er arbejdsgrundlag for manifest og kørsel med syntetisk state.
+2. Fri sammensætning kræver særskilte eksekverbare porte for de næste udskiftelige MM/PM-stadier og selvstændigt evidensbevis for deres uafklarede afhængigheder. En udvidelse til flere berørte kampe pr. spilleruge skal først bevise joint draw-orden på tværs af kampene. Chips har særskilte kontrakter. Den originale TC-kørsel forbliver `BLOCKED`, fordi der mangler cutoff-matchede full-half-samples gennem GW19.
+3. En senere autoriseret live-test skal bruge en afgrænset skriverolle og syntetisk test-ejer i Neon. Verificér migrationsprivilegier, fingerprint, scope, genlæsning efter genstart, konflikt og rollback uden private payloads i logs. Data fra produktions- og observationssporet behandles med deres eksisterende særskilte protokoller.
+
+### Reproducer fase 1C
+
+Klargør den permanente originaludgivelse, det verificerede inputarkiv og de to pinnede worktrees som i runbooken. Opret `$LAB_TMP/paths.json` med felterne `frozen`, `manager`, `release`, `origin` og `companion` som absolutte stier. Brug Python 3.12 og det frosne sæt numeriske pakker. Indstil den eksisterende BLAS-profil fra runbooken til den uafhængige matematiktest. `FPL_TEST_POSTGRES_URL` skal pege på en disponibel lokal PostgreSQL 17 med psycopg installeret. Testen installerer eksisterende migration 001 og den separate Lab-migrering i den valgte testdatabase. [Runbook og originale data](README.md)
+
+```sh
+python -m model_lab.engine.reference --paths "$LAB_TMP/paths.json" --evidence "$LAB_TMP/phase1c-replay"
+python -m model_lab.phase1c_evidence --paths "$LAB_TMP/paths.json" --out "$LAB_TMP/phase1c-math.json"
+FPL_PHASE1C_PATHS="$LAB_TMP/paths.json" FPL_PHASE1C_EVIDENCE="$LAB_TMP/phase1c-interventions.json" \
+  FPL_PHASE1C_DB_EVIDENCE="$LAB_TMP/phase1c-db.json" python -m pytest -q model_lab/test_phase1c.py
+```

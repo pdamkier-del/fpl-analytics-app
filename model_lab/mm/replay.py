@@ -16,19 +16,15 @@ MOMENTS = dict(p='p_start', q='p_sub_given_not_start', s='start_minutes', c='sub
                x='xmins', p60='p_60_plus', p90='p_90', p_play='p_play', pmf='minute_pmf')
 
 
-def replay(frozen, origin, companion, archive, fixture_ids=None, *,
-           batch_runner=run_shared_match_batch, observe=None, compare=None):
+def recover_prepared(frozen, origin, companion, archive, *, verify_adapter=False):
+    """Recover the original PR9 and fixture inputs before the shared draw loop."""
     frozen = assert_runtime(frozen)
-    from fpl_v1_1_model.experimental_physical_timeline import PhysicalKernel
     from gk_joint_bridge import observations
     from gk_solo_role import mark_horizon_absences, SoloRolePolicy
     from joint_role_bridge import load_assignment_policy
     from mm_candidate_forecast import infer_B
     from mm_locked_bridge import attach_mm
-    from run_joint_gk_preview import run
-    import numpy as np
     import pandas as pd
-    from pandas.testing import assert_frame_equal
 
     manifest = document(archive / 'manifest.json')
     require(manifest['model_source'] == REVISION, 'Unexpected numerical source')
@@ -57,10 +53,13 @@ def replay(frozen, origin, companion, archive, fixture_ids=None, *,
     pred = mark_horizon_absences(pred, keeper_bootstrap)
     pm = pd.read_csv(inputs / 'pm.csv.gz', low_memory=False)
     frame = attach_mm(pm, pred)
-    adapter_frame, adapter_pred, adapter_fit = prepare_origin(frozen, h, t, provenance, keeper_bootstrap, pm)
-    assert_frame_equal(frame, adapter_frame, check_exact=True)
-    assert_frame_equal(pred, adapter_pred, check_exact=True)
-    require(fit == adapter_fit, 'PR9 fit metadata differs')
+    adapter_frame, adapter_pred = frame, pred
+    if verify_adapter:
+        from pandas.testing import assert_frame_equal
+        adapter_frame, adapter_pred, adapter_fit = prepare_origin(frozen, h, t, provenance, keeper_bootstrap, pm)
+        assert_frame_equal(frame, adapter_frame, check_exact=True)
+        assert_frame_equal(pred, adapter_pred, check_exact=True)
+        require(fit == adapter_fit, 'PR9 fit metadata differs')
     pool = (gk_report['team_id'],) if gk_report['unlisted_competitors'] else ()
     catalogue = {p.player_uuid: p.fpl_element for p in frame.itertuples()}
     bootstrap = {p['id']: p for p in document(inputs / 'bootstrap.json')['elements']}
@@ -85,13 +84,27 @@ def replay(frozen, origin, companion, archive, fixture_ids=None, *,
     goal = pd.read_csv(goal_path, float_precision='round_trip')
     goal_weights = {(r.fixture_uuid, r.player_uuid): float(r.ordinary_goal_weight) for r in goal.itertuples()}
 
+    shared = dict(season=fc['season'], incomplete_teams=pool, role_policy=role_policy, catalogue=catalogue,
+                  assignment_history=assignments, assignment_strength=strength, ordinary_goal_weights=goal_weights)
+    return manifest, fc, released, frame, pred, adapter_frame, adapter_pred, keeper_obs, shared
+
+
+def replay(frozen, origin, companion, archive, fixture_ids=None, *,
+           batch_runner=run_shared_match_batch, observe=None, compare=None):
+    frozen = assert_runtime(frozen)
+    from fpl_v1_1_model.experimental_physical_timeline import PhysicalKernel
+    from run_joint_gk_preview import run
+    import numpy as np
+    from pandas.testing import assert_frame_equal
+
+    (manifest, fc, released, frame, pred, adapter_frame, adapter_pred, keeper_obs,
+     shared) = recover_prepared(frozen, origin, companion, archive, verify_adapter=True)
+
     all_ids = sorted(frame.fixture_uuid.unique())
     ids = sorted(fixture_ids) if fixture_ids else all_ids
     require(len(ids) == len(set(ids)) and set(ids) <= set(all_ids), 'Need unique original fixture identities')
     frames = frame[frame.fixture_uuid.isin(ids)]
     scenarios = [Scenario.for_fixture_order(f, all_ids) for f in ids]
-    shared = dict(season=fc['season'], incomplete_teams=pool, role_policy=role_policy, catalogue=catalogue,
-                  assignment_history=assignments, assignment_strength=strength, ordinary_goal_weights=goal_weights)
 
     init = PhysicalKernel.__init__
     sample = PhysicalKernel.sample

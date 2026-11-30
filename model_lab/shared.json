@@ -56,7 +56,7 @@
       "id": "gk.start_pmf",
       "meaning": "(5*prior+personal_counts)/(5+sum(counts))",
       "unit": "distribution",
-      "origin": "derived_or_estimated",
+      "origin": "estimated",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "K_m=(5\\pi_m+n_m)/(5+\\sum_v n_v)",
@@ -86,7 +86,8 @@
           52
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated"
     },
     {
       "id": "gw",
@@ -145,7 +146,7 @@
     {
       "id": "minutes",
       "meaning": "Observerede PL-minutter",
-      "unit": "min",
+      "unit": "official_fpl_minute",
       "origin": "observed",
       "time": "dynamic",
       "status": "source_verified",
@@ -167,12 +168,13 @@
         ]
       },
       "latex": null,
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "note": "Officielt registrerede FPL-minutter. Tidsopløsning og kampopsummering følger det officielle label."
     },
     {
       "id": "perf_hist_n",
       "meaning": "Antal tidligere kvalificerede optrædener, afkortet til tre",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -203,12 +205,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_chances",
       "meaning": "Seneste kvalificerede optrædens værdi for chances_created",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -239,12 +242,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_def_actions",
       "meaning": "Seneste kvalificerede optrædens værdi for def_actions",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -275,12 +279,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_dispossessed",
       "meaning": "Seneste kvalificerede optrædens værdi for dispossessed",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -311,12 +316,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_dribbles",
       "meaning": "Seneste kvalificerede optrædens værdi for successful_dribbles",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -347,12 +353,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_gk_actions",
       "meaning": "Seneste kvalificerede optrædens værdi for saves",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -383,12 +390,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_goal_assist",
       "meaning": "Seneste kvalificerede optrædens værdi for goal_assist",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -419,12 +427,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_goals_conceded",
       "meaning": "Seneste kvalificerede optrædens værdi for goals_conceded",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -455,12 +464,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_goals_prevented",
       "meaning": "Seneste kvalificerede optrædens værdi for goals_prevented",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "expected goals",
       "status": "source_verified",
@@ -491,12 +501,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_minutes",
       "meaning": "Seneste kvalificerede optrædens værdi for minutes",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "min",
       "status": "source_verified",
@@ -527,12 +538,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_pass_acc",
       "meaning": "Seneste kvalificerede optrædens værdi for accurate_passes_percent",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "percent",
       "status": "source_verified",
@@ -563,12 +575,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_rating_proxy",
       "meaning": "Seneste kvalificerede optrædens værdi for rating_proxy",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "score",
       "status": "source_verified",
@@ -599,12 +612,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_sot",
       "meaning": "Seneste kvalificerede optrædens værdi for shots_on_target",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "count",
       "status": "source_verified",
@@ -635,12 +649,13 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_last_xgi",
       "meaning": "Seneste kvalificerede optrædens værdi for xgi",
-      "origin": "derived_or_estimated_pending",
+      "origin": "derived",
       "time": "dynamic",
       "unit": "expected involvements",
       "status": "source_verified",
@@ -671,17 +686,18 @@
           151
         ]
       },
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "previous_origin": "derived_or_estimated_pending"
     },
     {
       "id": "perf_r3_chances",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "count",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.chances_created",
@@ -712,12 +728,12 @@
     {
       "id": "perf_r3_def_actions",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "count",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "performance.def_actions",
@@ -748,12 +764,12 @@
     {
       "id": "perf_r3_dispossessed",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "count",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.dispossessed",
@@ -784,12 +800,12 @@
     {
       "id": "perf_r3_dribbles",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "count",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.successful_dribbles",
@@ -820,12 +836,12 @@
     {
       "id": "perf_r3_gk_actions",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "count",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.saves",
@@ -856,12 +872,12 @@
     {
       "id": "perf_r3_goal_assist",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "count",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "performance.goal_assist",
@@ -892,12 +908,12 @@
     {
       "id": "perf_r3_goals_conceded",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "count",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.goals_conceded",
@@ -928,12 +944,12 @@
     {
       "id": "perf_r3_goals_prevented",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "expected goals",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.goals_prevented",
@@ -964,12 +980,12 @@
     {
       "id": "perf_r3_minutes",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "min",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.minutes",
@@ -1000,12 +1016,12 @@
     {
       "id": "perf_r3_pass_acc",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "percent",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.accurate_passes_percent",
@@ -1072,12 +1088,12 @@
     {
       "id": "perf_r3_sot",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "count",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "provider.shots_on_target",
@@ -1108,12 +1124,12 @@
     {
       "id": "perf_r3_xgi",
       "meaning": "Nyeste op til tre optrædener, recency-vægtet",
-      "unit": "score",
+      "unit": "expected involvements",
       "origin": "derived",
       "time": "dynamic",
       "status": "source_verified",
       "latex": "\\sum_{j=1}^{k}2^{1-j}x_{t(j)}\\,/\\!\\sum_{j=1}^{k}2^{1-j}",
-      "note": "Nul uden historik. RECENT_FEATURES udskrives, mens start-residualen bruger familien last.",
+      "note": "Middelværdien bevarer enheden fra den seneste observation. Op til tre observationer med vægte 1, 1/2 og 1/4 fra nyeste.",
       "direct_dependencies": [
         {
           "id": "performance.xgi",
@@ -1935,7 +1951,7 @@
     },
     {
       "id": "team_id",
-      "meaning": "Klub",
+      "meaning": "Officielt FPL-klub-ID i den relevante sæson og roster ved cutoff.",
       "unit": "id",
       "origin": "observed",
       "time": "piecewise",
@@ -1958,12 +1974,16 @@
         ]
       },
       "latex": null,
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "note": "I TS-projektionen hedder samme klubnøgle team. Alias ts.team bevarer sæson og snapshotdomæne.",
+      "aliases": [
+        "ts.team"
+      ]
     },
     {
       "id": "timeline",
       "meaning": "Fælles (minutter,start,slut) pr spiller pr scenarie",
-      "unit": "joint distribution",
+      "unit": "physical_minute",
       "origin": "simulated",
       "time": "dynamic",
       "status": "source_verified",
@@ -2005,7 +2025,8 @@
         ]
       },
       "latex": null,
-      "lifecycle": "active"
+      "lifecycle": "active",
+      "note": "Heltalsintervaller [minutter, ind, ud] på regulær klokke; korrekt dækning og anonyme målmands-pools i frossen B."
     },
     {
       "id": "math.exp_weight",
@@ -2231,7 +2252,8 @@
           "layer": "same_origin"
         }
       ],
-      "note": "Upstream generator uses half-life 10 verified team matches and q importance scale .1. Only previously known confirmations enter. The same q-role columns feed original MM XI and PM allocation. The final B role law has separate identity."
+      "note": "Upstream generator uses half-life 10 verified team matches and q importance scale .1. Only previously known confirmations enter. The same q-role columns feed original MM XI and PM allocation. The final B role law has separate identity.",
+      "distribution_family": "upstream_role_share"
     },
     {
       "id": "math.expectation",
@@ -2476,11 +2498,11 @@
     {
       "id": "weekly.points",
       "meaning": "Alineeret sum over spillerens kampe i GW; behold det samme draw-indeks",
-      "unit": "points vector",
+      "unit": "fpl_point",
       "origin": "simulated",
       "time": "dynamic",
       "status": "source_verified",
-      "note": "Det frosne B-forecast publicerer ugeværdier. En blank GW har de eksplicitte nultræk fra eksporten.",
+      "note": "Sum af point fra de samme scenarieindeks i ugens kampe.",
       "direct_dependencies": [
         {
           "id": "pm.scenarios",
@@ -2512,11 +2534,11 @@
     {
       "id": "weekly.minutes",
       "meaning": "Alineeret sum over spillerens kampe i GW; behold det samme draw-indeks",
-      "unit": "minutes vector",
+      "unit": "physical_minute",
       "origin": "simulated",
       "time": "dynamic",
       "status": "source_verified",
-      "note": "Det frosne B-forecast publicerer ugeværdier. En blank GW har de eksplicitte nultræk fra eksporten.",
+      "note": "Sum af fysiske kampminutter i et ugentligt draw. Draw-indeks bevares.",
       "direct_dependencies": [
         {
           "id": "physical.shared_minutes",
@@ -2544,6 +2566,63 @@
       },
       "latex": null,
       "lifecycle": "active"
+    },
+    {
+      "id": "official_element_type",
+      "meaning": "Officiel rå FPL-position med heltalskode 1–4.",
+      "unit": "category",
+      "origin": "observed",
+      "mathematical_type": "integer",
+      "source": {
+        "file": "scripts/build_live_vfinal_desktop.py",
+        "symbol": "build",
+        "lines": [
+          12,
+          56
+        ]
+      },
+      "direct_dependencies": [
+        {
+          "id": "source.bootstrap",
+          "layer": "source_receipt"
+        }
+      ],
+      "information_set": "same_origin",
+      "entity": "player",
+      "status": "source_verified",
+      "time": "dynamic",
+      "lifecycle": "active",
+      "latex": null
+    },
+    {
+      "id": "fpl_element",
+      "meaning": "Officielt sæsonbundet FPL-element-ID. UUID er en særskilt intern nøgle.",
+      "unit": "id",
+      "origin": "observed",
+      "time": "piecewise",
+      "status": "source_verified",
+      "direct_dependencies": [
+        {
+          "id": "source.bootstrap",
+          "layer": "source_receipt"
+        }
+      ],
+      "entity": "player",
+      "mathematical_type": "identifier",
+      "information_set": "same_origin",
+      "source": {
+        "file": "scripts/build_current_b_inputs.py",
+        "symbol": "build",
+        "lines": [
+          85,
+          216
+        ]
+      },
+      "latex": null,
+      "note": "I det sealed forecast og TS-projektionen hedder dette felt id. Alias ts.id bindes til samme sæsonbundne identitet.",
+      "aliases": [
+        "ts.id"
+      ]
     }
   ],
   "groups": [
@@ -2611,5 +2690,9 @@
   "notes": [
     "Kun identiske definitioner er flyttet. Historisk PM role.q_slow og endelig MM joint law er forskellige.",
     "Fælles fænomener med forskellige populationer, enheder eller kilde-/kendt-tider har separate identiteter."
-  ]
+  ],
+  "aliases": {
+    "ts.id": "fpl_element",
+    "ts.team": "team_id"
+  }
 }

@@ -10,6 +10,7 @@ from pathlib import Path
 
 from model_lab.mm.adapter import check_checkout, fingerprint
 from model_lab.ts import adapter as ts_adapter
+from model_lab.catalog_contracts import TS_SELECTORS, describe, validate_lineage
 
 LAB = Path(__file__).resolve().parent
 
@@ -149,6 +150,10 @@ def load_public_library(root, manager_root):
     if set(common) & set(original):
         raise ValueError('Shared definition owned twice')
     variables = {key: dict(value, model_groups={}) for key, value in (original | common).items()}
+    aliases = shared['aliases']
+    if (set(aliases) & variables.keys() or any(target not in common or alias not in common[target].get('aliases', ())
+                                                for alias,target in aliases.items())):
+        raise ValueError('Invalid canonical identity alias')
     for model, group in all_groups:
         ids = set()
         for row in group['variables']:
@@ -193,16 +198,19 @@ def load_public_library(root, manager_root):
                 raise ValueError('Undefined time layer: ' + name)
             if variables[edge['id']]['status'] == 'unknown':
                 raise ValueError('Unknown input promoted into active graph: ' + name)
+        validate_lineage(v,graph[name],{edge['layer'] for edge in dependencies})
 
     closure = {}
     for name in TopologicalSorter(graph).static_order():
         direct = graph[name]
         closure[name] = direct.union(*(closure[dep] for dep in direct))
+        validate_lineage(variables[name],direct,{variables[dep]['information_set'] for dep in closure[name]})
     for name, v in variables.items():
         v['indirect_dependencies'] = None if v['direct_dependencies'] is None else sorted(closure[name] - graph[name])
         v['group'] = next(iter(v['model_groups'].values()))
         v['shared'] = name in common
         v.setdefault('lifecycle', 'active' if v['status'] == 'source_verified' else 'unsupported')
+        v['mathematical_contract'] = describe(v)
 
     operators = [mm_operator, pm_operator, ts_operator]
     for operator in operators:
@@ -220,10 +228,13 @@ def load_public_library(root, manager_root):
         tuple(TopologicalSorter({k: v['requires'] for k, v in stage_map.items()}).static_order())
 
     components = keyed(ts_operator['components'], 'TS operator')
+    if set(components) != TS_SELECTORS.keys():
+        raise ValueError('Unknown or missing fixed TS selector')
     for component in components.values():
         module, entry = component['entrypoint'].split(':')
         if (module != 'model_lab.ts.adapter' or not callable(getattr(ts_adapter, entry, None))
-                or component['stage'] not in stage_map or not component['version']):
+                or component['stage'] not in stage_map
+                or (component['version'],entry,component['selector']) != TS_SELECTORS[component['id']]):
             raise ValueError('Unavailable TS operator: ' + component['id'])
     for step in ts_composition['flow']:
         if step['entry'] not in variables:
@@ -273,7 +284,7 @@ def load_public_library(root, manager_root):
     ts_parameters = list(factors(ts_composition['configuration'], ('ts',), 'ts'))
     ts_parameters.extend(factors(ts_composition['component_parameters'], (), 'ts'))
     return dict(schema='fpl.model-lab.library/2.0', source_revision=mm['source_revision'], manager_revision=ts_adapter.REVISION,
-                groups=list(groups.values()), variables=list(variables.values()), functions=list(functions.values()),
+                groups=list(groups.values()), variables=list(variables.values()), aliases=aliases, functions=list(functions.values()),
                 parameters=parameter_library(root, mm, pm, variables) + ts_parameters,
                 constraints=[dict(id=i, definition=d, entries=e) for i, d, e in constraints],
                 statistical_components=[dict(id=i, definition=d, entry=e) for i, d, e in statistical_components],

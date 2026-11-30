@@ -23,7 +23,7 @@ def test_shared_graph_owns_each_definition_once():
     assert len(variables) == library['statistics']['variables']
     assert library['statistics']['by_model']['pm'] > 274
     assert library['statistics']['by_model']['mm'] == 268
-    assert len({v['id'] for v in variables.values() if v['shared']}) == 82
+    assert len({v['id'] for v in variables.values() if v['shared']}) == 84
     assert {'mm', 'pm'} <= variables['perf_last_rating_proxy']['model_groups'].keys()
     assert variables['role.q_slow']['id'] != variables['tactical.q']['id']
     assert variables['pm.control.expected_minutes']['id'] != variables['xmins']['id']
