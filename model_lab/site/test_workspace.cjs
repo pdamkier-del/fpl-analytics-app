@@ -88,7 +88,9 @@ async function browserWorkflow(browser,width) {
   await graphPair(mmRun,'xp',original.weekly.xpts);
   const duration=page.getByLabel('Startvarighed i fysiske minutter');
   assert.equal(await duration.inputValue(),'44');
-  await duration.fill('45');await duration.press('Tab');
+  await duration.fill('45');
+  await checkText(status,new RegExp('tilhører kørsel '+mmRun.id.slice(0,12)));
+  await duration.press('Enter');
   await checkText(status,/Afventer lokal beregning/);
   await comparison.waitFor();
   assert.equal(await page.locator('.chart [data-series=working]:visible').count(),0);

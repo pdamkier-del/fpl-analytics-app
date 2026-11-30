@@ -55,7 +55,7 @@ window.ModelWorkspace = (() => {
       if(change.kind==='pm'&&change.appearance_bonus===1) checked={kind:'pm',appearance_bonus:1};
       if(change.kind==='ts'&&change.rho===.9) checked={kind:'ts',rho:.9};
       if(!checked||!same(spec,request(spec.fixture_uuid,checked))) throw new Error();
-      return {spec};
+      return {spec:request(spec.fixture_uuid,checked)};
     } catch {return {spec:null,error:'Arbejdskonfigurationen er ugyldig for denne reference.'};}
   }
   function changeLabel(change) {
@@ -163,6 +163,10 @@ window.ModelWorkspace = (() => {
     const fixture=spec?.fixture_uuid||fixtureByUuid.get(params.get('fixture'))?.uuid||original.fixture.uuid;
     const modelField=options([['reference','Referencekonfiguration'],...Object.entries(names)],kind);
     const inputs=[labelInput('Godkendt ændring',modelField)];
+    const status=run?(imported?'Importeret, signaturverificeret beregning':'Publiceret, faktisk genberegning'):
+      spec?'Afventer lokal beregning for denne version. Graferne viser den frosne reference.':'Frosset reference · TS v3, ρ = 0,60';
+    const state=el('p',status);
+    state.id='workspace-run-status';state.setAttribute('role','status');
     const update=(next,extra)=>apply(next,{...extra,player:params.get('player'),value:params.get('value')});
     modelField.addEventListener('change',()=>update(updatedSpec(modelField.value,fixture,index),{fixture}));
     if(kind==='mm'||kind==='pm') {
@@ -182,6 +186,11 @@ window.ModelWorkspace = (() => {
       };
       playerField.addEventListener('change',commit);
       duration.addEventListener('change',commit);
+      duration.addEventListener('input',()=>{
+        state.textContent=duration.valueAsNumber===spec.intervention.start_minutes_mean?status:
+          'Varigheden redigeres. Tryk Enter for at opdatere. '+(run?'De viste resultater tilhører kørsel '+short(run.id)+'.':'Graferne viser referencen.');
+      });
+      duration.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();duration.blur();}});
       inputs.push(labelInput('Spiller for ændring',playerField),labelInput('Startvarighed i fysiske minutter',duration));
     }
     if(kind==='pm'||kind==='ts') {
@@ -192,9 +201,6 @@ window.ModelWorkspace = (() => {
     }
     const examples=add(el('div',undefined,'actions workbench-actions'),...index.examples.filter(row=>row.request.intervention.kind!=='reference').map(row=>
       workspaceLink(changeLabel(row.request.intervention),row.request)));
-    const state=el('p',run?(imported?'Importeret, signaturverificeret beregning':'Publiceret, faktisk genberegning'):
-      spec?'Afventer lokal beregning for denne version. Graferne viser den frosne reference.':'Frosset reference · TS v3, ρ = 0,60');
-    state.id='workspace-run-status';state.setAttribute('role','status');
     const inspector=kind!=='reference'?defLink(index.capabilities[kind].definition,'Matematisk definition og kildespor'):null;
     return panel('Working Model',add(el('div',undefined,'workbench'),...inputs),state,
       add(el('div',undefined,'actions workbench-actions'),inspector,spec?workspaceLink('Gendan reference',null):null),
