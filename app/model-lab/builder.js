@@ -5,6 +5,7 @@ window.ModelBuilder = (() => {
   const tsRequest='fpl.model-lab.builder-ts-request/1.0', tsRun='fpl.model-lab.builder-ts-run/1.0';
   const roles='b.mm-pm.historical-role-strength@1.0.0';
   const savedKey='fpl.model-lab.builder-models/1.0';
+  const versionKey=reference=>savedKey+':'+reference;
   const localRuns=[];
   const power=rho=>({formula:'rho^k',parameters:[{name:'rho',value:rho,unit:''}]});
   const blend={formula:'a * exp(-k / tau1) + (1 - a) * exp(-k / tau2)',
@@ -21,7 +22,7 @@ window.ModelBuilder = (() => {
   };
   function stored(reference) {
     try {
-      const doc=JSON.parse(localStorage.getItem(savedKey)||'null');
+      const doc=JSON.parse(localStorage.getItem(versionKey(reference))||localStorage.getItem(savedKey)||'null');
       return doc?.reference===reference&&Array.isArray(doc.versions)?doc:{reference,versions:[]};
     } catch {return {reference,versions:[]};}
   }
@@ -45,7 +46,7 @@ window.ModelBuilder = (() => {
         register=stored(reference);
         const version=(register.versions.at(-1)?.version||0)+1;
         const next={reference,versions:[...register.versions,{version,state,label}]};
-        localStorage.setItem(savedKey,JSON.stringify(next));
+        localStorage.setItem(versionKey(reference),JSON.stringify(next));
         register=next;
         refresh();
         select.value=String(version);
