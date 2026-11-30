@@ -4,56 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Undersøg FPL Analytics’ minutmodel, pointmodel og transferstrategier.">
-  <title>Model Lab · FPL Analytics</title>
-  <link rel="stylesheet" href="../lab.css">
-  <script defer src="../lab.js"></script>
+  <meta name="description" content="Undersøg FPL Analytics’ matematiske bibliotek, arkiver og beregningskæde.">
+  <title>FPL Model Lab</title>
+  <link rel="stylesheet" href="../lab.css?v=8df6e4250f36a1af3d50">
+  <script defer src="../plots.js?v=8df6e4250f36a1af3d50"></script>
+  <script defer src="../lab.js?v=8df6e4250f36a1af3d50"></script>
 </head>
-<body data-scope="pm" data-root="../">
+<body data-scope="pm" data-view="variables" data-root="../" data-build="8df6e4250f36a1af3d50">
+  <a class="skip" href="#workspace">Hop til indhold</a>
   <header class="top">
-    <div class="brand"><span class="mark" aria-hidden="true">M</span><a href="../">FPL Model Lab</a></div>
-    <a class="back" href="../../mm-preview/app/">FPL Analytics ↗</a>
-  </header>
-  <main class="shell">
-    <div class="page-header">
-      <div><h1 id="lab-title">Model Lab</h1><p id="lab-description">Følg beregningerne fra historiske observationer og fælles FPL-point til en transferanbefaling.</p></div>
-      <a class="revision" id="revision" hidden>Frossen kilde</a>
+    <div class="top-inner">
+      <a class="brand" href="../" aria-label="FPL Model Lab · Forside"><span class="mark" aria-hidden="true">∑</span><strong>FPL Model Lab</strong></a>
+      <form class="global-search" role="search" id="global-form">
+        <label class="sr-only" for="global-query">Søg på tværs af Model Lab</label>
+        <input id="global-query" type="search" placeholder="Søg spiller, variabel eller model" autocomplete="off" required>
+        <button type="submit" aria-label="Søg">Søg</button>
+      </form>
+      <a class="production" href="../../mm-preview/app/">FPL Analytics <span aria-hidden="true">↗</span></a>
     </div>
-    <nav class="scope-nav" aria-label="Biblioteker">
-      <a href="../">Forside</a>
-      <a href="../mm/">MM</a>
-      <a href="../pm/">PM</a>
-      <a href="../ts/">TS</a>
-      <a href="../?view=shared">Fælles variabler</a>
-    </nav>
-    <nav class="sections" aria-label="Katalogvisning">
-      <button type="button" aria-current="page" data-view="variables">Variabler</button>
-      <button type="button" data-view="operator">Operatorer</button>
-      <button type="button" data-view="functions">Funktioner</button>
-      <button type="button" data-view="parameters">Parametre</button>
-      <button type="button" data-view="composition">Komposition</button>
-      <button type="button" data-view="evidence">Verifikation</button>
-      <button type="button" data-view="research">Forskningslog</button>
-    </nav>
-    <p id="load" role="status">Indlæser kataloget …</p>
-    <noscript><p>JavaScript viser kataloget og den interaktive afhængighedsgraf.</p><a href="../library.json">Hent kataloget som JSON</a></noscript>
-    <section id="variables" aria-labelledby="variables-title" hidden>
-      <div class="filters">
-        <label for="query">Søg i biblioteket<input id="query" type="search" placeholder="Navn, variabel-ID eller kildefunktion"></label>
-        <label for="group">Gruppe<select id="group"><option value="">Alle grupper</option></select></label>
-        <label for="type">Type<select id="type"><option value="">Alle typer</option></select></label>
-        <label for="lifecycle">Anvendelse<select id="lifecycle"><option value="">Alle</option></select></label>
-      </div>
-      <div class="catalog">
-        <div class="result-box">
-          <div class="subhead"><h2 id="variables-title">Katalog</h2><p id="hits" role="status"></p></div>
-          <ul class="results" id="results" aria-label="Fundne variabler"></ul>
-          <button id="more" class="plain-button" type="button" hidden>Vis flere</button>
-        </div>
-        <article id="detail" class="detail" tabindex="-1" aria-label="Variabeldetaljer"></article>
-      </div>
-    </section>
-    <section id="other" aria-live="polite" hidden></section>
-  </main>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <nav class="navigation" aria-label="Model Lab">
+        <a data-nav="home" href="../">Forside</a>
+        <h2>Matematisk bibliotek</h2>
+        <a data-nav="variables" href="../library/">Variabler</a>
+        <a data-nav="functions" href="../?view=functions">Funktioner</a>
+        <a data-nav="parameters" href="../?view=parameters">Parametre</a>
+        <a data-nav="operator" href="../?view=operator">Operatorer</a>
+        <h2>Explorer</h2>
+        <a data-nav="models" href="../models/">Model Explorer</a>
+        <a data-nav="players" href="../players/">Spillere</a>
+        <a data-nav="teams" href="../teams/">Hold</a>
+        <a data-nav="matches" href="../matches/">Kampe</a>
+        <a data-nav="data" href="../data/">Data og arkiver</a>
+        <a data-nav="evidence" href="../?view=evidence">Verifikation</a>
+        <a data-nav="research" href="../?view=research">Forskningslog</a>
+      </nav>
+    </aside>
+    <main id="workspace" class="workspace" tabindex="-1">
+      <nav id="crumbs" class="crumbs" aria-label="Brødkrummesti"></nav>
+      <section id="view"><p id="load" role="status">Indlæser Model Lab …</p></section>
+      <noscript><p>JavaScript viser de søgbare biblioteker og arkivvisninger.</p><a href="../library.json">Hent biblioteket som JSON</a></noscript>
+    </main>
+  </div>
+  <footer class="footer"><a href="../data/">Arkivkilder og checksums</a><a href="../library.json">Bibliotek som JSON</a><a href="../publication.json">Publiceringsmanifest</a></footer>
 </body>
 </html>
