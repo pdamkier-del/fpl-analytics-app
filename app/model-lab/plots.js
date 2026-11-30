@@ -4,6 +4,7 @@
 // Tables in the Explorer expose their underlying values independently of Canvas.
 window.LabPlots = (() => {
   const colours = ['#286951','#a5582d','#346c96','#79588b'];
+  const comparisonColours = {reference:'#235d99',working:'#ad531b',delta:'#187e77'};
   const fmt = new Intl.NumberFormat('da-DK',{maximumFractionDigits:2});
   function setup(title, legend, description, draw) {
     const figure = document.createElement('figure'); figure.className = 'chart';
@@ -12,7 +13,11 @@ window.LabPlots = (() => {
     chart.setAttribute('role','img'); chart.setAttribute('aria-label',title+' · '+description);
     chart.textContent = title + '. ' + description;
     const names = document.createElement('div'); names.className = 'plot-legend';
-    for (const name of legend) {const item = document.createElement('span'); item.className='plot-key'; item.textContent=name; names.append(item);}
+    for (const {name,role} of legend) {
+      const item = document.createElement('span'); item.className='plot-key'; item.textContent=name;
+      if(role) item.dataset.series=role;
+      names.append(item);
+    }
     const caption = document.createElement('figcaption'); caption.textContent = description;
     figure.append(heading,names,chart,caption);
     let last = 0;
@@ -50,12 +55,13 @@ window.LabPlots = (() => {
     const values = series.flatMap(row=>row.values).filter(Number.isFinite);
     if (!values.length) return null;
     const min=Math.min(0,...values), max=Math.max(1,...values);
-    return setup(title,series.map(r=>r.name),description,(ctx,w,h)=>{
+    return setup(title,series,description,(ctx,w,h)=>{
       const last=Math.max(labels.length-1,1);
       const ticks=labels.map((v,i)=>[i/last,v]).filter((_,i)=>!(i%Math.max(1,Math.ceil(labels.length/5))) || i===last);
       const plot=scale(ctx,w,h,min,max,xLabel,yLabel,ticks);
       series.forEach((row,index)=>{
-        ctx.strokeStyle=ctx.fillStyle=colours[index%colours.length];ctx.lineWidth=2;
+        ctx.strokeStyle=ctx.fillStyle=comparisonColours[row.role]||colours[index%colours.length];ctx.lineWidth=2;
+        ctx.setLineDash(row.role==='working'?[6,4]:row.role==='delta'?[2,3]:[]);
         ctx.beginPath();let open=false;
         row.values.forEach((v,i)=>{
           if (!Number.isFinite(v)) {open=false;return;}
@@ -66,6 +72,7 @@ window.LabPlots = (() => {
         ctx.stroke();
         row.values.forEach((v,i)=>{if(Number.isFinite(v)){ctx.beginPath();ctx.arc(plot.x(i/last),plot.y(v),2.6,0,Math.PI*2);ctx.fill();}});
       });
+      ctx.setLineDash([]);
     });
   }
   function distribution(title, series, description, xLabel) {
@@ -74,12 +81,12 @@ window.LabPlots = (() => {
     const range = nonempty.flatMap(r=>r.values.map(v=>v[0]));
     const low=Math.min(...range), high=Math.max(...range), span=Math.max(high-low,1);
     const max=Math.max(.01,...nonempty.flatMap(r=>r.values.map(v=>v[1])));
-    return setup(title,nonempty.map(r=>r.name),description,(ctx,w,h)=>{
+    return setup(title,nonempty,description,(ctx,w,h)=>{
       const ticks = [...new Set([low,Math.round(low+.25*span),Math.round(low+.5*span),Math.round(low+.75*span),high])];
       const plot=scale(ctx,w,h,0,max,xLabel,'Andel',ticks.map(v=>[(v-low+.5)/(span+1),fmt.format(v)]));
       const bar=(plot.right-plot.left)/(span+1)/nonempty.length;
       nonempty.forEach((row,index)=>{
-        ctx.fillStyle=colours[index%colours.length];
+        ctx.fillStyle=comparisonColours[row.role]||colours[index%colours.length];
         row.values.forEach(([key,mass])=>{
           const x=plot.x((key-low)/(span+1))+bar*index, y=plot.y(mass);
           if(mass>0) ctx.fillRect(x,y,Math.max(1,bar-.4),plot.bottom-y);
