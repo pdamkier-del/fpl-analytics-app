@@ -8,6 +8,7 @@
   <title>FPL Model Lab</title>
   <link rel="stylesheet" href="@@ROOT@@lab.css?v=@@BUILD@@">
   <script defer src="@@ROOT@@plots.js?v=@@BUILD@@"></script>
+  <script defer src="@@ROOT@@workspace.js?v=@@BUILD@@"></script>
   <script defer src="@@ROOT@@lab.js?v=@@BUILD@@"></script>
 </head>
 <body data-scope="@@SCOPE@@" data-view="@@VIEW@@" data-root="@@ROOT@@" data-build="@@BUILD@@">
@@ -33,6 +34,8 @@
         <a data-nav="parameters" href="@@ROOT@@?view=parameters">Parametre</a>
         <a data-nav="operator" href="@@ROOT@@?view=operator">Operatorer</a>
         <h2>Explorer</h2>
+        <a data-nav="workspace" href="@@ROOT@@workspace/">Model Workspace</a>
+        <a data-nav="evaluation" href="@@ROOT@@evaluation/">Historisk evaluering</a>
         <a data-nav="models" href="@@ROOT@@models/">Model Explorer</a>
         <a data-nav="players" href="@@ROOT@@players/">Spillere</a>
         <a data-nav="teams" href="@@ROOT@@teams/">Hold</a>
@@ -44,6 +47,7 @@
     </aside>
     <main id="workspace" class="workspace" tabindex="-1">
       <nav id="crumbs" class="crumbs" aria-label="Brødkrummesti"></nav>
+      <div id="model-context" hidden></div>
       <section id="view"><p id="load" role="status">Indlæser Model Lab …</p></section>
       <noscript><p>JavaScript viser de søgbare biblioteker og arkivvisninger.</p><a href="@@ROOT@@library.json">Hent biblioteket som JSON</a></noscript>
     </main>

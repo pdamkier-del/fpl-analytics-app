@@ -83,3 +83,11 @@ Biblioteket indekserer de samme versionsstyrede definitioner til begge retninger
 De publicerede profiler bruger det verificerede GW13–18-vindue. Nye kilder kan udstilles som versionsstyrede projektioner med egen dækningsprofil og checksums. De næste eksekverbare flader følger fortsat auditens godkendte port- og dataafgrænsning. [Fase 1C](model_lab/PHASE_1C_AUDIT.json)
 
 Den fælles Explorer er publiceret på den eksisterende Pages-adresse. Det isolerede Pages-job og browserens acceptforløb dækker både katalognavigation, arkivprofiler, prognosespor og eksisterende produktionschecksums. [Model Lab](https://pdamkier-del.github.io/fpl-analytics-app/model-lab/) · [Publiceringskørsel](https://github.com/pdamkier-del/fpl-analytics-app/actions/runs/46494442837)
+
+## Interactive Model Workspace
+
+Den første interaktive arbejdsgang anvender den låste GW13–18-reference og én godkendt ændring ad gangen. Eksisterende MM-, PM- og TS-operatorer leverer verificerede svar fra lokale processer. Det samme bibliotek viser reference, runidentitet, marginale fordelinger og konsekvenser for spillerprognoser og den syntetiske, chipfri seks-GW-plan. En TS-ændring genbruger kamp- og ugeartefakter inden for samme dispatcher. Browseren kan læse publicerede kørsler og importere en lokalt signeret kørsel. [Arbejdsgange, målinger og reproduktion](docs/model-lab/WORKSPACE.md)
+
+Den historiske evaluering genbruger originale prognoser og endelige udfald fra GW8–11. Scorerne kan udforskes på frosne spiller-, klub-, positions-, rolle- og GW-udsnit. De målte udfald gælder de historiske originalprognoser. Hypotetiske GW13–18-interventioner har deres egne numeriske kvitteringer. Den præregistrerede observation og produktionen fortsætter med deres eksisterende protokoller. [Historisk evaluering](https://pdamkier-del.github.io/fpl-analytics-app/model-lab/evaluation/)
+
+Næste integration for en ny parameterfamilie kræver en selvstændig, versionsstyret port og verifikation af dens dataflow, skala, historiske tilgængelighed og referenceparitet. Det operative scope er stadig den godkendte tretrinskæde med en syntetisk starttilstand. [Fase 1C og revisionsgrænser](model_lab/PHASE_1C_AUDIT.json)
