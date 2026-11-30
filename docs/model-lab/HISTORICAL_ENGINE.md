@@ -73,3 +73,15 @@ python -m model_lab.site.historical_scores --runtime "$HIST_RUNTIME" --capsules 
 ```
 
 Replaymappen indeholder en kvittering, en tidsmåling og de 400 minut- og pointtræk pr. spiller–kamp i `scenarios.json.gz` for hver arm. `--gw 7` afgrænser eksekveringen til en enkelt origin. Webbuildet bruger `python -m model_lab.site.export_data` fra Workspace-runbooken med `--historical-replay "$LAB_TMP/projection"`. Browsere kan filtrere publicerede scorerækker direkte. Nye numeriske kørsler foregår i den lokale reference-runtime. Til signeret import bruges `historical_scores` med `--gw 7 --signing-key <lokal-Ed25519-nøgle>` og den tilhørende offentlige nøgle. Siden accepterer gentagelser, hvis alle scorerækker og kvitteringer matcher de publicerede data. [Eksisterende statisk build og signering](WORKSPACE.md)
+
+## Verificeret leverance
+
+| Krav | Status | Evidens |
+| --- | --- | --- |
+| P2.1–2.2 · Kilder og originaler | Bestået | Ni origins i dækningsmatricen, 54 mål-GW-celler og ny eksport af GW8–11 byteidentisk med PR #83. To verificerede originalorigins afventer udfald. |
+| P2.3 · Replayparitet | Bestået | 667 + 667 + 668 eksakte skalarrækker. Kampaudit matcher arkivet, og genberegnede scenarier er bundet af checksums. Begge arme i frisk gendannet GW6 gav samme forecast-, audit- og scenariebytes som de første kørsler. Den enkelte genkørsel målte 32,0 s for reference og 18,6 s for den alternative arm. |
+| P2.4 · Reel historisk sammenligning | Bestået | Begge rollevarianter eksekveret på samme verifikationskæde. Den publicerede visning er afstemt mod Brier, log-loss og xP-fejl beregnet uafhængigt pr. spiller–kamp. |
+| P2.5 · Seks-GW TS | Audit bestået, fuld afregning blokeret | 36 af 36 originale forecastceller, 3 af 18 oktoberreplayceller og den genkørte 2025/26-matrice. Manglende sampler og armtilstande er dokumenteret. |
+| P2.6 · Eksisterende Model Lab | Bestået | Historiske filtre, begge kurver og signeret GW7-import på publicerede bytes i Chromium ved 1440 og 390 px. Workspace og Explorer bestod på de samme bredder. |
+
+`model_lab/site/test_historical.py` kontrollerer replaykvitteringer, de fælles kohorter og den matematiske afgrænsning for BGW/DGW. `model_lab/site/test_historical.cjs` tester den faktiske evaluering for alle spillere, Raya, Arsenal og et sammensat filter samt RMSE og import. De eksisterende `test.cjs`, `test_workspace.cjs` og fase 1C-tests er genkørt. I alt bestod 41 pytest-kontroller og de ni selvstændige matematiktests fra handoffet. To PostgreSQL-regressioner kræver disponibel testdatabase. Udvidelsen bruger det eksisterende GitHub Pages-workflow og den uafhængige readback matchede 28 Lab-filer og seks produktionschecksums. [Pages-kørsel](https://github.com/pdamkier-del/fpl-analytics-app/actions/runs/46509839470)
