@@ -44,22 +44,30 @@ python -m model_lab.pm.replay --frozen "$FROZEN" --release "$LAB_TMP/release" \
 
 En målrettet kontrol kan vælge `--fixture live-2026-27-fpl-121`. Den anvender stadig kampens ordinal fra det fulde originale vindue og samme RNG-sekvens inden for kampen. Sammenlign de lagrede receipter uden de blotte wall-clock-målinger. `mm/replay-evidence.json` viser aktuelle resultater, tolerancer, inputdækning samt identiteten af opstillingsblandinger og fulde tidslinjer. Analytisk MM og de diskrete PM-draws deler scenarieindeks. Publicerede fordelinger er empiriske modeloutput. Prædiktiv kalibrering og samtidige prospektive forsøg ligger uden for denne leverance.
 
-## Byg og test den offentlige side
+## Byg og test Mathematical Library og Model Explorer
 
-Biblioteket validerer samtlige kildeankre mod den frosne checkout og kontrollerer entydighed, eksisterende referencer, tidslag og cykler. KaTeX genererer statisk MathML under build. Den offentlige side læser samme-origin JSON og kræver kun statisk hosting.
+Den statiske side bruger katalogets kanoniske definitioner, relationer, operatorregistre og fase 1C-evidens. Bibliotekets egne verifikationsstatusser betyder kildeanker, semantisk bevis eller eksekverbar port. Arkiveksporten binder hver numerisk kolonne til en eksisterende definition og udgiver de originale draw-vektorer én gang pr. kamp. JavaScript indlæser kamp- og spillershardene efter behov og kontrollerer checksums. KaTeX genererer MathML i buildet.
+
+Brug den verificerede forecast-Release, det permanente ZIP og ledsagerfilerne fra afsnittet om reproduktion. Angiv de to rene reference-worktrees og de samme fem stier som i [audit-runbooken](PHASE_1_AUDIT.md#reproducer-fase-1c). Webeksporten behøver den checksummede ZIP og companion-filerne. Den behøver ikke det restaurerede SQLite-checkpoint eller en ny modelkørsel.
 
 ```sh
-mkdir -p "$LAB_TMP/site"
 python -m model_lab.catalog --frozen "$FROZEN" --manager-runtime "$MANAGER_RUNTIME" --out "$LAB_TMP/library.json"
-npm install --prefix "$LAB_TMP/math" --cache "$LAB_TMP/npm-cache" --ignore-scripts katex@0.16.27
-NODE_PATH="$LAB_TMP/math/node_modules" node model_lab/site/build.cjs "$LAB_TMP/library.json" "$LAB_TMP/site"
-python -m http.server 18081 --bind 127.0.0.1 --directory "$LAB_TMP/site"
+python -m model_lab.site.export_data --paths "$LAB_TMP/paths.json" --library "$LAB_TMP/library.json" \
+  --inputs "$LAB_TMP/gw13-original-public-b-inputs.zip" --out "$LAB_TMP/explorer-data"
+npm install --prefix "$LAB_TMP/site-deps" --cache "$LAB_TMP/npm-cache" --ignore-scripts katex@0.16.27 playwright@1.56.1
+export NODE_PATH="$LAB_TMP/site-deps/node_modules"
+LAB_SOURCE_REVISION="$(git rev-parse HEAD)" node model_lab/site/build.cjs \
+  "$LAB_TMP/library.json" "$LAB_TMP/pages/model-lab" "$LAB_TMP/explorer-data"
+FPL_EXPLORER_RUNTIME="$LAB_TMP/paths.json" FPL_EXPLORER_DATA="$LAB_TMP/explorer-data" \
+  python -m pytest -q model_lab/site/test_export.py
+python -m http.server 18103 --bind 127.0.0.1 --directory "$LAB_TMP/pages"
 ```
 
-Kør `node model_lab/site/test.cjs` med Playwright på `NODE_PATH`. Sæt `BROWSER_PATH` hvis Chromium har en anden sti. `LAB_URL` kan pege på den publicerede rute. Testen kontrollerer desktop, mobil, søgning, gruppe/type, MathML, grafnavigation, kildeankre, ukendte poster, paneler, sidebredde og GET-only-adfærd.
+Kør `LAB_URL=http://127.0.0.1:18103/model-lab/ node model_lab/site/test.cjs` i en separat shell. Sæt `BROWSER_PATH` hvis Chromium har en anden sti. Brug den samme test med den publicerede URL til readback. Den syntetiske testdefinition tilføjes i browserens testrespons og undersøges med samme kode som resten af biblioteket. Sæt `LAB_SYNTHETIC_URL` for også at kontrollere et separat build fra et katalog udvidet ved kilden.
 
-Model Lab ligger under `app/model-lab/` på Pages-branchen med ruterne `/model-lab/mm/`, `/model-lab/pm/` og `/model-lab/ts/`. Alle ruter bruger samme CSS, JavaScript og JSON-eksport. Den tidligere lokale Model Lab-side med skrivende backend-kald har en separat rute. Den nye publicering følger den eksisterende Pages-workflows release- og freshness-kontroller.
+Det offentlige bibliotek dækker 730 definitioner og 2.291 kanter og registrerer særskilt 174 semantisk verificerede felter og 207 verificerede kanter. GW13–18-originen dækker 674 spillere, 20 klubber, 60 kampe og 4.044 spiller–kamp-rækker med 400 fælles scenarier. Spillerprofilerne viser desuden 7.506 historiske identitetsmatchede observationer samt 3.454 klassificerede starterroller for 459 spillere. Kampens arkiverede måltal vises som totaler over draws. Hændelsestid og -rækkefølge pr. draw, de særskilte fittede holdstyrkekoefficienter og det originale TC-full-half-input er utilgængelige. Arkivet indeholder én original forecast-origin. Nye origins kræver verificerbare forecasthashes og kompatible spiller- og fixture-nøgler.
 
+Pages-branchens `app/model-lab/` indeholder det deterministiske build med `publication.json`. Publiceringen bruger dokumentationsworkflowets Model Lab-job, der henter den validerede artefakt for det B-forecast, som Pages aktuelt serverer. Jobbet ændrer kun `model-lab/` i pakken, sammenligner alle øvrige filer før upload og kontrollerer de serverede forecasts, publiceringsmanifestet og Transfers-HTML efter deploy. Replayet og browserens udvidelse af enkelte beregningstrin bruger eksisterende arkivmellemprodukter. [Publiceringskontrol](site/publish.py) · [Eksisterende Model Lab-adresse](https://pdamkier-del.github.io/fpl-analytics-app/model-lab/)
 
 ## PM-resultat og katalogdækning
 

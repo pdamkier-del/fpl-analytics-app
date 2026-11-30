@@ -4,59 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Undersøg FPL Analytics’ minutmodel, pointmodel og transferstrategier.">
-  <title>Model Lab · FPL Analytics</title>
-  <link rel="stylesheet" href="@@ROOT@@lab.css">
-  <script defer src="@@ROOT@@lab.js"></script>
+  <meta name="description" content="Undersøg FPL Analytics’ matematiske bibliotek, arkiver og beregningskæde.">
+  <title>FPL Model Lab</title>
+  <link rel="stylesheet" href="@@ROOT@@lab.css?v=@@BUILD@@">
+  <script defer src="@@ROOT@@plots.js?v=@@BUILD@@"></script>
+  <script defer src="@@ROOT@@lab.js?v=@@BUILD@@"></script>
 </head>
-<body data-scope="@@SCOPE@@" data-root="@@ROOT@@">
+<body data-scope="@@SCOPE@@" data-view="@@VIEW@@" data-root="@@ROOT@@" data-build="@@BUILD@@">
+  <a class="skip" href="#workspace">Hop til indhold</a>
   <header class="top">
-    <div class="brand"><span class="mark" aria-hidden="true">M</span><a href="@@ROOT@@">FPL Model Lab</a></div>
-    <a class="back" href="@@ROOT@@../mm-preview/app/">FPL Analytics ↗</a>
-  </header>
-  <main class="shell">
-    <div class="page-header">
-      <div><h1 id="lab-title">Model Lab</h1><p id="lab-description">Følg beregningerne fra historiske observationer og fælles FPL-point til en transferanbefaling.</p></div>
-      <a class="revision" id="revision" hidden>Frossen kilde</a>
+    <div class="top-inner">
+      <a class="brand" href="@@ROOT@@" aria-label="FPL Model Lab · Forside"><span class="mark" aria-hidden="true">∑</span><strong>FPL Model Lab</strong></a>
+      <form class="global-search" role="search" id="global-form">
+        <label class="sr-only" for="global-query">Søg på tværs af Model Lab</label>
+        <input id="global-query" type="search" placeholder="Søg spiller, variabel eller model" autocomplete="off" required>
+        <button type="submit" aria-label="Søg">Søg</button>
+      </form>
+      <a class="production" href="@@ROOT@@../mm-preview/app/">FPL Analytics <span aria-hidden="true">↗</span></a>
     </div>
-    <nav class="scope-nav" aria-label="Biblioteker">
-      <a href="@@ROOT@@">Forside</a>
-      <a href="@@ROOT@@mm/">MM</a>
-      <a href="@@ROOT@@pm/">PM</a>
-      <a href="@@ROOT@@ts/">TS</a>
-      <a href="@@ROOT@@?view=shared">Fælles variabler</a>
-    </nav>
-    <nav class="sections" aria-label="Katalogvisning">
-      <button type="button" aria-current="page" data-view="variables">Variabler</button>
-      <button type="button" data-view="data">Data og arkiver</button>
-      <button type="button" data-view="operator">Operatorer</button>
-      <button type="button" data-view="functions">Funktioner</button>
-      <button type="button" data-view="parameters">Parametre</button>
-      <button type="button" data-view="composition">Komposition</button>
-      <button type="button" data-view="evidence">Verifikation</button>
-      <button type="button" data-view="research">Forskningslog</button>
-    </nav>
-    <p id="load" role="status">Indlæser kataloget …</p>
-    <noscript><p>JavaScript viser kataloget og den interaktive afhængighedsgraf.</p><a href="@@ROOT@@library.json">Hent kataloget som JSON</a></noscript>
-    <section id="variables" aria-labelledby="variables-title" hidden>
-      <div class="filters">
-        <label for="query">Søg i biblioteket<input id="query" type="search" placeholder="Navn, variabel-ID eller kildefunktion"></label>
-        <label for="group">Gruppe<select id="group"><option value="">Alle grupper</option></select></label>
-        <label for="type">Type<select id="type"><option value="">Alle typer</option></select></label>
-        <label for="entity">Entitet<select id="entity"><option value="">Alle entiteter</option></select></label>
-        <label for="semantic">Matematisk evidens<select id="semantic"><option value="">Alle statusser</option><option>PASS</option><option>NOT TESTED</option><option>BLOCKED</option></select></label>
-        <label for="lifecycle">Anvendelse<select id="lifecycle"><option value="">Alle</option></select></label>
-      </div>
-      <div class="catalog">
-        <div class="result-box">
-          <div class="subhead"><h2 id="variables-title">Katalog</h2><p id="hits" role="status"></p></div>
-          <ul class="results" id="results" aria-label="Fundne variabler"></ul>
-          <button id="more" class="plain-button" type="button" hidden>Vis flere</button>
-        </div>
-        <article id="detail" class="detail" tabindex="-1" aria-label="Variabeldetaljer"></article>
-      </div>
-    </section>
-    <section id="other" aria-live="polite" hidden></section>
-  </main>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <nav class="navigation" aria-label="Model Lab">
+        <a data-nav="home" href="@@ROOT@@">Forside</a>
+        <h2>Matematisk bibliotek</h2>
+        <a data-nav="variables" href="@@ROOT@@library/">Variabler</a>
+        <a data-nav="functions" href="@@ROOT@@?view=functions">Funktioner</a>
+        <a data-nav="parameters" href="@@ROOT@@?view=parameters">Parametre</a>
+        <a data-nav="operator" href="@@ROOT@@?view=operator">Operatorer</a>
+        <h2>Explorer</h2>
+        <a data-nav="models" href="@@ROOT@@models/">Model Explorer</a>
+        <a data-nav="players" href="@@ROOT@@players/">Spillere</a>
+        <a data-nav="teams" href="@@ROOT@@teams/">Hold</a>
+        <a data-nav="matches" href="@@ROOT@@matches/">Kampe</a>
+        <a data-nav="data" href="@@ROOT@@data/">Data og arkiver</a>
+        <a data-nav="evidence" href="@@ROOT@@?view=evidence">Verifikation</a>
+        <a data-nav="research" href="@@ROOT@@?view=research">Forskningslog</a>
+      </nav>
+    </aside>
+    <main id="workspace" class="workspace" tabindex="-1">
+      <nav id="crumbs" class="crumbs" aria-label="Brødkrummesti"></nav>
+      <section id="view"><p id="load" role="status">Indlæser Model Lab …</p></section>
+      <noscript><p>JavaScript viser de søgbare biblioteker og arkivvisninger.</p><a href="@@ROOT@@library.json">Hent biblioteket som JSON</a></noscript>
+    </main>
+  </div>
+  <footer class="footer"><a href="@@ROOT@@data/">Arkivkilder og checksums</a><a href="@@ROOT@@library.json">Bibliotek som JSON</a><a href="@@ROOT@@publication.json">Publiceringsmanifest</a></footer>
 </body>
 </html>

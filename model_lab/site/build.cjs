@@ -1,28 +1,69 @@
-/* Generate the static routes with shared assets and inert build-time MathML. */
+/* Build the read-only Pages Explorer from the checked catalogue and archives. */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const {createHash} = require('node:crypto');
 const katex = require('katex');
 
-const [input, directory] = process.argv.slice(2);
+const [input, directory, dataDirectory] = process.argv.slice(2);
+if (!input || !directory || !dataDirectory) throw new Error('Usage: build.cjs <catalogue.json> <site directory> <exported data directory>');
 const library = JSON.parse(fs.readFileSync(input, 'utf8'));
 const audit = JSON.parse(fs.readFileSync(path.join(__dirname, '../PHASE_1C_AUDIT.json'), 'utf8'));
-const evidence = new Map(audit.field_and_dependency_coverage.definitions.map(([id,status,reason]) => [id,{status,reason}]));
+const evidence = new Map(audit.field_and_dependency_coverage.definitions.map(([id, status, check]) => [id, {status, check}]));
+const ids = new Set(library.variables.map((row) => row.id));
+const data = JSON.parse(fs.readFileSync(path.join(dataDirectory, 'index.json'), 'utf8'));
+for (const fields of Object.values(data.fields)) {
+  for (const field of Object.values(fields)) {
+    if (!ids.has(field.definition)) throw new Error('Unresolved numeric definition ' + field.definition);
+  }
+}
 for (const variable of library.variables) {
-  variable.semantic_evidence = evidence.get(variable.id) || {status:'NOT TESTED',reason:'No matching audit row'};
+  const proof = evidence.get(variable.id);
+  variable.semantic_status = proof?.status || 'NOT TESTED';
+  variable.semantic_check = proof?.check || null;
   if (variable.latex) {
     variable.mathml = katex.renderToString(variable.latex, {
       output: 'mathml', throwOnError: true, trust: false, strict: 'error',
     });
   }
 }
-fs.mkdirSync(directory, {recursive: true});
+library.audit = {checks: audit.checks, counts: audit.field_and_dependency_coverage.counts,
+  ports: audit.ports, decision: audit.decision, revision: audit.base_audit_revision};
+library.site_source = process.env.LAB_SOURCE_REVISION || null;
+const version = createHash('sha256');
+for (const name of ['lab.css', 'lab.js', 'plots.js']) version.update(fs.readFileSync(path.join(__dirname,name)));
+version.update(JSON.stringify(library)).update(JSON.stringify(data));
+const build = version.digest('hex').slice(0,20);
+
 const template = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-for (const scope of ['all', 'mm', 'pm', 'ts']) {
+const routes = {all:'home', mm:'variables', pm:'variables', ts:'variables', library:'variables',
+  players:'players', teams:'teams', matches:'matches', data:'data', models:'models'};
+for (const [scope, view] of Object.entries(routes)) {
   const target = scope === 'all' ? directory : path.join(directory, scope);
   fs.mkdirSync(target, {recursive: true});
-  const html = template.replaceAll('@@SCOPE@@', scope).replaceAll('@@ROOT@@', scope === 'all' ? './' : '../');
+  const html = template.replaceAll('@@SCOPE@@', scope).replaceAll('@@VIEW@@', view)
+    .replaceAll('@@ROOT@@', scope === 'all' ? './' : '../').replaceAll('@@BUILD@@',build);
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
-for (const name of ['lab.css', 'lab.js']) fs.copyFileSync(path.join(__dirname, name), path.join(directory, name));
+for (const asset of ['lab.css', 'lab.js', 'plots.js']) fs.copyFileSync(path.join(__dirname, asset), path.join(directory, asset));
+fs.cpSync(dataDirectory, path.join(directory,'archive'), {recursive:true});
 fs.writeFileSync(path.join(directory, 'library.json'), JSON.stringify(library) + '\n');
+
+function fileInventory(folder, prefix='') {
+  const result = [];
+  for (const entry of fs.readdirSync(folder,{withFileTypes:true}).sort((a,b) => a.name.localeCompare(b.name))) {
+    const relative = prefix+entry.name;
+    if (relative === 'publication.json') continue;
+    if (entry.isDirectory()) result.push(...fileInventory(path.join(folder,entry.name),relative+'/'));
+    else if (entry.isFile()) {
+      const bytes = fs.readFileSync(path.join(folder,entry.name));
+      result.push([relative,{bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')}]);
+    } else throw new Error('Unsupported asset ' + relative);
+  }
+  return result;
+}
+const manifest = {schema:'fpl.model-lab.site/1.0',source:library.site_source,build,
+  forecast_sha256:data.origins[0].sha256,catalogue:library.statistics,archive:data.coverage,
+  assets:Object.fromEntries(fileInventory(directory))};
+fs.writeFileSync(path.join(directory,'publication.json'), JSON.stringify(manifest) + '\n');
+console.log(JSON.stringify({catalogue:library.statistics,archive:data.coverage,assetCount:Object.keys(manifest.assets).length}));

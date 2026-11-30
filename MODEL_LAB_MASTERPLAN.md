@@ -75,3 +75,9 @@ Model Builder og Experiment Lab forbliver en særskilt fase. Den kan genbruge fe
 ## Fase 1C og overgangen til Model Builder
 
 Den verificerede offline sti forbinder tre versionerede trin, et originalt forecast og én syntetisk starttilstand. En første Builder kan genbruge dispatcheren, vise de understøttede parametre og registrere komplette kørsler i det afgrænsede Lab-register. Den bredere kompositionsgraf kræver selvstændigt validerede porte for de næste udskiftelige operatorer og semantisk evidens for den berørte kæde. Brug af private live-data kræver særskilt autoriseret registertest. TC's oprindelige beregning kræver de manglende full-half-samples til samme cutoff. [Afgørelse, prioriteter og reproduktion](model_lab/PHASE_1_AUDIT.md#fase-1c--matematisk-kontrol-og-isoleret-eksekvering) · [Felt-, kant- og portstatus](model_lab/PHASE_1C_AUDIT.json)
+
+## Mathematical Library og Model Explorer
+
+Biblioteket indekserer de samme versionsstyrede definitioner til begge retninger af grafen, målrettede fagbiblioteker, globale opslag, beregningsstadier og arkiverede målepunkter. Data Explorer renser og opdeler den kontrollerede originalarkivkapsel pr. kamp og spiller. Numeriske spor viser arkivinput, operation og output, når de identificerede mellemprodukter findes. Denne visning giver Model Builder, Response Lab og Experiment Lab en fælles kilde til stabile IDs, proveniens og godkendelsesstatus. [Katalog, data og reproduktion](model_lab/README.md#byg-og-test-mathematical-library-og-model-explorer)
+
+De publicerede profiler bruger det verificerede GW13–18-vindue. Nye kilder kan udstilles som versionsstyrede projektioner med egen dækningsprofil og checksums. De næste eksekverbare flader følger fortsat auditens godkendte port- og dataafgrænsning. [Fase 1C](model_lab/PHASE_1C_AUDIT.json)
