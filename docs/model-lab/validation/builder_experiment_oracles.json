@@ -1,0 +1,278 @@
+{
+  "schema": "model-lab-builder-experiment-oracles/1.0",
+  "evidence_class": "synthetic",
+  "tolerance": 1e-12,
+  "ts": {
+    "note": "Objective for a fixed path only, not a planner optimum. Costs are undiscounted. Real execution requires a newly reviewed operator version for arbitrary weights.",
+    "scores": [
+      50,
+      45,
+      40,
+      55,
+      48,
+      42
+    ],
+    "hits": [
+      4,
+      0,
+      0,
+      4,
+      0,
+      0
+    ],
+    "buffer": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "cases": [
+      {
+        "rho": 0.6,
+        "weights": [
+          1,
+          0.6,
+          0.36,
+          0.21599999999999997,
+          0.1296,
+          0.07775999999999998
+        ],
+        "sum": 2.38336,
+        "shortlist_weights": [
+          1,
+          0.6,
+          0.36,
+          0.21599999999999997,
+          0.1296,
+          0.07775999999999998
+        ],
+        "expected_objective": 102.76671999999999
+      },
+      {
+        "rho": 0.9,
+        "weights": [
+          1,
+          0.9,
+          0.81,
+          0.7290000000000001,
+          0.6561,
+          0.5904900000000001
+        ],
+        "sum": 4.68559,
+        "shortlist_weights": [
+          1,
+          0.6,
+          0.36,
+          0.21599999999999997,
+          0.1296,
+          0.07775999999999998
+        ],
+        "expected_objective": 209.28838
+      }
+    ],
+    "blend": {
+      "a": 0.4,
+      "tau1": 2,
+      "tau2": 12,
+      "weights": [
+        1,
+        0.7946389126626474,
+        0.6550408114029453,
+        0.5565325339022148,
+        0.4840528996389186,
+        0.4283783775698258
+      ],
+      "expected_objective": 173.79610393115954,
+      "shortlist_weights": [
+        1,
+        0.6,
+        0.36,
+        0.21599999999999997,
+        0.1296,
+        0.07775999999999998
+      ]
+    },
+    "invalid_weights": [
+      [
+        1,
+        0.6
+      ],
+      [
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4
+      ],
+      [
+        1,
+        0.6,
+        -0.1,
+        0.2,
+        0.1,
+        0
+      ],
+      [
+        1,
+        0.6,
+        0.7,
+        0.4,
+        0.3,
+        0.2
+      ],
+      [
+        1,
+        1.1,
+        0.9,
+        0.8,
+        0.7,
+        0.6
+      ]
+    ],
+    "proposed_domain": "6 finite weights, w0=1, nonnegative nonincreasing, each <=1; additional new policy, not current runtime"
+  },
+  "function_preview": {
+    "blend": {
+      "a": 0.4,
+      "tau1": 2,
+      "tau2": 12
+    },
+    "points": [
+      {
+        "t": 0,
+        "weight": 1
+      },
+      {
+        "t": 1,
+        "weight": 0.7946389126626474
+      },
+      {
+        "t": 2,
+        "weight": 0.6550408114029453
+      },
+      {
+        "t": 6,
+        "weight": 0.3838332231747256
+      },
+      {
+        "t": 12,
+        "weight": 0.22171916557353194
+      },
+      {
+        "t": 24,
+        "weight": 0.08120362762690896
+      }
+    ],
+    "half_life_example": {
+      "half_life": 6,
+      "lag": 6,
+      "weight": 0.5,
+      "decay_tau": 8.656170245333781
+    },
+    "normalized_average": {
+      "values": [
+        1,
+        0,
+        1
+      ],
+      "lags": [
+        1,
+        2,
+        3
+      ],
+      "half_life": 1,
+      "expected": 0.7142857142857143
+    },
+    "empty_history": {
+      "expected": null,
+      "reason": "explicit caller fallback required"
+    },
+    "reject": [
+      "tau<=0",
+      "a outside [0,1]",
+      "negative lag outside declared domain",
+      "exp of dimensioned argument",
+      "addition of incompatible units",
+      "unknown symbol",
+      "cycle",
+      "division by zero",
+      "log of nonpositive value",
+      "nonfinite result",
+      "arbitrary code"
+    ]
+  },
+  "experiment": {
+    "note": "Two origins have different row counts. Micro/macro are different estimands. These are synthetic loss values.",
+    "origins": [
+      {
+        "id": "O1",
+        "reference_losses": [
+          0.1,
+          0.1,
+          0.1
+        ],
+        "working_losses": [
+          0.05,
+          0.05,
+          0.05
+        ]
+      },
+      {
+        "id": "O2",
+        "reference_losses": [
+          0.1
+        ],
+        "working_losses": [
+          0.2
+        ]
+      }
+    ],
+    "expected": {
+      "micro": {
+        "reference": 0.1,
+        "working": 0.0875,
+        "delta": -0.0125
+      },
+      "macro_origin": {
+        "reference": 0.1,
+        "working": 0.125,
+        "delta": 0.025
+      }
+    },
+    "split": {
+      "train_origins": [
+        1,
+        2,
+        3
+      ],
+      "development_origins": [
+        4,
+        5
+      ],
+      "holdout_origins": [
+        6,
+        7
+      ],
+      "example_feature_known_before_origin": true,
+      "rule": "Each fit uses only labels known before origin cutoff; evaluation split membership alone does not establish feature eligibility."
+    },
+    "required_attempt_records": [
+      "complete",
+      "invalid_config",
+      "failed",
+      "cancelled",
+      "timeout"
+    ],
+    "state_transition": {
+      "free_transfers": 2,
+      "transfers": 3,
+      "expected_official_hit": 4,
+      "expected_buffer": 1,
+      "expected_next_ft": 1
+    },
+    "same_config_repeat": "same numerical output and identity; operational timestamps separate"
+  }
+}
