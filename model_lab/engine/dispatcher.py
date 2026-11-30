@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 import hmac
 import json
+from math import isclose
 import os
 from pathlib import Path
 from secrets import token_bytes
@@ -17,8 +18,9 @@ from types import MappingProxyType
 from model_lab.engine.archive import Original
 from model_lab.engine.contracts import (DRAWS, PORTS, REFERENCE_RNG, SCHEMA, canonical, checksum,
                                         digest, integer, real, require, validate_manager, validate_port)
-from model_lab.engine.operators import (MATCH, OPERATORS, PLAN, PM_REFERENCE, TS_REFERENCE, WEEK, configuration,
-                                       validate_composition)
+from model_lab.engine.operators import (MATCH, OPERATORS, PLAN, PM_REFERENCE, TS_REFERENCE, WEEK, WEIGHTED_PLAN,
+                                       configuration, validate_composition)
+from model_lab.engine.weight_expression import FROZEN_V3, compile_weights
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -148,7 +150,7 @@ class Dispatcher:
         require(spec.runtime != 'dispatcher', 'This operator executes in the composition dispatcher')
         require(len(inputs) == len(spec.inputs), 'Wrong number of operator inputs')
         values = [self.read(item,name) for item,name in zip(inputs,spec.inputs,strict=True)]
-        if operator == PLAN:
+        if operator in (PLAN,WEIGHTED_PLAN):
             forecast = values[0]
             self._original.validate_weekly(forecast)
             validate_manager(values[1]['state'],forecast,values[1]['decision_at'])
@@ -166,7 +168,7 @@ class Dispatcher:
                         and result['rng_profile'] == REFERENCE_RNG and
                         all(checksum(result[k]) for k in ('timeline_sha256','events_sha256','bonus_bps_sha256')),
                         'Worker fixture receipt disagrees with requested lineage')
-            elif operator == PLAN:
+            elif operator in (PLAN,WEIGHTED_PLAN):
                 self._validate_recommendation(result,payload,cfg)
             else:
                 require(result['forecast_sha256'] == self._original.sha, 'Reference receipt differs from the original')
@@ -182,16 +184,23 @@ class Dispatcher:
 
     def _validate_recommendation(self, result, payload, config):
         forecast = payload['forecast']
-        chip_free = (result.get('ts_ran') is True and result.get('chips_ran') is False) if config['rho'] == .6 else (
-            result.get('status') == 'complete' and result.get('chips_enabled') is False and
-            result.get('rho') == .9 and result.get('shortlist_rho') == .6)
+        compiled = compile_weights(config['function']) if 'function' in config else None
+        if compiled:
+            chip_free = (result.get('schema')==WEIGHTED_PLAN and result.get('status')=='complete' and
+                         result.get('chips_enabled') is False and result.get('shortlist_rho')==.6 and
+                         result.get('function_id')==compiled['sha256'])
+        elif config['rho'] == .6:
+            chip_free = result.get('ts_ran') is True and result.get('chips_ran') is False
+        else:
+            chip_free = (result.get('status') == 'complete' and result.get('chips_enabled') is False and
+                         result.get('rho') == .9 and result.get('shortlist_rho') == .6)
         require(result['forecast_sha256'] == forecast['forecast_sha256'] and
                 result['manager_state_sha256'] == digest(payload['state']) and
                 chip_free and result['gw'] == forecast['gws'][0],
                 'Recommendation lost forecast or manager identity')
         plan = result['plan']
         gws = forecast['gws']
-        wanted = ([1.,.6,.36,.216,.1296,.07776] if config['rho'] == .6 else [.9**i for i in range(6)])
+        wanted = list(compiled['weights'] if compiled else FROZEN_V3 if config['rho']==.6 else (.9**i for i in range(6)))
         require(plan['horizon_gws'] == gws and plan['weights'] == wanted[:len(gws)] and
                 [a['gw'] for a in plan['path']] == gws and real(plan['objective'],-1_000_000,1_000_000),
                 'Invalid recommendation time axis or objective')
@@ -222,6 +231,19 @@ class Dispatcher:
             squad.update(buys)
             require(Counter(all_players[pid]['position'] for pid in squad) == {1:2,2:5,3:5,4:3}
                     and max(Counter(all_players[pid]['team_id'] for pid in squad).values()) <= 3, 'Invalid recommended squad')
+        if compiled:
+            trace = result['shortlist']
+            require(len(trace)==len(gws) and all(
+                row['gw']==gw and row['weights']==list(FROZEN_V3[i:len(gws)]) and checksum(row['targets_sha256'])
+                for i,(gw,row) in enumerate(zip(gws,trace,strict=True))), 'Unverified shortlist preparation')
+            value = 0.
+            for weight, action in zip(wanted,plan['path'],strict=True):
+                paid = action['official_hit_points']//4
+                score = action['projected_manager_score']
+                require(action['uncertainty_penalty']==paid and real(score,-1_000_000,1_000_000),
+                        'Invalid plan score or paid-transfer buffer')
+                value += weight*score - 4*paid - paid
+            require(isclose(value,plan['objective'],rel_tol=0,abs_tol=1e-10),'TS objective does not reconcile')
 
     def weekly(self, archived, fixture):
         reference = self.read(archived,'archive_forecast')
@@ -270,7 +292,7 @@ class Dispatcher:
         archived = self.archived()
         fixture = self.start(MATCH,stages[0]['parameters'],archived).result(timeout)
         weekly = self.weekly(archived,fixture)
-        result = self.start(PLAN,stages[2]['parameters'],weekly,state_artifact).result(timeout)
+        result = self.start(stages[2]['operator'],stages[2]['parameters'],weekly,state_artifact).result(timeout)
         return fixture, weekly, result
 
     def certify(self, manifest, artifacts):

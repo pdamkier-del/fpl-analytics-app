@@ -10,7 +10,7 @@ from threading import RLock
 from model_lab.engine.archive import LAB, MANIFEST_SHA256, RuntimePaths, file_sha, read
 from model_lab.engine.contracts import DRAWS, PORTS, REFERENCE_RNG, canonical, digest, keys, require
 from model_lab.engine.dispatcher import Dispatcher
-from model_lab.engine.operators import MATCH, PLAN, WEEK, validate_composition
+from model_lab.engine.operators import MATCH, PLAN, WEEK, WEIGHTED_PLAN, validate_composition
 from model_lab.ts.replay import synthetic_manager
 
 REQUEST = 'fpl.model-lab.workspace-request/1.0'
@@ -109,7 +109,7 @@ class WorkspaceRunner:
         self.players = {row['player_uuid']:row for row in forecast['players']}
         self.state = self.engine.manager_state(synthetic_manager(forecast),forecast['data_asof'])
         self.cache_size = cache_size
-        self.cache = {op:OrderedDict() for op in (MATCH,WEEK,PLAN)}
+        self.cache = {op:OrderedDict() for op in (MATCH,WEEK,PLAN,WEIGHTED_PLAN)}
         self.starts = Counter()
         self.lock = RLock()
 
@@ -137,12 +137,8 @@ class WorkspaceRunner:
         with self.lock:
             manifest = compose(self.engine,self.reference,spec)
             runtime = runtime_key(self.paths,self.reference)
-            stages = manifest['stages']
-            reuse = {}
-            fixture = self._stage(MATCH,stages[0]['parameters'],(self.archive,),runtime,timeout,reuse)
-            weekly = self._stage(WEEK,{},(self.archive,fixture),runtime,timeout,reuse)
-            plan = self._stage(PLAN,stages[2]['parameters'],(weekly,self.state),runtime,timeout,reuse)
-            proof = self.engine.certify(manifest,(fixture,weekly,plan))
+            artifacts, proof, reuse = self.execute(manifest,runtime,timeout)
+            fixture, weekly, plan = artifacts
             sample = self.engine.read(fixture,'fixture_samples')
             plan_data = compact_plan(self.engine.read(plan,'recommendation'))
             projection = self._projection(sample)
@@ -151,6 +147,16 @@ class WorkspaceRunner:
                     'class':'reference' if spec['intervention']['kind']=='reference' else 'hypothetical',
                     'clock':REFERENCE_RNG,'plan':plan_data,'fixture':projection}
             return {**body,'id':digest(body)},reuse
+
+    def execute(self, manifest, runtime, timeout, *, plan_runtime=None):
+        stages = validate_composition(manifest,self.engine._original)
+        reuse = {}
+        fixture = self._stage(MATCH,stages[0]['parameters'],(self.archive,),runtime,timeout,reuse)
+        weekly = self._stage(WEEK,{},(self.archive,fixture),runtime,timeout,reuse)
+        plan = self._stage(stages[2]['operator'],stages[2]['parameters'],(weekly,self.state),
+                           plan_runtime or runtime,timeout,reuse)
+        artifacts = fixture, weekly, plan
+        return artifacts, self.engine.certify(manifest,artifacts), reuse
 
     def _projection(self,sample):
         fixture = {'uuid':sample['fixture_uuid'],'gw':sample['gameweek'],'ordinal':sample['ordinal'],

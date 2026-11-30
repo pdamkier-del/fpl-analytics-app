@@ -95,3 +95,7 @@ Næste integration for en ny parameterfamilie kræver en selvstændig, versionss
 ## Historical Engine
 
 Oktober-B-kapslerne GW6–8 giver en separat historisk replayport med eksakt arkivparitet og fælles scoreudsnit. En fast, versionsstyret kontrol af fælles rolletildeling demonstrerer begge arme på samme oplysningstidspunkt og labelrevision. Den eksisterende browserside viser originalerne og den retrospektive genberegning som hver sin prognoseserie. Dækningsmatricen dokumenterer forecastvinduer GW8–13 og de manglende felter for rullende TS. [Kilder, resultater og reproduktion](docs/model-lab/HISTORICAL_ENGINE.md)
+
+## Mathematical Builder
+
+Builder registrerer et udskiftningspunkt for TS-horisontens dimensionsløse vægte og et versionsstyret MM-udskiftningspunkt for historisk fælles rolletildeling. TS genbruger de fastlåste kamp- og ugeartefakter, den originale shortlist og den eksisterende planner. MM genbruger oktoberkapslerne og scorer begge modeller med samme frosne spiller–kamp-udfald. Brugerens funktionsversioner gemmes lokalt i browseren. Tunge beregninger bruger samme isolerede lokale dispatchere og vises efter verificeret, signeret import. Yderligere udskiftningspunkter kræver egne datakontrakter og reproduktionsbevis. Experiment Lab har sin egen senere leverance. [Kontrakter, resultater og grænser](docs/model-lab/MATHEMATICAL_BUILDER.md)

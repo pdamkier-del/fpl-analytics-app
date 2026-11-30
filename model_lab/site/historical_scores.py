@@ -20,6 +20,7 @@ from model_lab.site.evaluation import (EVALUATOR, METRICS, REPORT_SHA, REVIEW, R
 from model_lab.site.export_data import save
 
 SCHEMA = 'fpl.model-lab.historical-scores/2.0'
+ROLE_SCHEMA = 'fpl.model-lab.historical-scores/3.0'
 COVERAGE = 'fpl.model-lab.historical-coverage/1.0'
 ROLE_FIELDS = ('fixture_uuid','player_uuid','expected_role')
 PAIR_CONTEXT = ('season','origin','cutoff','target_gw','lead','grain','targets','label_revision','inputs','cohort')
@@ -109,15 +110,23 @@ def measured_pair(rows, targets):
                        for row in rows) for target in targets}
 
 
-def score(runtime, capsules, replay, repo, weeks):
+def score(runtime, capsules, replay, repo, weeks, *, role_replays=None):
     report = json.loads(check_bytes(blob(repo,REVIEW,REVIEW_PATH+'report.json'),REPORT_SHA,'weekly report'))
     revision,observed,labels = outcomes(repo,report)
     rows,sources,players,exclusions = [], [], {}, {}
     audit = {'normalized':0,'max_correction':0.}
+    study = None
     with pinned_scorer(repo) as (metrics,roundoff,*_):
         for gw in weeks:
             origin = Origin.recover(runtime,capsules,gw)
             preset,arms = trusted_replay(runtime,origin,replay/f'gw{gw}')
+            candidate = None
+            alternative = arms['no-joint-roles']
+            if role_replays is not None:
+                from model_lab.engine.historical_role import load_candidate
+                candidate,alternative = load_candidate(runtime,origin,role_replays/f'gw{gw}',preset)
+                require(study is None or study==candidate['request'],'Role scores mix different requests')
+                study = candidate['request']
             boot = {p['id']:p for p in read(origin.inputs/'bootstrap.json')['elements']}
             roles = origin_roles(origin)
             control = arms['reference']['players']
@@ -130,7 +139,7 @@ def score(runtime, capsules, replay, repo, weeks):
                      'cohort':digest([frozen[k] for k in sorted(frozen)])}
             fixture_metadata = {r['id']:r for r in read(origin.inputs/'fixtures.json')}
             batch = []
-            for a,b in align(control,arms['no-joint-roles']['players'],scope,scope):
+            for a,b in align(control,alternative['players'],scope,scope):
                 row = a or b
                 key = (row['fixture_uuid'],row['player_uuid'])
                 player_id,uid = row['player_id'],row['player_uuid']
@@ -168,12 +177,19 @@ def score(runtime, capsules, replay, repo, weeks):
             rows.extend(batch)
             sources.append({**scope, 'gw':gw,'forecast':preset['arms']['reference']['forecast_sha256'],
                             'receipt':preset,'fixtures':len({r[6] for r in batch}),'eligible':len(batch),'matched':matches['start']})
-    return {'schema':SCHEMA,'season':report['season'],'class':'retrospective_replay','split':'development_diagnostic',
+            if candidate is not None:
+                sources[-1]['candidate_receipt'] = candidate
+    result = {'schema':SCHEMA,'season':report['season'],'class':'retrospective_replay','split':'development_diagnostic',
             'review':REVIEW,'report_sha256':REPORT_SHA,'label_revision':revision,'label_observed_at':observed,
             'evaluator':EVALUATOR,'log_loss_epsilon':metrics.EPS,'roundoff_tolerance':roundoff.TOLERANCE,
             'roundoff':audit,'row_fields':[*ROW_FIELDS[:-1],'origin','values','working'],'sources':sources,
             'targets':TARGETS,'metrics':METRICS,'exclusions':exclusions,'players':players,'rows':rows,
             'scored':sum(r['matched'] for r in sources)}
+    if study is not None:
+        require(study['origins']==[{'gw':s['gw'],'id':s['origin']} for s in sources],
+                'Scored origins differ from the candidate request')
+        result.update(schema=ROLE_SCHEMA,analysis=study)
+    return result
 
 
 def six_week_cells(forecast, official, schedule):
@@ -237,18 +253,23 @@ def coverage(repo,runtime,capsules,score_doc,legacy):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    for name in ('runtime','capsules','replays','legacy','out'):
+    for name in ('runtime','capsules','replays','out'):
         cli.add_argument('--'+name,type=Path,required=True)
+    cli.add_argument('--legacy',type=Path)
+    cli.add_argument('--role-replays',type=Path)
     cli.add_argument('--repo',type=Path,default=Path.cwd())
     cli.add_argument('--gw',type=int,choices=GWS,action='append')
     cli.add_argument('--signing-key',type=Path)
     args=cli.parse_args()
-    document=score(args.runtime,args.capsules,args.replays,args.repo,args.gw or GWS)
+    if args.role_replays is None and args.legacy is None:
+        cli.error('--legacy is required for the Historical Engine coverage export')
+    document=score(args.runtime,args.capsules,args.replays,args.repo,args.gw or GWS,role_replays=args.role_replays)
     assets={}
     save(args.out,'scores.json',document,assets)
-    save(args.out,'coverage.json',coverage(args.repo,args.runtime,args.capsules,document,read(args.legacy)),assets)
+    if args.role_replays is None:
+        save(args.out,'coverage.json',coverage(args.repo,args.runtime,args.capsules,document,read(args.legacy)),assets)
     gw6 = next((source for source in document['sources'] if source['gw']==6),None)
-    if gw6:
+    if gw6 and args.role_replays is None:
         recovery = args.out/'gw6-recovery'
         recovery.mkdir(exist_ok=True)
         for name,path in RECOVERY_FILES.items():

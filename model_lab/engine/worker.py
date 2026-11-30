@@ -7,9 +7,9 @@ import sys
 from unittest.mock import patch
 
 from model_lab.engine.archive import LAB, Original, RuntimePaths, read
-from model_lab.engine.contracts import (BASE_SEED, DRAWS, REFERENCE_RNG, canonical, keys, require,
+from model_lab.engine.contracts import (BASE_SEED, DRAWS, REFERENCE_RNG, canonical, digest, keys, require,
                                         validate_event_times, validate_intervals, validate_manager)
-from model_lab.engine.operators import MATCH, PLAN, PM_REFERENCE, TS_REFERENCE, configuration
+from model_lab.engine.operators import MATCH, PLAN, PM_REFERENCE, TS_REFERENCE, WEIGHTED_PLAN, configuration
 
 
 def original_match(original, config):
@@ -103,13 +103,41 @@ def plan(original, config, payload):
     from service.private_ts_validation import lineup
 
     with original_decision_clock(original.paths.manager,clock), scoring(original.paths.manager, forecast):
-        control = run(forecast,state,snapshot_at=clock)
-        recommendation = control if config['rho'] == .6 else research_plan(forecast,state,clock,control)
+        if 'function' in config:
+            recommendation = weighted_plan(config,forecast,state,clock)
+        else:
+            control = run(forecast,state,snapshot_at=clock)
+            recommendation = control if config['rho'] == .6 else research_plan(forecast,state,clock,control)
     nominated = set(lineup(recommendation['lineup'], {row['id']:row for row in forecast['players']}))
     first = recommendation['plan']['path'][0]
     require(nominated == (({p['id'] for p in state['squad']}-set(first['outgoing'])) | set(first['incoming'])),
             'Nomination does not belong to the first recommendation')
     return recommendation
+
+
+def weighted_plan(config, forecast, raw, clock):
+    from b_snapshot_policy import validate_snapshot
+    from fpl_xpts import optimize, transfer_planner
+    from run_joint_fh_wc_stopping_replay import cfg
+    from run_live_locked_ts import parse_state, project
+    from model_lab.engine.ts_weight_adapter import plan_weighted
+    from model_lab.engine.weight_expression import compile_weights
+
+    validate_snapshot(forecast,raw,clock)
+    meta, origin = project(forecast)
+    gw = forecast['gws'][0]
+    state = parse_state(raw,meta,gw,clock)
+    compiled = compile_weights(config['function'])
+    trace = []
+    planned = plan_weighted(transfer_planner,state,meta,origin,gw,cfg(),compiled['weights'],forecast['gws'],
+                            prepared_trace=trace)
+    after = transfer_planner.clone_state(state)
+    transfers = transfer_planner.execute_first_action(after,planned,meta)
+    lineup = optimize.plan_squad(origin,list(after.squad),gw)
+    return {'schema':WEIGHTED_PLAN,'status':'complete','chips_enabled':False,'shortlist_rho':.6,
+            'function_id':compiled['sha256'],'shortlist':trace,'forecast_sha256':forecast['forecast_sha256'],
+            'manager_state_sha256':digest(raw),'gw':gw,'plan':asdict(planned),'transfers':transfers,
+            'lineup':json.loads(lineup.rows.to_json(orient='records'))}
 
 
 def pm_reference(original, config, payload):
@@ -129,7 +157,7 @@ def ts_reference(original, config, payload):
     return receipt
 
 
-CALLS = {MATCH:lambda archive, config, payload: original_match(archive,config), PLAN:plan,
+CALLS = {MATCH:lambda archive, config, payload: original_match(archive,config), PLAN:plan, WEIGHTED_PLAN:plan,
          PM_REFERENCE:pm_reference, TS_REFERENCE:ts_reference}
 
 

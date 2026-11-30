@@ -31,7 +31,7 @@ library.audit = {checks: audit.checks, counts: audit.field_and_dependency_covera
   ports: audit.ports, decision: audit.decision, revision: audit.base_audit_revision};
 library.site_source = process.env.LAB_SOURCE_REVISION || null;
 const version = createHash('sha256');
-const scripts = ['lab.css','lab.js','plots.js','workspace.js'];
+const scripts = ['lab.css','lab.js','plots.js','workspace.js','builder_math.js','builder.js'];
 for (const name of scripts) version.update(fs.readFileSync(path.join(__dirname,name)));
 version.update(JSON.stringify(library)).update(JSON.stringify(data));
 const build = version.digest('hex').slice(0,20);
@@ -39,7 +39,7 @@ const build = version.digest('hex').slice(0,20);
 const template = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const routes = {all:'home', mm:'variables', pm:'variables', ts:'variables', library:'variables',
   players:'players', teams:'teams', matches:'matches', data:'data', models:'models',
-  workspace:'workspace',evaluation:'evaluation'};
+  workspace:'workspace',builder:'builder',evaluation:'evaluation'};
 for (const [scope, view] of Object.entries(routes)) {
   const target = scope === 'all' ? directory : path.join(directory, scope);
   fs.mkdirSync(target, {recursive: true});
