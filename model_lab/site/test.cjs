@@ -1,10 +1,54 @@
 'use strict';
 const assert = require('node:assert/strict');
 const {performance} = require('node:perf_hooks');
+const {execFile} = require('node:child_process');
+const {promisify} = require('node:util');
 const {chromium} = require('playwright');
 
 const address = (process.env.LAB_URL || 'http://127.0.0.1:18103/model-lab/').replace(/\/?$/, '/');
 const executable = process.env.BROWSER_PATH || '/usr/bin/chromium';
+const useOsTls = process.env.LAB_OS_TLS === '1';
+const curl = promisify(execFile);
+
+async function trustedBytes(url) {
+  const {stdout} = await curl('curl',['--fail','--silent','--show-error','--compressed','--max-time','35',
+    '--proto','=https',url],{encoding:'buffer',maxBuffer:10_000_000});
+  return stdout;
+}
+function addSynthetic(library) {
+  const template=library.variables.find(v=>v.id==='math.power_discount');
+  library.variables.push({...template,id:'lab.synthetic_visibility_probe',meaning:'Syntetisk accepttestdefinition',
+    semantic_status:'NOT TESTED',semantic_check:null,lifecycle:'experimental',direct_dependencies:[],indirect_dependencies:[]});
+  library.statistics.variables++;
+  return library;
+}
+async function routeNetwork(context, url, inject=false) {
+  if(useOsTls) {
+    // Chromium's profile does not always contain the local proxy CA. The
+    // published bytes still come over TLS verified by the OS trust store.
+    await context.route(new URL('**',url).href,async (route)=>{
+      const target=new URL(route.request().url());
+      if(route.request().method()!=='GET') return route.abort();
+      const path=target.pathname;
+      const mime=path.endsWith('.json')?'application/json':path.endsWith('.css')?'text/css':path.endsWith('.js')?'text/javascript':'text/html';
+      const raw=await trustedBytes(target.href);
+      if(inject && path.endsWith('/library.json')) return route.fulfill({status:200,json:addSynthetic(JSON.parse(raw))});
+      return route.fulfill({status:200,contentType:mime,body:raw});
+    });
+  } else if(inject) {
+    await context.route('**/library.json*',async(route)=>{
+      const response=await route.fetch();
+      await route.fulfill({response,json:addSynthetic(await response.json())});
+    });
+  }
+}
+async function jsonResource(context,path) {
+  const url=new URL(path,address).href;
+  if(useOsTls) return JSON.parse(await trustedBytes(url));
+  const response=await context.request.get(url);
+  assert.equal(response.status(),200,path);
+  return response.json();
+}
 
 async function checkText(locator, expected) {
   await locator.waitFor({timeout:30000});
@@ -17,6 +61,7 @@ async function required(locator, message) {
 
 async function check(browser,width) {
   const context=await browser.newContext({viewport:{width,height:890}});
+  await routeNetwork(context,address);
   const page=await context.newPage();
   const issues=[],writes=[],shown=[];
   page.on('pageerror',(error)=>issues.push(error.message));
@@ -30,9 +75,7 @@ async function check(browser,width) {
     assert.equal(response.status(),200,path);
     await checkText(title,pattern);
   };
-  const dataset=await context.request.get(new URL('archive/index.json',address).href);
-  assert.equal(dataset.status(),200);
-  const archive=await dataset.json();
+  const archive=await jsonResource(context,'archive/index.json');
   const first=archive.players.find(row=>row.id===1) || archive.players[0];
   const second=archive.players.find(row=>row.id!==first.id&&row.first_points>1&&row.team===first.team);
   const fixture=archive.fixtures.find(row=>row.uuid===first.fixtures[0]);
@@ -106,7 +149,7 @@ async function check(browser,width) {
   await page.getByRole('spinbutton',{name:'Draw-indeks'}).fill(String(archive.coverage.draws-1));
   const paired=page.getByRole('region',{name:`Fælles minut- og pointtræk ${archive.coverage.draws-1}`});
   const pair=paired.locator('tr').filter({hasText:first.name}).first();
-  const batch=await (await context.request.get(new URL(`archive/matches/${fixture.id}.json`,address).href)).json();
+  const batch=await jsonResource(context,`archive/matches/${fixture.id}.json`);
   const row=batch.players.find(p=>p.id===first.id);
   assert.equal(await pair.locator('td').nth(2).innerText(),String(row.minutes.at(-1)));
   assert.equal(await pair.locator('td').nth(3).innerText(),String(row.points.at(-1)));
@@ -164,18 +207,8 @@ async function check(browser,width) {
 async function synthetic(browser) {
   const url=process.env.LAB_SYNTHETIC_URL || address;
   const page=await browser.newPage();
-  if(!process.env.LAB_SYNTHETIC_URL) {
-    // The deployed code gets the extra definition only inside this browser.
-    // The site's archive and catalogue are left untouched.
-    await page.route('**/library.json*',async(route)=>{
-      const response=await route.fetch();const library=await response.json();
-      const template=library.variables.find(v=>v.id==='math.power_discount');
-      library.variables.push({...template,id:'lab.synthetic_visibility_probe',meaning:'Syntetisk accepttestdefinition',
-        semantic_status:'NOT TESTED',semantic_check:null,lifecycle:'experimental',direct_dependencies:[],indirect_dependencies:[]});
-      library.statistics.variables++;
-      await route.fulfill({response,json:library});
-    });
-  }
+  // The added definition is confined to this browser or a separate build.
+  await routeNetwork(page.context(),url,!process.env.LAB_SYNTHETIC_URL);
   await page.goto(new URL('library/?q=synthetic_visibility_probe',url).href);
   await checkText(page.locator('#detail h2'),/lab\.synthetic_visibility_probe/);
   await required(page.locator('#detail').getByText('Semantik · NOT TESTED',{exact:true}),'No invented semantic proof');
