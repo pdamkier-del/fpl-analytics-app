@@ -144,6 +144,10 @@ async function roleFlow(context,page) {
   await checkText(page.locator('#builder-role-status'),/mellem 0 og 1/);
   await page.getByRole('button',{name:'Indlæs beregnet kandidat · 0,75',exact:true}).click();
   await checkText(page.locator('#builder-role-status'),/Faktisk genberegning/);
+  const roleVersions=page.locator('details').filter({has:page.getByText('Versioner og reference',{exact:true})});
+  await roleVersions.locator('summary').click();
+  await page.getByRole('button',{name:'Gem ny version',exact:true}).click();
+  await checkText(roleVersions.locator('.workbench-status'),/Version 1 er gemt/);
   await page.getByRole('link',{name:'Se denne beregnings Brier score og log-loss',exact:true}).click();
   const region=page.getByRole('region',{name:'Parrede historiske scores',exact:true});
   await region.waitFor();
@@ -199,6 +203,14 @@ async function roleFlow(context,page) {
     assert.match(await region.innerText(),/0,00/);
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.goto(href('builder/?slot=role'));
+  await roleVersions.locator('summary').click();
+  await page.getByLabel('Gemt modelversion').selectOption('1');
+  assert.equal(await control.inputValue(),'0.75');
+  await page.getByLabel('Godkendt udskiftningspunkt').selectOption('ts');
+  await roleVersions.locator('summary').click();
+  await page.getByLabel('Gemt modelversion').selectOption('1');
+  assert.equal(await page.getByLabel('Parameterværdi').nth(0).inputValue(),'0.1');
   return {rows:rows.length,player:rows.filter(r=>r.id===1).length,team:rows.filter(r=>r.team===1).length};
 }
 
