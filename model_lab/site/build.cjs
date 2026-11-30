@@ -6,7 +6,10 @@ const katex = require('katex');
 
 const [input, directory] = process.argv.slice(2);
 const library = JSON.parse(fs.readFileSync(input, 'utf8'));
+const audit = JSON.parse(fs.readFileSync(path.join(__dirname, '../PHASE_1C_AUDIT.json'), 'utf8'));
+const evidence = new Map(audit.field_and_dependency_coverage.definitions.map(([id,status,reason]) => [id,{status,reason}]));
 for (const variable of library.variables) {
+  variable.semantic_evidence = evidence.get(variable.id) || {status:'NOT TESTED',reason:'No matching audit row'};
   if (variable.latex) {
     variable.mathml = katex.renderToString(variable.latex, {
       output: 'mathml', throwOnError: true, trust: false, strict: 'error',
