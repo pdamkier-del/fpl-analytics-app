@@ -128,6 +128,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      - name: Require authorized hosting bindings before restoring models
+        env:
+          MODEL_LAB_HOSTED_API: ${{ vars.MODEL_LAB_HOSTED_API }}
+          MODEL_LAB_WORKER_TOKEN: ${{ secrets.MODEL_LAB_WORKER_TOKEN }}
+          MODEL_LAB_SIGNING_KEY: ${{ secrets.MODEL_LAB_SIGNING_KEY }}
+        run: test -n "$MODEL_LAB_HOSTED_API" && test -n "$MODEL_LAB_WORKER_TOKEN" && test -n "$MODEL_LAB_SIGNING_KEY"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
