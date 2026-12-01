@@ -76,7 +76,8 @@ class Historical:
 
 class Transfers:
     def __init__(self,args):
-        self.runner=WorkspaceRunner(RuntimePaths.from_document(read(args.paths)),cache_size=manifest.LIMIT)
+        self.runner=WorkspaceRunner(RuntimePaths.from_document(read(args.paths)),cache_size=manifest.LIMIT,
+                                    stage_cache=getattr(args,'stage_cache',None))
 
     def plan(self,proposal):
         return manifest.plan(proposal,runner=self.runner)

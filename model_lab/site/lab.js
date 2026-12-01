@@ -222,11 +222,13 @@ function home(out) {
   out.append(add(el('section',undefined,'hero'),intro,chain),
     kpis([[integer.format(stats.variables),'Definitioner'],[integer.format(stats.direct_edges),'Direkte relationer'],
       [integer.format(cover.players),'Spillere i arkivet'],[integer.format(cover.matches),'Kampe med fælles draws']]),
-    ...(archive.workspace?[add(el('div',undefined,'grid'),
-      card('Model Workspace','workspace',{},'Sammenlign den låste reference med tre verificerede genberegninger.'),
-      archive.builder?card('Mathematical Builder','builder',{},'Redigér en tidsvægt og se dens virkning på transferplanen.'):null,
-      archive.experiments?card('Experiment Lab','experiments',{},'Sammenlign faktisk beregnede konfigurationer og åbn forsøgsloggen.'):null,
-      card('Historisk evaluering','evaluation',{},'Undersøg originale deadlineprognoser på tværs af spillere, hold og gameweeks.'))]:[]),
+    ...(archive.workspace?[sectionHead('Forskningsarbejde'),
+      add(el('div',undefined,'grid research-start'),
+        card('MM og PM','workspace',{},'Undersøg spilletid, pointregler og deres konsekvenser på de fælles kamptræk.'),
+        archive.builder?card('TS','builder',{},'Redigér vægte og sammenlign transferplaner på samme starttilstand.'):null),
+      add(el('div',undefined,'grid'),
+        card('Historisk evaluering','evaluation',{},'Sammenlign prognoser og officielle udfald for fælles populationer.'),
+        archive.experiments?card('Experiment Lab','experiments',{},'Fastlæg kandidater, sammenlign resultater og gem konklusionen i forsøgsloggen.'):null)]:[]),
     sectionHead('Undersøg arkivet',goLink(origin().label+'–'+origin().gws.at(-1),'data',{id:'forecast'},'pill')),
     add(el('div',undefined,'cards'),
       card('Spillere','players',{},'Historiske observationer, minutter, point og seksugersprognoser.'),
@@ -1194,7 +1196,13 @@ async function render() {
     composition:(o)=>modelView(o,new URLSearchParams({id:library.compositions.find(v=>v.flow).composition_sha256}))};
   const handler=routes[view] || home;
   const main=view==='compare'?'players':view==='composition'?'models':view;
-  document.querySelectorAll('[data-nav]').forEach((a)=>{if(a.dataset.nav===main) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.querySelectorAll('[data-nav]').forEach(a=>{
+    if(a.dataset.nav===main) {
+      a.setAttribute('aria-current','page');
+      const group=a.closest('.nav-library');
+      if(group) group.open=true;
+    } else a.removeAttribute('aria-current');
+  });
   $('global-query').value=view==='search'?params.get('q')||'':'';
   $('crumbs').replaceChildren();
   document.title=(routeNames[view]||'Model Lab')+' · FPL Model Lab';

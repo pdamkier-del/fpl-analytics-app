@@ -1,6 +1,7 @@
 """Run the approved one-component sensitivity tests with the existing Dispatcher."""
 import argparse
 import base64
+import json
 from collections import Counter, OrderedDict
 from pathlib import Path
 import subprocess
@@ -10,7 +11,7 @@ from threading import RLock
 from model_lab.engine.archive import LAB, MANIFEST_SHA256, RuntimePaths, file_sha, read
 from model_lab.engine.contracts import DRAWS, PORTS, REFERENCE_RNG, canonical, digest, keys, require
 from model_lab.engine.dispatcher import Dispatcher
-from model_lab.engine.operators import MATCH, PLAN, WEEK, WEIGHTED_PLAN, validate_composition
+from model_lab.engine.operators import MATCH, OPERATORS, PLAN, WEEK, WEIGHTED_PLAN, validate_composition
 from model_lab.ts.replay import synthetic_manager
 
 REQUEST = 'fpl.model-lab.workspace-request/1.0'
@@ -64,6 +65,12 @@ def compose(engine, reference, spec):
     elif kind=='pm':
         keys(change,('kind','appearance_bonus'),'PM intervention')
         args = {'appearance_bonus':change['appearance_bonus']}
+    elif kind=='mm-pm':
+        keys(change,('kind','player_uuid','start_minutes_mean','appearance_bonus'),'Combined MM/PM intervention')
+        require(type(change['appearance_bonus']) is int and change['appearance_bonus']==1,
+                'Combined experiment requires the approved appearance rule')
+        args = {'override':{key:change[key] for key in ('player_uuid','start_minutes_mean')},
+                'appearance_bonus':change['appearance_bonus']}
     elif kind=='ts':
         keys(change,('kind','rho'),'TS intervention')
         args = {'rho':change['rho']}
@@ -100,7 +107,7 @@ def compact_plan(plan):
 class WorkspaceRunner:
     """In-process reuse of authenticated typed stages, scoped to one archive and runtime."""
 
-    def __init__(self, paths, *, cache_size=5):
+    def __init__(self, paths, *, cache_size=5, stage_cache=None):
         self.engine = Dispatcher(paths)
         self.archive = self.engine.archived()
         forecast = self.engine.read(self.archive,'archive_forecast')
@@ -109,6 +116,7 @@ class WorkspaceRunner:
         self.players = {row['player_uuid']:row for row in forecast['players']}
         self.state = self.engine.manager_state(synthetic_manager(forecast),forecast['data_asof'])
         self.cache_size = cache_size
+        self.stage_cache = stage_cache
         self.cache = {op:OrderedDict() for op in (MATCH,WEEK,PLAN,WEIGHTED_PLAN)}
         self.starts = Counter()
         self.lock = RLock()
@@ -120,12 +128,22 @@ class WorkspaceRunner:
             cache.move_to_end(key)
             reuse[operator] = True
             return cache[key]
-        reuse[operator] = False
-        self.starts[operator] += int(operator!=WEEK)
-        if operator==WEEK:
-            output = self.engine.weekly(*parents)
+        saved = self.stage_cache.get(key) if self.stage_cache is not None else None
+        reuse[operator] = saved is not None
+        if saved is not None:
+            port = OPERATORS[operator].outputs[0]
+            output = self.engine._sign(producer=operator,name=port,parameters=config,parents=parents,
+                                       value=json.loads(saved)['value'])
+            require(output.body==saved,'Cached stage lineage differs')
+            self.engine.read(output,port)
         else:
-            output = self.engine.start(operator,config,*parents).result(timeout)
+            self.starts[operator] += int(operator!=WEEK)
+            if operator==WEEK:
+                output = self.engine.weekly(*parents)
+            else:
+                output = self.engine.start(operator,config,*parents).result(timeout)
+            if self.stage_cache is not None:
+                self.stage_cache.put(key,output.body)
         cache[key] = output
         if len(cache)>self.cache_size:
             cache.popitem(last=False)

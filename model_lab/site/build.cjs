@@ -31,7 +31,7 @@ library.audit = {checks: audit.checks, counts: audit.field_and_dependency_covera
   ports: audit.ports, decision: audit.decision, revision: audit.base_audit_revision};
 library.site_source = process.env.LAB_SOURCE_REVISION || null;
 const version = createHash('sha256');
-const scripts = ['lab.css','lab.js','plots.js','workspace.js','builder_math.js','builder.js','experiment_contracts.js','experiments.js'];
+const scripts = ['lab.css','lab.js','plots.js','local_runner.js','workspace.js','builder_math.js','builder.js','experiment_contracts.js','experiments.js'];
 for (const name of scripts) version.update(fs.readFileSync(path.join(__dirname,name)));
 version.update(JSON.stringify(library)).update(JSON.stringify(data));
 const build = version.digest('hex').slice(0,20);

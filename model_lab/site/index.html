@@ -8,6 +8,7 @@
   <title>FPL Model Lab</title>
   <link rel="stylesheet" href="@@ROOT@@lab.css?v=@@BUILD@@">
   <script defer src="@@ROOT@@plots.js?v=@@BUILD@@"></script>
+  <script defer src="@@ROOT@@local_runner.js?v=@@BUILD@@"></script>
   <script defer src="@@ROOT@@workspace.js?v=@@BUILD@@"></script>
   <script defer src="@@ROOT@@builder_math.js?v=@@BUILD@@"></script>
   <script defer src="@@ROOT@@builder.js?v=@@BUILD@@"></script>
@@ -25,31 +26,34 @@
         <input id="global-query" type="search" placeholder="Søg spiller, variabel eller model" autocomplete="off" required>
         <button type="submit" aria-label="Søg">Søg</button>
       </form>
-      <a class="production" href="@@ROOT@@../mm-preview/app/">FPL Analytics <span aria-hidden="true">↗</span></a>
+      <a class="production" href="https://pdamkier-del.github.io/fpl-analytics-app/mm-preview/app/">FPL Analytics <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <nav class="navigation" aria-label="Model Lab">
         <a data-nav="home" href="@@ROOT@@">Forside</a>
-        <h2>Matematisk bibliotek</h2>
-        <a data-nav="variables" href="@@ROOT@@library/">Variabler</a>
-        <a data-nav="functions" href="@@ROOT@@?view=functions">Funktioner</a>
-        <a data-nav="parameters" href="@@ROOT@@?view=parameters">Parametre</a>
-        <a data-nav="operator" href="@@ROOT@@?view=operator">Operatorer</a>
-        <h2>Explorer</h2>
+        <a data-nav="models" href="@@ROOT@@models/">Model Explorer</a>
         <a data-nav="workspace" href="@@ROOT@@workspace/">Model Workspace</a>
         <a data-nav="builder" href="@@ROOT@@builder/">Mathematical Builder</a>
-        <a data-nav="experiments" href="@@ROOT@@experiments/">Experiment Lab</a>
         <a data-nav="evaluation" href="@@ROOT@@evaluation/">Historisk evaluering</a>
-        <a data-nav="models" href="@@ROOT@@models/">Model Explorer</a>
-        <a data-nav="players" href="@@ROOT@@players/">Spillere</a>
-        <a data-nav="teams" href="@@ROOT@@teams/">Hold</a>
-        <a data-nav="matches" href="@@ROOT@@matches/">Kampe</a>
-        <a data-nav="data" href="@@ROOT@@data/">Data og arkiver</a>
-        <a data-nav="evidence" href="@@ROOT@@?view=evidence">Verifikation</a>
+        <a data-nav="experiments" href="@@ROOT@@experiments/">Experiment Lab</a>
         <a data-nav="research" href="@@ROOT@@?view=research">Forskningslog</a>
       </nav>
+      <details class="nav-library">
+        <summary>Bibliotek og data</summary>
+        <nav class="navigation" aria-label="Bibliotek og data">
+          <a data-nav="variables" href="@@ROOT@@library/">Variabler</a>
+          <a data-nav="functions" href="@@ROOT@@?view=functions">Funktioner</a>
+          <a data-nav="parameters" href="@@ROOT@@?view=parameters">Parametre</a>
+          <a data-nav="operator" href="@@ROOT@@?view=operator">Operatorer</a>
+          <a data-nav="players" href="@@ROOT@@players/">Spillere</a>
+          <a data-nav="teams" href="@@ROOT@@teams/">Hold</a>
+          <a data-nav="matches" href="@@ROOT@@matches/">Kampe</a>
+          <a data-nav="data" href="@@ROOT@@data/">Data og arkiver</a>
+          <a data-nav="evidence" href="@@ROOT@@?view=evidence">Verifikation</a>
+        </nav>
+      </details>
     </aside>
     <main id="workspace" class="workspace" tabindex="-1">
       <nav id="crumbs" class="crumbs" aria-label="Brødkrummesti"></nav>

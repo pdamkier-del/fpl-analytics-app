@@ -5,7 +5,7 @@ window.ModelWorkspace = (() => {
   const requestSchema='fpl.model-lab.workspace-request/1.0';
   const runSchema='fpl.model-lab.workspace-run/1.0';
   const stageNames={'b.mm-pm.fixture@1.0.0':'MM → PM · kamp', 'b.pm.weekly@1.0.0':'PM · uge', 'b.ts.plan@1.0.0':'TS · plan'};
-  const names={mm:'MM · Startvarighed',pm:'PM · Fremmødepoint',ts:'TS · Tidsvægt'};
+  const names={mm:'MM · Startvarighed',pm:'PM · Fremmødepoint',ts:'TS · Tidsvægt','mm-pm':'MM + PM · Startvarighed og fremmøde'};
   const fields={
     xp:{name:'Forventede point',unit:'FPL-point',group:'weekly',field:'xpts',project:(p)=>p.weekly.xpts},
     xmin:{name:'Forventede fysiske minutter',unit:'Minutter',group:'weekly',field:'xmins',project:(p)=>p.weekly.xmins},
@@ -61,11 +61,15 @@ window.ModelWorkspace = (() => {
       const spec=JSON.parse(raw), change=spec.intervention;
       if(!reference()||!fixtureByUuid.has(spec.fixture_uuid)||!change||!Object.hasOwn(names,change.kind)) throw new Error();
       let checked;
-      if(change.kind==='mm') {
+      if(change.kind==='mm'||change.kind==='mm-pm') {
         const p=archive.players.find(row=>row.uuid===change.player_uuid);
         if(!p||p.position===1||!p.fixtures.includes(spec.fixture_uuid)||!Number.isFinite(change.start_minutes_mean)||
           change.start_minutes_mean<1||change.start_minutes_mean>90) throw new Error();
-        checked={kind:'mm',player_uuid:p.uuid,start_minutes_mean:change.start_minutes_mean};
+        checked={kind:change.kind,player_uuid:p.uuid,start_minutes_mean:change.start_minutes_mean};
+        if(change.kind==='mm-pm'){
+          if(change.appearance_bonus!==1)throw new Error();
+          checked.appearance_bonus=1;
+        }
       }
       if(change.kind==='pm'&&change.appearance_bonus===1) checked={kind:'pm',appearance_bonus:1};
       if(change.kind==='ts'&&change.rho===.9) checked={kind:'ts',rho:.9};
@@ -77,6 +81,7 @@ window.ModelWorkspace = (() => {
     if(!change) return 'Referencekonfiguration';
     if(change.kind==='mm') return 'MM · '+number.format(change.start_minutes_mean)+' fysiske minutter';
     if(change.kind==='pm') return 'PM · +1 ved fremmøde';
+    if(change.kind==='mm-pm') return 'MM + PM · '+number.format(change.start_minutes_mean)+' min. og +1 ved fremmøde';
     return 'TS · ρ = '+number.format(change.rho);
   }
   function workspaceLink(label,spec,extra={},style='button') {
@@ -105,19 +110,20 @@ window.ModelWorkspace = (() => {
     const original=await part(base.file);
     const bundled=spec&&index.examples.find(row=>same(row.request,spec));
     const imported=spec&&signedRuns.get(JSON.stringify(spec));
-    const run=bundled?await part(bundled.file):imported||null;
-    if(original.id!==base.run||run&&(!same(run.request,spec)||bundled&&run.id!==bundled.run))
+    const run=imported||(bundled?await part(bundled.file):null);
+    if(original.id!==base.run||run&&(!same(run.request,spec)||bundled&&!imported&&run.id!==bundled.run))
       throw new Error('Beregningsresultatet har en anden konfiguration.');
-    return {index,original,run,receipt:bundled,imported:!bundled&&Boolean(imported)};
+    return {index,original,run,receipt:imported?null:bundled,imported:Boolean(imported)};
   }
   function updatedSpec(kind,fixture,index,previous) {
     if(kind==='reference') return null;
-    const sample=index.examples.find(row=>row.request.intervention.kind===kind).request;
+    const sample=index.examples.find(row=>row.request.intervention.kind===(kind==='mm-pm'?'mm':kind)).request;
     if(kind==='ts') return request(sample.fixture_uuid,sample.intervention);
     if(kind==='pm') return request(fixture,sample.intervention);
     const roster=archive.players.filter(p=>p.position!==1&&p.fixtures.includes(fixture));
     const chosen=roster.find(p=>p.uuid===previous?.player_uuid)||roster.find(p=>p.uuid===sample.intervention.player_uuid)||roster[0];
-    return request(fixture,{kind:'mm',player_uuid:chosen.uuid,start_minutes_mean:previous?.start_minutes_mean??sample.intervention.start_minutes_mean});
+    return request(fixture,{kind,player_uuid:chosen.uuid,start_minutes_mean:previous?.start_minutes_mean??sample.intervention.start_minutes_mean,
+      ...(kind==='mm-pm'?{appearance_bonus:1}:{})});
   }
   function apply(spec,extra={}) {navigate(address('workspace',{ws:spec?JSON.stringify(spec):'',...extra}));}
   function download(spec,filename='model-lab-request.json') {
@@ -174,7 +180,7 @@ window.ModelWorkspace = (() => {
       labelInput('Signeret beregningsresultat',resultFile)),message);
   }
   function offlinePanel(spec,original) {
-    const files=signedFiles(run=>{
+    function accept(run) {
         if(run.schema!==runSchema||run.class!=='hypothetical'||!same(run.request,spec)||
             ![original.runtime,archive.builder?.workspace_runtime].includes(run.runtime)||!run.runtime||
             !/^[a-f0-9]{64}$/.test(run.id)||run.plan.manager!==original.plan.manager||run.clock!==original.clock||
@@ -184,12 +190,14 @@ window.ModelWorkspace = (() => {
           throw new Error('Resultatet matcher ikke den viste konfiguration og låste runtime.');
         signedRuns.set(JSON.stringify(spec),run);
         render();
-    });
+    }
+    const files=signedFiles(accept);
+    const compute=LabRunner.controls('workspace',()=>spec,accept);
     const source=link('Opsætning og beregningskommando',repository+'/blob/'+library.site_source+'/docs/model-lab/WORKSPACE.md');
-    return details('Lokal beregning og signeret import',
+    return add(el('div'),compute,details('Lokal beregning og signeret import',
       el('p','Hent anmodningen, kør den isolerede Python-runtime og vælg derefter resultatet samt den offentlige nøgle fra din egen kørsel. Importen læses i browseren og gælder i den åbne fane.'),
       add(el('div',undefined,'actions workbench-actions'),button('Hent beregningsanmodning',()=>download(spec)),source),
-      files);
+      files));
   }
   function editor(result,params,spec) {
     const {index,original,run,imported}=result;
@@ -203,19 +211,20 @@ window.ModelWorkspace = (() => {
     state.id='workspace-run-status';state.setAttribute('role','status');
     const update=(next,extra)=>apply(next,{...extra,player:params.get('player'),value:params.get('value')});
     modelField.addEventListener('change',()=>update(updatedSpec(modelField.value,fixture,index),{fixture}));
-    if(kind==='mm'||kind==='pm') {
+    if(['mm','pm','mm-pm'].includes(kind)) {
       const matchField=options(archive.fixtures.map(row=>[row.uuid,`GW${row.gw} · ${matchName(row,true)}`]),fixture);
       matchField.addEventListener('change',()=>update(updatedSpec(kind,matchField.value,index,spec.intervention)));
       inputs.push(labelInput('Kamp for ændring',matchField));
     }
-    if(kind==='mm') {
+    if(kind==='mm'||kind==='mm-pm') {
       const roster=archive.players.filter(p=>p.position!==1&&p.fixtures.includes(fixture)).map(p=>[p.uuid,p.name]).sort(byName);
       const playerField=options(roster,spec.intervention.player_uuid);
       const duration=el('input'); duration.type='number'; duration.min='1'; duration.max='90'; duration.step='any'; duration.required=true;
       duration.value=spec.intervention.start_minutes_mean;
       const commit=()=>{
         if(!duration.reportValidity()) return;
-        const change={kind,player_uuid:playerField.value,start_minutes_mean:duration.valueAsNumber};
+        const change={kind,player_uuid:playerField.value,start_minutes_mean:duration.valueAsNumber,
+          ...(kind==='mm-pm'?{appearance_bonus:1}:{})};
         if(!same(change,spec.intervention)) apply(request(fixture,change),{value:params.get('value')});
       };
       playerField.addEventListener('change',commit);
@@ -235,7 +244,8 @@ window.ModelWorkspace = (() => {
     }
     const examples=add(el('div',undefined,'actions workbench-actions'),...index.examples.filter(row=>row.request.intervention.kind!=='reference').map(row=>
       workspaceLink(changeLabel(row.request.intervention),row.request)));
-    const inspector=kind!=='reference'?defLink(index.capabilities[kind].definition,'Matematisk definition og kildespor'):null;
+    const definition=index.capabilities[kind]?.definition;
+    const inspector=definition?defLink(definition,'Matematisk definition og kildespor'):null;
     return panel('Working Model',add(el('div',undefined,'workbench'),...inputs),state,
       add(el('div',undefined,'actions workbench-actions'),inspector,spec?workspaceLink('Gendan reference',null):null),
       details('Vælg en udført genberegning',examples),spec?offlinePanel(spec,original):null);
