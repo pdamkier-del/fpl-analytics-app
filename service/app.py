@@ -15,11 +15,6 @@ jobs={};lock=threading.Lock();TTL=3600
 neon_archive_hooks.register(app, ORIGIN)
 neon_archive_hooks.initialize_background()
 
-if os.environ.get('MODEL_LAB_ENABLED') == '1':
-    from model_lab.site.hosted import mount_from_environment
-
-    app.wsgi_app = mount_from_environment(app.wsgi_app)
-
 def require_forecast_snapshot(forecast,expected):
     sys.path.insert(0,str(ROOT/'src'))
     from fpl_v1_1_model.forecast_snapshot import require_snapshot,forecast_digest
