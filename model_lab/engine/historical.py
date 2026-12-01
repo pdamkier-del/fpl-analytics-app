@@ -189,7 +189,7 @@ def shared_sources(runtime, origin):
     return {p.relative_to(source).as_posix():file_sha(p) for p in paths}
 
 
-def run_arm(runtime, origin, output, arm, *, strength=None):
+def run_arm(runtime, origin, output, arm, *, strength=None, timeout=420):
     env = worker_env('mm_pm')
     env['PYTHONPATH'] = os.pathsep.join(map(str,(ROOT,runtime/'src',runtime/'scripts',runtime/'analysis')))
     argv = [sys.executable,'-m','model_lab.engine.historical_worker','--inputs',str(origin.inputs),
@@ -197,7 +197,7 @@ def run_arm(runtime, origin, output, arm, *, strength=None):
     if strength is not None:
         argv.extend(('--strength',str(strength)))
     start = monotonic()
-    subprocess.run(argv,cwd=runtime,env=env,check=True,timeout=420)
+    subprocess.run(argv,cwd=runtime,env=env,check=True,timeout=timeout)
     return round(monotonic()-start,3)
 
 

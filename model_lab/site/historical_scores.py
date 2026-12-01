@@ -110,12 +110,13 @@ def measured_pair(rows, targets):
                        for row in rows) for target in targets}
 
 
-def score(runtime, capsules, replay, repo, weeks, *, role_replays=None):
+def score(runtime, capsules, replay, repo, weeks, *, role_replays=None, role_request=None):
     report = json.loads(check_bytes(blob(repo,REVIEW,REVIEW_PATH+'report.json'),REPORT_SHA,'weekly report'))
     revision,observed,labels = outcomes(repo,report)
     rows,sources,players,exclusions = [], [], {}, {}
     audit = {'normalized':0,'max_correction':0.}
-    study = None
+    require(role_request is None or role_replays is not None,'A research request requires candidate replays')
+    study = role_request
     with pinned_scorer(repo) as (metrics,roundoff,*_):
         for gw in weeks:
             origin = Origin.recover(runtime,capsules,gw)
@@ -125,8 +126,14 @@ def score(runtime, capsules, replay, repo, weeks, *, role_replays=None):
             if role_replays is not None:
                 from model_lab.engine.historical_role import load_candidate
                 candidate,alternative = load_candidate(runtime,origin,role_replays/f'gw{gw}',preset)
-                require(study is None or study==candidate['request'],'Role scores mix different requests')
-                study = candidate['request']
+                if role_request is None:
+                    require(study is None or study==candidate['request'],'Role scores mix different requests')
+                    study = candidate['request']
+                else:
+                    require(role_request['schema']==candidate['request']['schema'] and
+                            role_request['configuration']==candidate['configuration'] and
+                            {'gw':gw,'id':origin.metadata['id']} in role_request['origins'],
+                            'Cached replay is incompatible with the experiment request')
             boot = {p['id']:p for p in read(origin.inputs/'bootstrap.json')['elements']}
             roles = origin_roles(origin)
             control = arms['reference']['players']

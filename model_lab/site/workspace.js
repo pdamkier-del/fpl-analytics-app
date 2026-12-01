@@ -20,6 +20,21 @@ window.ModelWorkspace = (() => {
   const finiteDelta=(ref,work)=>Number.isFinite(ref)&&Number.isFinite(work)?work-ref:null;
   const byName=(a,b)=>a[1].localeCompare(b[1],'da');
   const optionRows=(values,label)=>[...new Set(values)].map(value=>[value,label(value)]).sort(byName);
+  const role=(row)=>row.role||'ukendt';
+  const populationLabels={player:'Spiller',team:'Hold ved prognosen',position:'Position',role:'Rolle ved prognosen'};
+
+  function populationControls(data,rows,params) {
+    return {
+      player:options(Object.entries(data.players).map(([id,p])=>[id,p.name]).sort(byName),params.get('player'),'Alle spillere'),
+      team:options(optionRows(rows.map(r=>r.team),id=>team(id)?.name||String(id)),params.get('team'),'Alle hold'),
+      position:options(optionRows(rows.map(r=>r.position),id=>archive.positions[id]||String(id)),params.get('position'),'Alle positioner'),
+      role:options(optionRows(rows.map(role),id=>id==='ukendt'?'Ukendt rolle':id),params.get('role'),'Alle roller'),
+    };
+  }
+  function inPopulation(row,filters) {
+    return Object.keys(populationLabels).every(key=>!filters[key]||
+      filters[key]===String(key==='player'?row.id:key==='role'?role(row):row[key]));
+  }
 
   function same(a,b) {
     if(a===b) return true;
@@ -105,15 +120,31 @@ window.ModelWorkspace = (() => {
     return request(fixture,{kind:'mm',player_uuid:chosen.uuid,start_minutes_mean:previous?.start_minutes_mean??sample.intervention.start_minutes_mean});
   }
   function apply(spec,extra={}) {navigate(address('workspace',{ws:spec?JSON.stringify(spec):'',...extra}));}
-  function download(spec) {
+  function download(spec,filename='model-lab-request.json') {
     const object=URL.createObjectURL(new Blob([JSON.stringify(spec,null,2)+'\n'],{type:'application/json'}));
     const anchor=link('Hent',object);
-    anchor.download='model-lab-request.json';
+    anchor.download=filename;
     anchor.click();
     setTimeout(()=>URL.revokeObjectURL(object),1000);
   }
   function fileInput(accept) {const input=el('input'); input.type='file'; input.accept=accept; return input;}
   function binary(value) {return Uint8Array.from(atob(value),(ch)=>ch.charCodeAt(0));}
+  async function signingKey(encoded) {
+    const spki=binary(encoded);
+    const key=await crypto.subtle.importKey('spki',spki,{name:'Ed25519'},false,['verify']);
+    return {key,encoded,sha:digestText(await crypto.subtle.digest('SHA-256',spki))};
+  }
+  async function verifyEnvelope(envelope,signer) {
+    if(envelope.schema!=='fpl.model-lab.workspace-signed/1.0'||envelope.key_sha256!==signer.sha)
+      throw new Error('Signeringsnøglen matcher ikke resultatet.');
+    const bytes=binary(envelope.payload);
+    if(!await crypto.subtle.verify('Ed25519',signer.key,binary(envelope.signature),bytes))
+      throw new Error('Signaturen kunne ikke verificeres.');
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  async function restoreSigned({envelope,publicKey}) {
+    return verifyEnvelope(envelope,await signingKey(publicKey));
+  }
   function signedFiles(accept,limit=4_000_000) {
     const keyFile=fileInput('.pem'), resultFile=fileInput('.json');
     const message=el('p',trustedKey?'Betroet nøgle: '+trustedKey.sha:'', 'workbench-status');
@@ -124,9 +155,7 @@ window.ModelWorkspace = (() => {
         if(!file||file.size>512) throw new Error('Vælg en Ed25519 public key i PEM-format.');
         const match=(await file.text()).trim().match(/^-----BEGIN PUBLIC KEY-----\s+([A-Za-z0-9+/=\s]+)-----END PUBLIC KEY-----$/);
         if(!match) throw new Error('Vælg en Ed25519 public key i PEM-format.');
-        const spki=binary(match[1].replace(/\s/g,''));
-        const key=await crypto.subtle.importKey('spki',spki,{name:'Ed25519'},false,['verify']);
-        trustedKey={key,sha:digestText(await crypto.subtle.digest('SHA-256',spki))};
+        trustedKey=await signingKey(match[1].replace(/\s/g,''));
         message.textContent='Betroet nøgle: '+trustedKey.sha;
       } catch(error) {trustedKey=null;message.textContent=error.message;}
     });
@@ -136,12 +165,9 @@ window.ModelWorkspace = (() => {
         if(!signer) throw new Error('Vælg først din lokale offentlige signeringsnøgle.');
         if(!file||file.size>limit) throw new Error('Vælg et signeret Model Lab-resultat under '+(limit/1_000_000)+' MB.');
         const envelope=JSON.parse(await file.text());
-        if(envelope.schema!=='fpl.model-lab.workspace-signed/1.0'||envelope.key_sha256!==signer.sha)
-          throw new Error('Signeringsnøglen matcher ikke resultatet.');
-        const bytes=binary(envelope.payload);
-        if(!await crypto.subtle.verify('Ed25519',signer.key,binary(envelope.signature),bytes)) throw new Error('Signaturen kunne ikke verificeres.');
+        const data=await verifyEnvelope(envelope,signer);
         if(trustedKey!==signer) throw new Error('Vælg den offentlige nøgle igen.');
-        await accept(JSON.parse(new TextDecoder().decode(bytes)));
+        await accept(data,{envelope,publicKey:signer.encoded});
       } catch(error) {message.textContent=error.message;}
     });
     return add(el('div'),add(el('div',undefined,'workbench'),labelInput('Offentlig Ed25519-nøgle',keyFile),
@@ -545,20 +571,16 @@ window.ModelWorkspace = (() => {
     }
     const rows=data.rows.map(values=>Object.fromEntries(data.row_fields.map((key,i)=>[key,values[i]])));
     const gws=data.sources.map(row=>row.gw), gwOptions=gws.map(gw=>[gw,'GW'+gw]);
-    const role=(row)=>row.role||'ukendt';
     const controls={
       target:options(Object.entries(data.targets).map(([id,t])=>[id,t.label]),params.get('target')),
       metric:el('select'),
-      player:options(Object.entries(data.players).map(([id,p])=>[id,p.name]).sort(byName),params.get('player'),'Alle spillere'),
-      team:options(optionRows(rows.map(r=>r.team),id=>team(id)?.name||String(id)),params.get('team'),'Alle hold'),
-      position:options(optionRows(rows.map(r=>r.position),id=>archive.positions[id]||String(id)),params.get('position'),'Alle positioner'),
-      role:options(optionRows(rows.map(role),id=>id==='ukendt'?'Ukendt rolle':id),params.get('role'),'Alle roller'),
+      ...populationControls(data,rows,params),
       from:options(gwOptions,params.get('from')||gws[0]),
       to:options(gwOptions,params.get('to')||gws.at(-1)),
       historical_origin:options(data.sources.map(s=>[s.origin||s.forecast,'GW'+s.gw+' · '+short(s.forecast)]),params.get('historical_origin'),'Alle origins'),
     };
-    const captions={target:'Målvariabel',metric:'Målemetode',player:'Spiller',team:'Hold ved prognosen',position:'Position',
-      role:'Rolle ved prognosen',from:'Fra gameweek',to:'Til gameweek',historical_origin:'Forecast-origin'};
+    const captions={target:'Målvariabel',metric:'Målemetode',...populationLabels,
+      from:'Fra gameweek',to:'Til gameweek',historical_origin:'Forecast-origin'};
     const stats=el('section');stats.id='historical-scores';
     const chart=el('div',undefined,'grid');
     const ledger=el('div');
@@ -577,7 +599,7 @@ window.ModelWorkspace = (() => {
       const from=Number(filters.from), to=Number(filters.to);
       const originByWeek=new Map(data.sources.map(s=>[s.gw,s.origin||s.forecast]));
       const cohort=rows.filter(row=>row.gw>=from&&row.gw<=to&&(!filters.historical_origin||filters.historical_origin===(row.origin||originByWeek.get(row.gw)))&&
-        ['player','team','position','role'].every(key=>!filters[key]||filters[key]===String(key==='player'?row.id:key==='role'?role(row):row[key])));
+        inPopulation(row,filters));
       const compatible=cohort.filter(row=>row.values?.[target]&&(!paired||row.working?.[target]));
       const scores=compatible.map(row=>row.values[target]);
       const working=paired?compatible.map(row=>row.working[target]):null;
@@ -696,5 +718,5 @@ window.ModelWorkspace = (() => {
     return kind?goLink('Åbn godkendt ændring i Model Workspace','workspace',{intervention:kind},'button'):null;
   }
   return {carry,showContext,view,evaluation,playerPanel,matchPanel,tracePanel,interventionLink,
-    signedFiles,same,download,planPanel};
+    signedFiles,restoreSigned,same,download,planPanel,populationControls,populationLabels,inPopulation};
 })();

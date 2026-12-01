@@ -312,7 +312,55 @@ def builder_assets(out, assets, paths, workspace, folder, historical, replay):
             'workspace_runtime':index['workspace_runtime']}
 
 
-def export(paths, inputs, library, out, *, runs=None, history_path=None, replay=None, builder=None, role_scores=None):
+def experiment_assets(out, assets, root, paths, workspace, builder, replay, role_scores, forecast):
+    from model_lab.engine.contracts import digest
+    from model_lab.experiments import manifest, report
+    from model_lab.experiments.log import Log, read_record
+    from model_lab.ts.replay import synthetic_manager
+
+    require(workspace and builder and replay and role_scores,'Experiment Lab extends the existing Builder and Historical Engine')
+    raw=synthetic_manager(forecast)
+    synthetic=sorted(p['id'] for p in raw['squad'])
+    builder_index=read(builder/'index.json')
+    archived_role=read(role_scores)
+    index={'schema':'fpl.model-lab.experiment-index/1.0','examples':{},
+           'proposals':{kind:manifest.example(kind) for kind in ('mm','ts')},'synthetic_start':synthetic}
+    for label in ('mm','ts','invalid'):
+        home=root/label
+        spec=read_record(home/'manifest.json')
+        log=Log(home,spec)
+        document=report.document(log,replay/'scores.json')
+        check_json(spec)
+        require(len(log.latest)==(2 if label=='invalid' else 6) and
+                [e['status'] for _,e in sorted(log.latest.items())]==
+                (['complete','rejected'] if label=='invalid' else ['complete']*6),'Incomplete public experiment or rejection')
+        if label=='mm':
+            require(spec['proposal']==index['proposals']['mm'] and spec['dataset']['source']==manifest.HISTORY_SHA and
+                    spec['binding']['runtime']==archived_role['sources'][0]['candidate_receipt']['runtime'],
+                    'Public MM experiment uses another data or source version')
+            shared=[s['candidate_receipt']['forecast_sha256'] for s in archived_role['sources']]
+            require([s['forecast_sha256'] for s in document['output']['3']['sources']]==shared,
+                    'Public MM strength 0.75 differs from Builder')
+            index['historical_binding']=spec['binding']
+        else:
+            require(spec['proposal']['kind']=='ts' and spec['binding']['runtime']==builder_index['runtime'] and
+                    spec['dataset']['origin']==workspace['reference']['origin'] and spec['dataset']['start_sha256']==digest(raw)
+                    and spec['dataset']['start_players']==synthetic,'Public TS experiment uses another archive or synthetic state')
+            require(document['output']['0']['run']==read(builder/'reference.json'),'Experiment reference differs from Builder')
+            if label=='ts':
+                require(spec['proposal']==index['proposals']['ts'] and document['output']['3']['run']==read(builder/'v41.json')
+                        and document['output']['5']['run']==read(builder/'blend.json'),'TS sweep differs from the verified Builder cases')
+            else:
+                require(log.latest[1]['reason']=='invalid_config' and '1' not in document['output'],'Invalid control unexpectedly ran')
+        relative=f'experiments/{label}.json'
+        save(out,relative,document,assets)
+        index['examples'][label]={'file':relative,'id':document['id']}
+    save(out,'experiments/index.json',index,assets)
+    return {'index':'experiments/index.json'}
+
+
+def export(paths, inputs, library, out, *, runs=None, history_path=None, replay=None, builder=None, role_scores=None,
+           experiments=None):
     archive = Original(paths)
     forecast = archive.forecast
     archive.validate_weekly(forecast)
@@ -468,7 +516,10 @@ def export(paths, inputs, library, out, *, runs=None, history_path=None, replay=
         public['workspace'] = workspace
     if builder or role_scores:
         public['builder'] = builder_assets(out,files,paths,workspace,builder,role_scores,replay)
+        if experiments:
+            public['experiments'] = experiment_assets(out,files,experiments,paths,workspace,builder,replay,role_scores,forecast)
         public['assets'] = files.copy()
+    require(not experiments or 'experiments' in public,'Experiment export requires Builder assets')
     save(out,'index.json',public,files)
     return coverage
 
@@ -482,10 +533,11 @@ def main():
     parser.add_argument('--historical-replay',type=Path)
     parser.add_argument('--builder',type=Path)
     parser.add_argument('--role-scores',type=Path)
+    parser.add_argument('--experiments',type=Path)
     options = parser.parse_args()
     result = export(RuntimePaths.from_document(read(options.paths)),options.inputs,read(options.library),options.out,
                     runs=options.runs,history_path=options.history,replay=options.historical_replay,
-                    builder=options.builder,role_scores=options.role_scores)
+                    builder=options.builder,role_scores=options.role_scores,experiments=options.experiments)
     print(json.dumps(result,sort_keys=True))
 
 

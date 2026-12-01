@@ -99,3 +99,7 @@ Oktober-B-kapslerne GW6–8 giver en separat historisk replayport med eksakt ark
 ## Mathematical Builder
 
 Builder registrerer et udskiftningspunkt for TS-horisontens dimensionsløse vægte og et versionsstyret MM-udskiftningspunkt for historisk fælles rolletildeling. TS genbruger de fastlåste kamp- og ugeartefakter, den originale shortlist og den eksisterende planner. MM genbruger oktoberkapslerne og scorer begge modeller med samme frosne spiller–kamp-udfald. Brugerens funktionsversioner gemmes lokalt i browseren. Tunge beregninger bruger samme isolerede lokale dispatchere og vises efter verificeret, signeret import. Yderligere udskiftningspunkter kræver egne datakontrakter og reproduktionsbevis. Experiment Lab har sin egen senere leverance. [Kontrakter, resultater og grænser](docs/model-lab/MATHEMATICAL_BUILDER.md)
+
+## Experiment Lab og forskningslog
+
+Experiment Lab fastlåser de godkendte TS- og MM-konfigurationer med reference, data, mål og budget før eksekvering. To verificerede serier viser transferrespons i GW13–18 og historisk udviklingsdiagnostik for rolletildeling i GW6–8. Forsøg og alle statusovergange bevares lokalt, og de signerede resultater kan genåbnes i browseren. Den fælles sammenligning bruger samme officielle udfald pr. spiller–kamp. Ablation, følsomhed og betingelser for usikkerhedsintervaller kommer fra samme evalueringskontrakt. Den næste samlede validering starter fra den dokumenterede A1–A12-matrix. [Forsøgsresultater, afgrænsning og reproduktion](docs/model-lab/EXPERIMENT_LAB.md)

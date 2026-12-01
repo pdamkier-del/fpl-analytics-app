@@ -43,8 +43,11 @@ def verify_backbone(origin, baseline, runtime, shared):
             {k:v for k,v in runtime.items() if k!='adapter_sha256'},'Candidate inputs or numerical source differ from the reference')
 
 
-def replay(runtime, capsules, references, destination, spec):
+def replay(runtime, capsules, references, destination, spec, *, weeks=None, timeout=420):
     origins=resolve(runtime,capsules,spec)
+    if weeks is not None:
+        require(weeks and set(weeks)<={origin.gw for origin in origins},'Replay subset is outside the request')
+        origins=[origin for origin in origins if origin.gw in weeks]
     identity=verify_runtime(runtime)
     cfg=spec['configuration']
     destination.mkdir(parents=True,exist_ok=True)
@@ -58,7 +61,7 @@ def replay(runtime, capsules, references, destination, spec):
         require(not target.exists(),'Use a new historical candidate output directory')
         with TemporaryDirectory(dir=destination,prefix=f'role-gw{gw}-') as temp:
             stage=Path(temp)/'verified'
-            elapsed=run_arm(runtime,origin,stage,ROLE_ARM,strength=cfg['strength'])
+            elapsed=run_arm(runtime,origin,stage,ROLE_ARM,strength=cfg['strength'],timeout=timeout)
             forecast=check_result(origin,stage,'reference' if cfg['strength']==.5 else ROLE_ARM)
             if cfg['strength']==.5:
                 for name, key in [('audit.json','audit_sha256'),('scenarios.json.gz','scenario_sha256')]:
