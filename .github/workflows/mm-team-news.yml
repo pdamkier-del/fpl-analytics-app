@@ -51,6 +51,8 @@ jobs:
       - uses: actions/deploy-pages@v4
         with:
           artifact_name: team-news-pages-${{ github.run_id }}
+      - name: Read back the retained Model Lab
+        run: python .publication-guard/scripts/retain_model_lab_pages.py --site .mm-preview-site --readback
       - name: Request one needed model refresh after new official news
         env:
           GH_TOKEN: ${{ github.token }}

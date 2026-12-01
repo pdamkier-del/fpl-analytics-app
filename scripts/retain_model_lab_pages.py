@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tarfile
 from tempfile import TemporaryDirectory
-from time import time_ns
+from time import sleep, time_ns
 from urllib.request import Request, urlopen
 
 PUBLIC = 'https://pdamkier-del.github.io/fpl-analytics-app/model-lab/publication.json'
@@ -91,7 +91,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', type=Path, default=Path.cwd())
     parser.add_argument('--site', type=Path, required=True)
+    parser.add_argument('--readback', action='store_true')
     args = parser.parse_args()
+    if args.readback:
+        expected = inventory(args.site/'model-lab')
+        if not expected:
+            raise ValueError('Missing Lab package for readback')
+        paths = ('publication.json', 'index.html', 'archive/workspace/historical.json',
+                 'archive/experiments/index.json', 'local_runner.js')
+        for attempt in range(24):
+            try:
+                for path in paths:
+                    if path not in expected and path != 'publication.json':
+                        continue
+                    request = Request(f'{PUBLIC.removesuffix(MARKER)}{path}?retain={time_ns()}',
+                                      headers={'Cache-Control': 'no-cache'})
+                    with urlopen(request, timeout=12) as response:
+                        if sha256(response.read()).hexdigest() != expected[path]:
+                            raise ValueError(f'Pages asset differs: {path}')
+                print(json.dumps({'readback': 'match', 'manifest_sha256': expected[MARKER]}), flush=True)
+                return
+            except (OSError, ValueError):
+                if attempt == 23:
+                    raise
+                sleep(4)
     # Called inside the same Pages concurrency group as the Model Lab deploy.
     request = Request(f'{PUBLIC}?retain={time_ns()}',headers={'Cache-Control':'no-cache'})
     with urlopen(request,timeout=40) as response:

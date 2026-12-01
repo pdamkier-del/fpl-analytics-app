@@ -114,6 +114,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check out publication guards
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .publication-guard
+          sparse-checkout: |
+            scripts/retain_model_lab_pages.py
+            scripts/refresh_player_match_context.py
+            scripts/player-match-context-freshness.patch
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Require unchanged model mathematics and integrate reviewed UI only
         env:
           PYTHONPATH: src:scripts:.
@@ -164,7 +175,10 @@ jobs:
           cp "$RUNNER_TEMP/reviewed-planner-experience.js" app/mm-preview/planner-experience.js
           cp "$RUNNER_TEMP/reviewed-team-news.js" app/mm-preview/dashboard-team-news.js
           python -c "import json;from pathlib import Path;from publish_unified_b_chain import synchronize_audit;synchronize_audit(Path('app/mm-preview/current'),json.loads(Path('app/mm-preview/current/forecast.json').read_text()))"
-          python scripts/collect_player_match_context.py
+          git fetch origin free-github-static-20261010
+          verified_publication=$(git rev-parse FETCH_HEAD)
+          python .publication-guard/scripts/refresh_player_match_context.py --revision "$verified_publication"
+          git apply .publication-guard/scripts/player-match-context-freshness.patch
           python scripts/build_preview_history_archive.py
           python analysis/audit_history_archive.py --archive app/mm-preview/history-archive --db work/core.sqlite3 --out unified-history-archive-reconciliation.json
           python analysis/audit_player_chain.py --capture app/mm-preview --inputs .B-origin-evidence/work/current-B-inputs --out app/mm-preview/input-audit --require-source-linkage
@@ -243,6 +257,7 @@ jobs:
           path: |
             unified-*-browser.json
             unified-history-archive-reconciliation.json
+            unified-match-context-refresh.json
           retention-days: 90
       - uses: actions/upload-artifact@v4
         with:
@@ -256,15 +271,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/publish_mm_preview.py
-      - name: Check out the Pages preservation guard
-        if: ${{ github.event_name != 'pull_request' }}
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          path: .publication-guard
-          sparse-checkout: scripts/retain_model_lab_pages.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
       - name: Retain the verified Model Lab publication
         if: ${{ github.event_name != 'pull_request' }}
         run: python .publication-guard/scripts/retain_model_lab_pages.py --site .mm-preview-site
@@ -279,6 +285,9 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         with:
           artifact_name: mm-current-preview-pages-${{ github.run_id }}
+      - name: Read back the retained Model Lab
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python .publication-guard/scripts/retain_model_lab_pages.py --site .mm-preview-site --readback
       - name: Confirm the served Pages UI and compute both plans with synthetic state
         if: ${{ github.event_name == 'push' }}
         timeout-minutes: 14
