@@ -272,9 +272,10 @@ def mount(app, settings):
     return mounted
 
 
-def mount_from_environment(app):
+def mount_from_environment(app, *, connection=None):
     try:
-        connection = configured_connection()
+        if connection is None:
+            connection = configured_connection()
         settings = configuration(connection)
         if os.environ.get('MODEL_LAB_MIGRATE') == '1':
             from model_lab.registry.store import initialize
