@@ -127,9 +127,13 @@ async function main(){
     assert.equal(first.attempt,2);
     assert.equal(JSON.parse(run.manifest).attempts[1].value,.735);
     assert.equal(run.output['1'].path.length,6);
-    assert(!Object.hasOwn(run.cache.numerical_starts,'b.mm-pm.fixture@1.0.0'),'TS edit recomputed fixture draws');
-    for(const key of ['b.mm-pm.fixture@1.0.0','b.pm.weekly@1.0.0'])
+    const candidate=run.events.map(event=>JSON.parse(event)).findLast(event=>event.ordinal===1&&event.status==='complete');
+    for(const key of ['b.mm-pm.fixture@1.0.0','b.pm.weekly@1.0.0']) {
+      assert.equal(candidate.reuse[key],true,key+' was started again for the TS edit');
       assert.equal(run.output['1'].run.artifacts[key],run.output['0'].run.artifacts[key]);
+    }
+    // A resumed manifest may already have completed its cold reference attempt.
+    if(run.cache) assert(!Object.hasOwn(run.cache.numerical_starts,'b.mm-pm.fixture@1.0.0'));
     await p.waitForURL(/record=[a-f0-9]{64}/,{timeout:30000});
     await p.getByRole('heading',{name:'Forskningslog',exact:true}).waitFor();
     await p.getByText('Manuel forskningskonklusion',{exact:true}).click();
