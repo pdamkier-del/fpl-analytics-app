@@ -38,14 +38,17 @@ window.LabPlots = (() => {
     return figure;
   }
   function scale(ctx,w,h, min,max,xCaption,yCaption,ticks,formatTick=fmt) {
-    const left=38, right=w-20, top=17, bottom=h-29;
+    const grid=Array.from({length:5},(_,i)=>min+(max-min)*i/4);
+    const labels=grid.map(v=>formatTick.format(v));
+    const left=Math.max(38,Math.ceil(Math.max(...labels.map(label=>ctx.measureText(label).width)))+7);
+    const right=w-20, top=17, bottom=h-29;
     const y = (v) => bottom - (v-min)/(max-min)*(bottom-top);
     const x = (v) => left + v*(right-left);
     ctx.strokeStyle='#d9e5d9'; ctx.fillStyle='#426055'; ctx.textAlign='right';
-    for (let i=0;i<5;i++) {
-      const v=min+(max-min)*i/4, py=y(v);
+    for (const [i,v] of grid.entries()) {
+      const py=y(v);
       ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(right,py);ctx.stroke();
-      ctx.fillText(formatTick.format(v),left-4,py+3);
+      ctx.fillText(labels[i],left-4,py+3);
     }
     ctx.textAlign='left';ctx.fillText(yCaption,left,9);
     ctx.textAlign='center';
@@ -57,7 +60,7 @@ window.LabPlots = (() => {
     const values = series.flatMap(row=>row.values).filter(Number.isFinite);
     if (!values.length) return null;
     const low=Math.min(...values), high=Math.max(...values);
-    const padding=(high-low)*.08||Math.max(Math.abs(high)*.08,1e-4);
+    const padding=Math.max((high-low)*.08,Math.abs(high)*1e-4,1e-6);
     const min=tight?low-padding:Math.min(0,low), max=tight?high+padding:Math.max(1,high);
     return setup(title,series,description,(ctx,w,h)=>{
       const last=Math.max(labels.length-1,1);
