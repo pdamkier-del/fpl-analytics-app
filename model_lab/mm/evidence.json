@@ -1,0 +1,108 @@
+{
+  "archive_input_hashes": 9,
+  "archived_mm_moments_max_abs": {
+    "p_60_plus": 0.0,
+    "p_90": 0.0,
+    "p_play": 0.0,
+    "p_start": 0.0,
+    "p_sub_given_not_start": 0.0,
+    "start_minutes": 0.0,
+    "sub_minutes": 0.0,
+    "xmins": 0.0
+  },
+  "code_hashes_verified": 20,
+  "companion_evidence_sha256": "981bbbc07326e15dbc49d854b1471f8898c1abbf820b37d7383393651aadc5a2",
+  "comparisons": {
+    "aligned_player_gw_vectors": 4044,
+    "draws": 400,
+    "fixtures": 60,
+    "gk_player_fixtures": 456,
+    "player_fixtures": 4044,
+    "representative_xis": 120,
+    "shared_scenarios_sha256": "5d8eef3b4da09057939afaeec19a9a9313d433aa6547914b51d0aef9a0ce59ea",
+    "team_fixture_timeline_audits": 120
+  },
+  "composition_sha256": "1452a8ac06b35847132ce427aa1fa44942fb617e744e2f583f3c386bfb813a95",
+  "forecast_file_sha256": "ec3428606575bd6a2cd1b19240b32d92b8615260c994647fb66b75fec87e702a",
+  "forecast_reference": "fpl-forecast-2026-27-gw13-b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164",
+  "forecast_sha256": "72a996878984bfc8663a0fb0a254d49d0719d200ba4bbc07f4769e3684b9e4cb",
+  "full_replay": {
+    "absent_named_origin_files": [
+      "bootstrap.json",
+      "historical-physical-ledger.csv.gz",
+      "history.csv.gz",
+      "medical-return-training.csv.gz",
+      "physical-ledger.csv.gz",
+      "pm.csv.gz",
+      "provenance.json",
+      "roles.csv.gz",
+      "target.csv.gz"
+    ],
+    "note": "The public Release verifies the publication boundary. The separate replay verifies numerical execution using the matching original producer input artifact.",
+    "required_additional_state": [
+      "as-issued goalkeeper duration observations and roster verification",
+      "historical goalkeeper fit and exact rules",
+      "full joint per-match prepared runtime inputs"
+    ],
+    "status": "requires_origin_artifact",
+    "unarchived_output_fields": [
+      "per-draw on/off intervals",
+      "full probability-weighted XI support"
+    ]
+  },
+  "goalkeeper_moments_max_abs": {
+    "p_60_plus": 0.0,
+    "p_90": 0.0,
+    "p_play": 0.0,
+    "p_start": 0.0,
+    "p_sub_given_not_start": 0.0,
+    "start_minutes": 0.0,
+    "sub_minutes": 0.0,
+    "xmins": 0.0
+  },
+  "mm_to_pm_moments_max_abs": {
+    "p_60_plus": 0.0,
+    "p_90": 0.0,
+    "p_start": 0.0,
+    "p_sub_given_not_start": 0.0,
+    "xmins": 0.0
+  },
+  "original_stage_reproducibility": {
+    "passed": true,
+    "six_gw_fixtures": 60,
+    "stages": [
+      {
+        "all_gk_team_minutes_90": true,
+        "exact_full_horizon_comparison": true,
+        "fixtures": 1,
+        "rows": 73,
+        "scope": "one-match"
+      },
+      {
+        "all_gk_team_minutes_90": true,
+        "exact_full_horizon_comparison": true,
+        "fixtures": 10,
+        "rows": 674,
+        "scope": "one-gw"
+      }
+    ]
+  },
+  "pmf_file_sha256": "3ed607e77ee014cf3156a5fe37c910447da4fe1fa37721a32e5a765170424a35",
+  "pmf_internal_max_abs": {
+    "conditional_mean": 6.726215540743163e-14,
+    "p_60_plus": 0.0,
+    "p_90": 0.0,
+    "p_play": 0.0,
+    "sum": 3.1086244689504383e-15,
+    "xmins": 2.1316282072803006e-14
+  },
+  "provider_release_id": 461894237,
+  "publication_at": "2026-11-28T22:09:41+00:00",
+  "scope": "verified_archived_output_boundary",
+  "source_revision": "161b67b6fb8786a38e78c245b92a03ad841575d8",
+  "tolerances": {
+    "archive_moments_abs": 0,
+    "mm_to_pm_moments_abs": 1e-07,
+    "pmf_and_moments_abs": 1e-08
+  }
+}

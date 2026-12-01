@@ -1,0 +1,205 @@
+{
+  "archive_revision": "b5bac3d25932536500d32d8ccce0f6d16ee9a29fab7bfdb07eb1447f03ca3164",
+  "component_parameters": {
+    "ts.b.bb": {
+      "timing_lambda": 20
+    },
+    "ts.b.chip_coordinator": {
+      "timing_lambda_bb": 20,
+      "timing_lambda_fh": 10,
+      "timing_lambda_wc": 20
+    },
+    "ts.b.fh": {
+      "pool_per_position": 45,
+      "solver_limit_seconds": 25
+    },
+    "ts.b.scorer": {
+      "draw_count": 400
+    },
+    "ts.b.tc": {
+      "baseline_points": 8.57,
+      "full_half_required": true,
+      "headroom_points": 0.5
+    },
+    "ts.b.v3": {
+      "chips": false,
+      "rho": 0.6,
+      "shortlist_rho": 0.6
+    },
+    "ts.b.v4_1": {
+      "chips": false,
+      "rho": 0.9,
+      "shortlist_rho": 0.6
+    },
+    "ts.b.wc": {
+      "max_milp_proposals": 2,
+      "solver_limit_seconds": 8
+    },
+    "ts.b.wc_bb_followup": {
+      "fixed_wildcard_path": true
+    },
+    "ts.settle": {
+      "historical_autosubs": true
+    },
+    "ts.state_transition": {
+      "currency": "integer tenths GBP million"
+    }
+  },
+  "composition_sha256": "fc28ca6b0e6a48d2cdd7b60836a4e736608d3ceacf7cb77bd5bfb15ed5b19b82",
+  "configuration": {
+    "beam_width": 20,
+    "candidate_backend": "fast_local",
+    "candidate_limit_per_position": 18,
+    "candidate_return_per_depth": 12,
+    "candidates_per_transfer_count": 1,
+    "discount_transfer_costs": false,
+    "free_hit_gw": null,
+    "hit_uncertainty_buffer": 1.0,
+    "local_bundle_beam": 60,
+    "max_transfers_per_week": 5,
+    "milp_time_limit": 2.0,
+    "top_targets_per_position": 18,
+    "weights": [
+      1.0,
+      0.6,
+      0.36,
+      0.216,
+      0.1296,
+      0.07776
+    ]
+  },
+  "configuration_sha256": "81768901d42b8735ed780bfb7a940f15224a5076a083cfbb0a42844ddd3b1b53",
+  "external_inputs": {
+    "decision_at": {
+      "type": "historical UTC snapshot time for simulation",
+      "value": "2026-11-28T21:38:44.690037+00:00"
+    },
+    "forecast": {
+      "sha256": "72a996878984bfc8663a0fb0a254d49d0719d200ba4bbc07f4769e3684b9e4cb",
+      "type": "B published forecast JSON"
+    },
+    "manager": {
+      "observed_at": "2026-11-28T21:38:44.690037+00:00",
+      "rule": "weak legal £100m squad from archived prices and xP, zero FT, chips unused",
+      "sha256": "2322920ce6593aac10edba9e1675e4d22633c5e4ccbb12f6e9d80cdc57502199",
+      "type": "public synthetic ReplayState specification"
+    },
+    "market": {
+      "bootstrap_sha256": "0acbd09d92149dab3b7760d441ddada94e64a44fcd2766ca97497b97f66b85f8",
+      "fixtures_sha256": "443a56e3ffccf5679a45467a5cad057c35cef305d86174c5a391e657cfc6a770",
+      "type": "official forecast-aligned FPL elements and fixture snapshot"
+    },
+    "settlement": {
+      "status": "separate postdeadline stage",
+      "type": "official final outcome table and verified decision"
+    },
+    "tc": {
+      "status": "missing_for_this_origin",
+      "type": "separately verified full-half vFinal samples and receipt"
+    }
+  },
+  "flow": [
+    {
+      "entry": "timeline",
+      "id": "mm",
+      "input": "archives, fixture/club/player identity and verified origin",
+      "output": "minute trajectories [fixture, player, draw]"
+    },
+    {
+      "entry": "pm.scenarios",
+      "id": "pm",
+      "input": "same fixture timeline and draw RNG",
+      "output": "aligned FPL points [fixture, player, draw]"
+    },
+    {
+      "entry": "ts.path",
+      "id": "ts",
+      "input": "week sums in original draw order, market and manager snapshot",
+      "output": "decision JSON with XI, C, VC, hits, moves and six-GW action/state path"
+    },
+    {
+      "entry": "ts.recommended_action",
+      "id": "action",
+      "input": "first path step plus separately scored chip opportunities",
+      "output": "recommended action with independent v4.1 chip-free comparison"
+    }
+  ],
+  "forecast_sha256": "72a996878984bfc8663a0fb0a254d49d0719d200ba4bbc07f4769e3684b9e4cb",
+  "information_cutoff": "2026-11-28T21:38:44.690037+00:00",
+  "input_archive_sha256": "1c723a02214baf67df818d3e4514bc99b7b95bc6b0e3a54ddbcaa22236709375",
+  "input_hashes": {
+    "bootstrap.json": "63e85c622d218ee7782b9f859c9cca167426c53908609c39f587b935ecef63f4",
+    "historical-physical-ledger.csv.gz": "9cada2d783fb92c46c3eaa5cd0878531685430a0f19ff9f4dccd05424022493d",
+    "history.csv.gz": "7c4ae794a1fec5527927662e24f70c58c965ad16e05135019acbd91bfefa8cf1",
+    "medical-return-training.csv.gz": "a76aa9d2cb61ec2bcca2b6169dfdc90889700396d1184d8f81c44dd17d9d94b4",
+    "physical-ledger.csv.gz": "8db39243fc6f3cb8df67521a53114ee0ce941cb65b6f5bb744fedf43c2930d06",
+    "pm.csv.gz": "957673b08f69016097c91e5288225128a3f0de29a7deae0d436447e82cb7e230",
+    "provenance.json": "cce1704a500b81a8459a56e610cec8464ad41e5819b2e030103490d776153b05",
+    "roles.csv.gz": "09dd7bb9f916ed9946c9c0ef49b501b5d63a01e652ba7ca2e6e283dbe419e2c6",
+    "target.csv.gz": "cda24b56cf821dd66a47a3089446d733b2e366b2f93e78e32cb8e2615ef1396a"
+  },
+  "manager_source": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+  "manager_source_sha256": {
+    "scripts/b_preview_ts.py": "79160ea3fa20a35347393a0ea08c48ec65be50b88c5d8080d77d78251f98ad2c",
+    "scripts/b_snapshot_policy.py": "dfdd405f4fad552ca5131e8025bafde6488ad5a80280266d35a7aa99c71c8997",
+    "scripts/run_joint_fh_wc_stopping_replay.py": "829c5ace1fc24c9d78343a046cd7902a6316d5bd90d6b094ce78fe8b8f40a161",
+    "scripts/run_live_locked_ts.py": "018fa6b0620c6c853bc053cebcaa09addeebf24c7ebb1bd7e07f5840300d9efb",
+    "scripts/run_live_tc_scenarios.py": "6c5aac8262b616fb0eb807522eb9452265ae2158c9173143e0aa886d32af571b",
+    "scripts/run_ts_v3_locked_mm_pm_large_replay.py": "4e956af30964e4c047427d375944e9118050ac957639b8c1b08e156670011ab7",
+    "service/manager_job.py": "4fe0951074fff74a2b97af3c39eb0d1dcf0dc442c858fa2eaf70b0173b6b0d5a",
+    "service/neon_private_archive.py": "e857d2c10c927e64ad5d6357ac87425fe2a15a938a3ac5c4ef7e9d709c7128da",
+    "service/preview_manager_job.py": "c55c10acbf501cfbd4fd9d131d7cdce6ac3d01fa0c2a6b51aa90ee435e26eae0",
+    "service/private_ts_validation.py": "5d72c5a626af19e9ad0708aa04979504153f453fc69aaf248ce84944e669e6bf",
+    "service/wildcard_bb_plan.py": "3b9d8affaf6e2045f25a817b90aa880ca3659389d76322a892a2f767df3ad630",
+    "src/fpl_v1_1_model/forecast_snapshot.py": "7f53460bf6054107d7a926518a003c09b164829fee6b9cebf60244f73adaf073",
+    "src/fpl_xpts/bench_boost_policy.py": "4ba947f7a19a1888832af6b7e7e684ad9c90a16b126c55ddfe879cb271d90682",
+    "src/fpl_xpts/chip_planner.py": "9e5a16c2b80d5644266e80d1388c4a8abb3619ca51eb6596ccf0120bc9bf0dbe",
+    "src/fpl_xpts/fh_transfer_planner.py": "210d68776814a49e9b1bf11265fb5d366a51e3136592cf7400e2055ae4a5271d",
+    "src/fpl_xpts/final_chip_coordinator.py": "de0e3dd38ae8fe0a994c4272d799172d847ba588861e921db1f193e6893a85a6",
+    "src/fpl_xpts/optimize.py": "9d10d292d0cb5928e481dcc65bc31e0605843a6cf90b67b57ffb0e553dda2ac6",
+    "src/fpl_xpts/season_replay.py": "c17ec0c5fcdee583539962bf705c5f72bf4ea9776a0291e23a429cfe4dd603b1",
+    "src/fpl_xpts/simple_chip_thresholds.py": "541703d7d13d6cabfa35f0c122a6a84e68281ab5dcb7f674a30df24aedf6c47c",
+    "src/fpl_xpts/tc_chip_bridge.py": "6c8221a43f05012617c4d2128f4a503bda179757e0a648d4559fb7955cd43925",
+    "src/fpl_xpts/transfer_planner.py": "1b424db371b1ec86d30f1162528437d20637fa6e10dcdf6a667d987b95ec6f04",
+    "src/fpl_xpts/transfer_planner_joint.py": "299ff0e1219b25d885754a24afaf551af24c0487563b0ee9851a5db43fcca8d5",
+    "src/fpl_xpts/wildcard_planner_v2.py": "49c58c43a26e523e6c98597e493ccb1c17117cd839a9a5e81ec2c61e00b19289",
+    "src/fpl_xpts/wildcard_ts_action.py": "2e5572ca48b79484565b268aaa2c94bdfa1859c1c67e5055f8ef41f0ad1076a9"
+  },
+  "model_source": "161b67b6fb8786a38e78c245b92a03ad841575d8",
+  "official_deadline": "2026-12-01T18:30:00Z",
+  "operators": [
+    "mm.b.unified@1.0.0",
+    "pm.b.vfinal@1.0.0",
+    "ts.b.v3@3.0.0",
+    "ts.b.v4_1@4.1.0",
+    "ts.b.scorer@1.0.0",
+    "ts.b.fh@1.0.0",
+    "ts.b.wc@1.0.0",
+    "ts.b.bb@1.0.0",
+    "ts.b.tc@2.0.0",
+    "ts.b.chip_coordinator@1.0.0",
+    "ts.b.wc_bb_followup@1.0.0",
+    "ts.settle@1.0.0",
+    "ts.state_transition@1.0.0"
+  ],
+  "rng": {
+    "algorithm": "numpy.default_rng",
+    "draw_order": "sequential_rng_per_fixture",
+    "draws": 400,
+    "fixture_base_seed": 93000000,
+    "fixture_order": "sorted_fixture_uuid",
+    "sobol_seed": 20261024,
+    "sobol_states": 128
+  },
+  "scenario_configuration": {
+    "across_fixtures": "independent seeded draws",
+    "draws": 400,
+    "outfield_substitutions": "paired normal-match timeline; shared MM/PM marginal law",
+    "parameter_uncertainty_included": false,
+    "version": "shared-PM-match-draws-v1",
+    "within_match": "shared"
+  },
+  "schema": "fpl.model-lab.composition/2.0",
+  "track": "model_lab",
+  "upstream_composition_sha256": "6006d5046b683bc5a90b184a6284f7bb0dafbe6e5ac81d5f5b9dd2b22216def9"
+}
