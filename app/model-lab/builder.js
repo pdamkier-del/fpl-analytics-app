@@ -205,18 +205,20 @@ window.ModelBuilder = (() => {
       const cached=localRuns.find(run=>W.same(run.request,expected));
       resultView(cached||null,Boolean(cached));
       if(!cached) status.textContent='Gyldig modellering · Afventer faktisk genberegning fra den lokale Python-runtime.';
-      const files=W.signedFiles(run=>{
+      function accept(run){
         if(!out.isConnected||!W.same(compiled.function,validated().function)) throw new Error('Åbn samme funktion før import.');
         validateTs(run,expected,compiled,index,baseline);
         localRuns.push(run);
         if(localRuns.length>8) localRuns.shift();
         resultView(run,true);
-      });
-      offline.replaceChildren(details('Lokal TS-beregning og signeret import',
+      }
+      const files=W.signedFiles(accept);
+      const compute=LabRunner.controls('ts-function',()=>expected,accept);
+      offline.replaceChildren(...(compute?[compute]:[]),details('Lokal TS-beregning og signeret import',
         el('p','Hent anmodningen, kør den isolerede planner lokalt og importér den signerede kvittering.'),
         add(el('div',undefined,'actions workbench-actions'),button('Hent TS-anmodning',()=>W.download(expected)),source('Beregningskommandoer')),
         files));
-      offline.firstChild.open=true;
+      offline.querySelector('details').open=!compute;
     }
     const runButton=button('Anvend funktionen på TS',()=>{
       try {apply();} catch(problem) {error.textContent=problem.message;}

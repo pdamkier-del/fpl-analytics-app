@@ -6,16 +6,17 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Undersøg FPL Analytics’ matematiske bibliotek, arkiver og beregningskæde.">
   <title>FPL Model Lab</title>
-  <link rel="stylesheet" href="../lab.css?v=eeb185640e66028667e3">
-  <script defer src="../plots.js?v=eeb185640e66028667e3"></script>
-  <script defer src="../workspace.js?v=eeb185640e66028667e3"></script>
-  <script defer src="../builder_math.js?v=eeb185640e66028667e3"></script>
-  <script defer src="../builder.js?v=eeb185640e66028667e3"></script>
-  <script defer src="../experiment_contracts.js?v=eeb185640e66028667e3"></script>
-  <script defer src="../experiments.js?v=eeb185640e66028667e3"></script>
-  <script defer src="../lab.js?v=eeb185640e66028667e3"></script>
+  <link rel="stylesheet" href="../lab.css?v=8f6069538331a1312f5d">
+  <script defer src="../plots.js?v=8f6069538331a1312f5d"></script>
+  <script defer src="../local_runner.js?v=8f6069538331a1312f5d"></script>
+  <script defer src="../workspace.js?v=8f6069538331a1312f5d"></script>
+  <script defer src="../builder_math.js?v=8f6069538331a1312f5d"></script>
+  <script defer src="../builder.js?v=8f6069538331a1312f5d"></script>
+  <script defer src="../experiment_contracts.js?v=8f6069538331a1312f5d"></script>
+  <script defer src="../experiments.js?v=8f6069538331a1312f5d"></script>
+  <script defer src="../lab.js?v=8f6069538331a1312f5d"></script>
 </head>
-<body data-scope="teams" data-view="teams" data-root="../" data-build="eeb185640e66028667e3">
+<body data-scope="teams" data-view="teams" data-root="../" data-build="8f6069538331a1312f5d">
   <a class="skip" href="#workspace">Hop til indhold</a>
   <header class="top">
     <div class="top-inner">
@@ -25,31 +26,34 @@
         <input id="global-query" type="search" placeholder="Søg spiller, variabel eller model" autocomplete="off" required>
         <button type="submit" aria-label="Søg">Søg</button>
       </form>
-      <a class="production" href="../../mm-preview/app/">FPL Analytics <span aria-hidden="true">↗</span></a>
+      <a class="production" href="https://pdamkier-del.github.io/fpl-analytics-app/mm-preview/app/">FPL Analytics <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <nav class="navigation" aria-label="Model Lab">
         <a data-nav="home" href="../">Forside</a>
-        <h2>Matematisk bibliotek</h2>
-        <a data-nav="variables" href="../library/">Variabler</a>
-        <a data-nav="functions" href="../?view=functions">Funktioner</a>
-        <a data-nav="parameters" href="../?view=parameters">Parametre</a>
-        <a data-nav="operator" href="../?view=operator">Operatorer</a>
-        <h2>Explorer</h2>
+        <a data-nav="models" href="../models/">Model Explorer</a>
         <a data-nav="workspace" href="../workspace/">Model Workspace</a>
         <a data-nav="builder" href="../builder/">Mathematical Builder</a>
-        <a data-nav="experiments" href="../experiments/">Experiment Lab</a>
         <a data-nav="evaluation" href="../evaluation/">Historisk evaluering</a>
-        <a data-nav="models" href="../models/">Model Explorer</a>
-        <a data-nav="players" href="../players/">Spillere</a>
-        <a data-nav="teams" href="../teams/">Hold</a>
-        <a data-nav="matches" href="../matches/">Kampe</a>
-        <a data-nav="data" href="../data/">Data og arkiver</a>
-        <a data-nav="evidence" href="../?view=evidence">Verifikation</a>
+        <a data-nav="experiments" href="../experiments/">Experiment Lab</a>
         <a data-nav="research" href="../?view=research">Forskningslog</a>
       </nav>
+      <details class="nav-library">
+        <summary>Bibliotek og data</summary>
+        <nav class="navigation" aria-label="Bibliotek og data">
+          <a data-nav="variables" href="../library/">Variabler</a>
+          <a data-nav="functions" href="../?view=functions">Funktioner</a>
+          <a data-nav="parameters" href="../?view=parameters">Parametre</a>
+          <a data-nav="operator" href="../?view=operator">Operatorer</a>
+          <a data-nav="players" href="../players/">Spillere</a>
+          <a data-nav="teams" href="../teams/">Hold</a>
+          <a data-nav="matches" href="../matches/">Kampe</a>
+          <a data-nav="data" href="../data/">Data og arkiver</a>
+          <a data-nav="evidence" href="../?view=evidence">Verifikation</a>
+        </nav>
+      </details>
     </aside>
     <main id="workspace" class="workspace" tabindex="-1">
       <nav id="crumbs" class="crumbs" aria-label="Brødkrummesti"></nav>
