@@ -79,6 +79,9 @@ jobs:
           LAB_RUNNER_URL_FILE="$RUNNER_TEMP/lab-runner" NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" \
             BROWSER_PATH="$(command -v google-chrome || command -v chromium)" \
             node model_lab/site/test_local.cjs > public-receipts/browser.txt
+          LAB_URL="$(cut -d'#' -f1 "$RUNNER_TEMP/lab-runner")" NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" \
+            BROWSER_PATH="$(command -v google-chrome || command -v chromium)" \
+            node model_lab/site/test_workspace.cjs > public-receipts/historical-browser.txt
       - uses: actions/upload-artifact@v4
         with:
           name: verified-public-lab-smoke

@@ -216,6 +216,7 @@ def catalogue_for_ts(library, forecast):
 def workspace_assets(out, assets, forecast, models, runs, history, replay=None):
     from model_lab.engine.contracts import digest
     from model_lab.engine.workspace import PUBLIC_INDEX, RESULT, reference_for
+    from model_lab.site.evaluation import ISSUED_REPORTS, REVIEW
 
     if runs is None and history is None and replay is None:
         return None
@@ -234,6 +235,7 @@ def workspace_assets(out, assets, forecast, models, runs, history, replay=None):
         save(out,spec['file'],run,assets)
     history = read(history)
     require(history['schema']=='fpl.model-lab.historical-scores/1.0' and history['season']==forecast['season'] and
+            ISSUED_REPORTS.get(history['review'])==history['report_sha256'] and
             history['class']=='original_as_issued' and all(v['definition'] in models for v in history['targets'].values()),
             'Historical evaluation cannot be attributed to this library')
     save(out,'workspace/index.json',index,assets)
@@ -244,7 +246,7 @@ def workspace_assets(out, assets, forecast, models, runs, history, replay=None):
         scores, coverage = (read(replay/name) for name in ('scores.json','coverage.json'))
         require(scores['schema']==SCHEMA and coverage['schema']==COVERAGE and scores['class']=='retrospective_replay' and
                 scores['season']==coverage['season']==forecast['season'] and scores['targets']==history['targets'] and
-                scores['evaluator']==history['evaluator'] and scores['review']==history['review'],
+                scores['evaluator']==history['evaluator'] and scores['review']==REVIEW and coverage['review']==history['review'],
                 'Historical replay uses an incompatible scorer or archive')
         require({(s['target_gw'],s['forecast']) for s in scores['sources']}==
                 {(s['gw'],s['forecast']) for s in coverage['origins'] if s['class']=='retrospective_replay'},

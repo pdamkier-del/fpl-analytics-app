@@ -84,7 +84,8 @@ async function check(browser,width) {
     await checkPopulation(all.filter(r=>r.gw===7));
   }
   await series.selectOption('original');
-  await checkText(count,/2\.679 matchede/);
+  const originals=await jsonResource(context,'archive/workspace/historical.json');
+  await checkText(count,originals.sources.some(row=>row.gw===12)?/3\.353 matchede/:/2\.679 matchede/);
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
   console.log(JSON.stringify({width,rows:all.length,activeOrigins:data.sources.map(r=>r.gw),sharedPopulation:true,

@@ -15,8 +15,8 @@ from model_lab.engine.historical import (ARMS, BASE, COORDINATES, GWS, INDEX_SHA
                                          Origin, check_result, checked, keyed)
 from model_lab.engine.workspace import signed_result
 from model_lab.pm.archive_input import PRIVATE_FIELD, PRIVATE_TEXT
-from model_lab.site.evaluation import (EVALUATOR, METRICS, REPORT_SHA, REVIEW, REVIEW_PATH, ROW_FIELDS, TARGETS,
-                                      blob, check_bytes, issued_snapshot, losses, pinned_scorer)
+from model_lab.site.evaluation import (EVALUATOR, ISSUED_REVIEW, METRICS, REPORT_SHA, REVIEW, REVIEW_PATH, ROW_FIELDS,
+                                      TARGETS, blob, check_bytes, issued_snapshot, losses, pinned_scorer, weekly_report)
 from model_lab.site.export_data import save
 
 SCHEMA = 'fpl.model-lab.historical-scores/2.0'
@@ -225,8 +225,7 @@ def six_week_cells(forecast, official, schedule):
     return cells
 
 
-def coverage(repo,runtime,capsules,score_doc,legacy):
-    report = json.loads(check_bytes(blob(repo,REVIEW,REVIEW_PATH+'report.json'),REPORT_SHA,'weekly report'))
+def issued_coverage(repo,report):
     origins = []
     with pinned_scorer(repo) as (*_,snapshot):
         for week in report['weeks']:
@@ -242,6 +241,12 @@ def coverage(repo,runtime,capsules,score_doc,legacy):
                             'commit':week['publication_commit'],'model':forecast.get('model_revision') or forecast['model'],
                             'targets':cells,'matched':week.get('scored_rows',0),'evaluation':week['status'],
                             'rolling_ts_state':'unverified_independent_arm_history'})
+    return origins
+
+
+def coverage(repo,runtime,capsules,score_doc,legacy):
+    report = weekly_report(repo,ISSUED_REVIEW)
+    origins = issued_coverage(repo,report)
     for source in score_doc['sources']:
         origin=Origin.recover(runtime,capsules,source['target_gw'])
         players = [r for r in read(origin.inputs/'bootstrap.json')['elements'] if r['element_type']!=5]
@@ -254,7 +259,7 @@ def coverage(repo,runtime,capsules,score_doc,legacy):
                         'forecast':source['forecast'],'commit':RUNTIME,'model':MODEL,'targets':cells,'matched':source['matched'],
                         'evaluation':'complete','rolling_ts_state':'origin_gw_forecasts_only'})
     keys=('required_origin_target_cells','present_origin_target_cells','missing_origin_target_cells','missing_verified_price_snapshots','gates')
-    return {'schema':COVERAGE,'season':report['season'],'review':REVIEW,'origins':origins,'warmup_gws':report['historical_backtest']['unsupported_gws'],
+    return {'schema':COVERAGE,'season':report['season'],'review':ISSUED_REVIEW,'origins':origins,'warmup_gws':report['historical_backtest']['unsupported_gws'],
             'legacy_2025_26':{key:legacy[key] for key in keys}}
 
 

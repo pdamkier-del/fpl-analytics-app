@@ -4,6 +4,7 @@ import argparse
 import io
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -12,6 +13,9 @@ from model_lab.engine.archive import Original, RuntimePaths, read
 from model_lab.engine.contracts import require
 from model_lab.experiments.log import put
 from model_lab.pm.archive_input import verify as verify_capsule
+from model_lab.site.evaluation import EVALUATOR, ISSUED_REVIEW, export, weekly_report
+from model_lab.site.export_data import save
+from model_lab.site.historical_scores import issued_coverage
 from model_lab.site.publish import check_lab
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +40,38 @@ def release(tag, folder):
     call = ['gh','release','download',tag,'--repo',REPO,'--dir',str(folder)]
     if subprocess.run(call,capture_output=True).returncode:
         raise RuntimeError(f'Could not download the verified public Release {tag}')
+
+
+def prepare_archive(repo, source, target):
+    for revision in (EVALUATOR,ISSUED_REVIEW):
+        ensure_commit(repo,revision)
+    shutil.copytree(source,target)
+    index = read(target/'index.json')
+    history = index['workspace']['history']
+    coverage = index['workspace']['coverage']
+    document = read(source/history)
+    index['assets'][history] = export(repo,target/history)['file']
+    updated = read(target/history)
+    require(document['row_fields']==updated['row_fields'],'Original evaluation row schema changed')
+    old_weeks = {entry['gw'] for entry in document['sources']}
+    require([entry for entry in updated['sources'] if entry['gw'] in old_weeks]==document['sources'],
+            'The already published origin receipts differ')
+    gw = document['row_fields'].index('gw')
+    basis = document['row_fields'].index('label_basis')
+    prior = [row for row in updated['rows'] if row[gw] in old_weeks]
+    for old,new in zip(document['rows'],prior,strict=True):
+        # A later final label capture can replace an all-zero team absence with
+        # the official fixture-history row, with the same observations and scores.
+        require(old[:basis]==new[:basis] and old[basis+1:]==new[basis+1:] and (old[basis]==new[basis] or
+                (old[basis],new[basis])==('official_final_GW_all_zero','official_fixture_history')),
+                'The already published rows or their reporting basis differ')
+
+    matrix = read(source/coverage)
+    original = issued_coverage(repo,weekly_report(repo,ISSUED_REVIEW))
+    matrix['review'] = ISSUED_REVIEW
+    matrix['origins'] = original+[row for row in matrix['origins'] if row['class']=='retrospective_replay']
+    save(target,coverage,matrix,index['assets'])
+    save(target,'index.json',index,{})
 
 
 def prepare(destination):
@@ -70,10 +106,12 @@ def prepare(destination):
         archive.extractall(public,filter='data')
     source = public/'app/model-lab'
     check_lab(source,read(source/'publication.json')['source'])
+    prepared = destination/'archive'
+    prepare_archive(ROOT,source/'archive',prepared)
     revision = git(ROOT,'rev-parse','HEAD').decode().strip()
     site = destination/'model-lab'
     subprocess.run(['node',str(ROOT/'model_lab/site/build.cjs'),str(source/'library.json'),str(site),
-                    str(source/'archive')],env={**os.environ,'LAB_SOURCE_REVISION':revision},check=True)
+                    str(prepared)],env={**os.environ,'LAB_SOURCE_REVISION':revision},check=True)
     check_lab(site,revision)
     return site,destination/'paths.json'
 

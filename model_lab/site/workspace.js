@@ -563,7 +563,9 @@ window.ModelWorkspace = (() => {
     const paired=data.class==='retrospective_replay';
     const labels=comparisonLabels(data);
     if(canReplay) {
-      const list=[['original','Originale prognoser · GW8–11'],['replay','Retrospektiv sammenligning · GW6–8']];
+      const originalGws=coverage?.origins.filter(row=>row.class==='original_as_issued'&&row.evaluation==='complete').map(row=>row.gw)||[];
+      const range=originalGws.length?' · GW'+originalGws[0]+'–'+originalGws.at(-1):'';
+      const list=[['original','Originale prognoser'+range],['replay','Retrospektiv sammenligning · GW6–8']];
       if(signedHistory) list.push(['local','Lokalt importeret gentagelse']);
       if(hasRole) list.push(['role','MM-rolletildeling · styrke 0,50 og 0,75 · GW6–8']);
       if(signedRoleScores) list.push(['role-local','Lokal MM-rolletildeling · styrke '+strengthLabel(signedRoleScores.analysis.configuration.strength)]);
