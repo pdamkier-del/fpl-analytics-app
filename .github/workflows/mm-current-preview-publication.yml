@@ -10,6 +10,10 @@ on:
     - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
+      diagnose_input_run:
+        description: 'Read only the public source manifest from a failed B input run'
+        required: false
+        type: string
       validated_run:
         description: 'Optional successful exact-source mm-current-live-preview run to publish without recomputation'
         required: false
@@ -21,6 +25,51 @@ env:
   PREVIEW_SOURCE_SHA: 161b67b6fb8786a38e78c245b92a03ad841575d8
   PREVIEW_UI_SHA: 6661e9d064a1d9f9c2945028d03043e463f2c084
 jobs:
+  diagnose-inputs:
+    if: github.event_name == 'workflow_dispatch' && inputs.diagnose_input_run != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Confirm the run and its public evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_RUN: ${{ inputs.diagnose_input_run }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          run = os.environ['EVIDENCE_RUN']
+          assert re.fullmatch(r'[0-9]+', run)
+          root = 'repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+run
+          get = lambda path: json.loads(subprocess.check_output(['gh','api',path]))
+          origin = get(root)
+          assert origin['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
+          assert origin['path']=='.github/workflows/mm-current-preview-publication.yml' and origin['conclusion']=='failure'
+          assert any(a['name']=='current-B-origin-input-evidence' and not a['expired'] for a in get(root+'/artifacts')['artifacts'])
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.diagnose_input_run }}
+          name: current-B-origin-input-evidence
+          path: .b-source-diagnostic
+      - name: Print source collection evidence only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, re
+          root = Path('.b-source-diagnostic')
+          manifests = list(root.rglob('live-final-model/source_manifest.json'))
+          assert len(manifests)==1, 'No unique public B source manifest was archived'
+          m = json.loads(manifests[0].read_bytes())
+          def clean(value):
+              value = re.sub(r'https?://\S+', '[URL]', str(value))
+              return ''.join(c for c in value if c.isprintable())[:180]
+          errors = [{k:clean(v) for k,v in entry.items() if k in ('source','competition','error','match_id')}
+                    for entry in m['errors']]
+          print(json.dumps({key:m[key] for key in ('target_gw','observed_at','deadline')}, sort_keys=True))
+          print(json.dumps({'sources': len(m['sources']), 'errors': errors[:30], 'total_errors': len(errors)}, sort_keys=True))
+          print('Canonical rebuild receipt archived:', any(root.rglob('live-final-model/canonical_raw_rebuild.json')))
+          PY
   verified:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' || inputs.validated_run != '' }}
     runs-on: ubuntu-latest
@@ -56,7 +105,7 @@ jobs:
           printf 'source_run=%s\n' "$VALIDATED_RUN" >> "$GITHUB_OUTPUT"
   current:
     needs: verified
-    if: ${{ always() && !cancelled() && github.event_name != 'pull_request' && inputs.validated_run == '' && needs.verified.outputs.source_run == '' }}
+    if: ${{ always() && !cancelled() && github.event_name != 'pull_request' && inputs.diagnose_input_run == '' && inputs.validated_run == '' && needs.verified.outputs.source_run == '' }}
     uses: pdamkier-del/fpl-analytics-app/.github/workflows/mm-current-live-preview.yml@161b67b6fb8786a38e78c245b92a03ad841575d8
     with:
       source_ref: 161b67b6fb8786a38e78c245b92a03ad841575d8
@@ -114,6 +163,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check out publication guards
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .publication-guard
+          sparse-checkout: |
+            scripts/retain_model_lab_pages.py
+            scripts/refresh_player_match_context.py
+            scripts/player-match-context-freshness.patch
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Require unchanged model mathematics and integrate reviewed UI only
         env:
           PYTHONPATH: src:scripts:.
@@ -164,7 +224,10 @@ jobs:
           cp "$RUNNER_TEMP/reviewed-planner-experience.js" app/mm-preview/planner-experience.js
           cp "$RUNNER_TEMP/reviewed-team-news.js" app/mm-preview/dashboard-team-news.js
           python -c "import json;from pathlib import Path;from publish_unified_b_chain import synchronize_audit;synchronize_audit(Path('app/mm-preview/current'),json.loads(Path('app/mm-preview/current/forecast.json').read_text()))"
-          python scripts/collect_player_match_context.py
+          git fetch origin free-github-static-20261010
+          verified_publication=$(git rev-parse FETCH_HEAD)
+          python .publication-guard/scripts/refresh_player_match_context.py --revision "$verified_publication"
+          git apply .publication-guard/scripts/player-match-context-freshness.patch
           python scripts/build_preview_history_archive.py
           python analysis/audit_history_archive.py --archive app/mm-preview/history-archive --db work/core.sqlite3 --out unified-history-archive-reconciliation.json
           python analysis/audit_player_chain.py --capture app/mm-preview --inputs .B-origin-evidence/work/current-B-inputs --out app/mm-preview/input-audit --require-source-linkage
@@ -243,6 +306,7 @@ jobs:
           path: |
             unified-*-browser.json
             unified-history-archive-reconciliation.json
+            unified-match-context-refresh.json
           retention-days: 90
       - uses: actions/upload-artifact@v4
         with:
@@ -256,6 +320,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/publish_mm_preview.py
+      - name: Retain the verified Model Lab publication
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python .publication-guard/scripts/retain_model_lab_pages.py --site .mm-preview-site
       - uses: actions/configure-pages@v5
         if: ${{ github.event_name != 'pull_request' }}
       - uses: actions/upload-pages-artifact@v3
@@ -267,6 +334,9 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         with:
           artifact_name: mm-current-preview-pages-${{ github.run_id }}
+      - name: Read back the retained Model Lab
+        if: ${{ github.event_name != 'pull_request' }}
+        run: python .publication-guard/scripts/retain_model_lab_pages.py --site .mm-preview-site --readback
       - name: Confirm the served Pages UI and compute both plans with synthetic state
         if: ${{ github.event_name == 'push' }}
         timeout-minutes: 14
