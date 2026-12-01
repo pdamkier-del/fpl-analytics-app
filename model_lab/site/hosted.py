@@ -1,6 +1,8 @@
 """Hosted frontend for the existing Model Lab compute worker and Neon archive."""
 
 import argparse
+from email.message import Message
+from http import HTTPStatus
 from hashlib import sha256
 from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -10,6 +12,7 @@ import re
 from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+from types import SimpleNamespace
 
 from model_lab.engine.contracts import canonical, checksum, keys, require
 from model_lab.engine.builder import REQUEST as BUILDER_REQUEST
@@ -57,17 +60,21 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def send(self, code, document):
+    def response(self, document):
         raw = canonical(document)
-        self.send_response(code)
-        self.send_header('Content-Type', 'application/json')
-        self.send_header('Cache-Control', 'no-store')
-        self.send_header('Content-Length', str(len(raw)))
-        self.send_header('Vary', 'Origin')
+        headers = [('Content-Type', 'application/json'), ('Cache-Control', 'no-store'),
+                   ('X-Content-Type-Options', 'nosniff'), ('Content-Length', str(len(raw))), ('Vary', 'Origin')]
         if self.headers.get('Origin') == self.server.origin:
-            self.send_header('Access-Control-Allow-Origin', self.server.origin)
-            self.send_header('Access-Control-Allow-Headers', 'Authorization, Content-Type')
-            self.send_header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+            headers += [('Access-Control-Allow-Origin', self.server.origin),
+                        ('Access-Control-Allow-Headers', 'Authorization, Content-Type'),
+                        ('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')]
+        return raw, headers
+
+    def send(self, code, document):
+        raw, headers = self.response(document)
+        self.send_response(code)
+        for key, value in headers:
+            self.send_header(key, value)
         self.end_headers()
         self.wfile.write(raw)
 
@@ -102,6 +109,8 @@ class Handler(BaseHTTPRequestHandler):
     def owner_route(self, owner, route):
         connection = self.server.connection
         if route == 'info' and self.command == 'GET':
+            with transaction(connection, owner, 'model_lab') as cur:
+                cur.execute('SELECT 1 FROM fpl_archive.lab_objects LIMIT 1')
             return {'publicKey': self.server.public_key, 'historical': False}
         if route == 'jobs' and self.command == 'POST':
             spec, retry = checked_request(self.body(), self.server.revision)
@@ -212,16 +221,14 @@ def wake():
         pass
 
 
-def main():
+def configured_connection():
     import psycopg
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--migrate', action='store_true')
-    args = parser.parse_args()
-    connection = lambda: psycopg.connect(os.environ['DATABASE_URL'], connect_timeout=5)
-    if args.migrate:
-        print(hosted.initialize(connection))
-        return
+    url = os.environ['DATABASE_URL']
+    return lambda: psycopg.connect(url, connect_timeout=5)
+
+
+def configuration(connection):
     owners = json.loads(os.environ['MODEL_LAB_OWNERS'])
     token = os.environ['MODEL_LAB_WORKER_TOKEN'].encode()
     revision = os.environ['MODEL_LAB_RUNTIME_REVISION']
@@ -229,8 +236,71 @@ def main():
     require(owners and all(checksum(token) and checksum(owner) for token, owner in owners.items()), 'Invalid researcher registry')
     require(len(token) >= 43 and re.fullmatch(r'[0-9a-f]{40}', revision) and key and
             os.environ.get('MODEL_LAB_ACTIONS_TOKEN'), 'Incomplete hosted runtime configuration')
-    with make_server(('0.0.0.0', int(os.environ.get('PORT','10000'))), connection=connection,
-                     owners=owners, worker_token=token, revision=revision, public_key=key, wake_worker=wake) as server:
+    return dict(connection=connection, owners=owners, worker_token=token, revision=revision,
+                public_key=key, wake_worker=wake, origin=ORIGIN)
+
+
+def mount(app, settings):
+    """Keep the manager WSGI app on the same instance and route only the Lab prefix."""
+    server = SimpleNamespace(**settings)
+
+    def mounted(environ, start_response):
+        path = environ.get('PATH_INFO', '')
+        if not path.startswith(API):
+            return app(environ, start_response)
+        handler = object.__new__(Handler)
+        handler.path, handler.command = path, environ['REQUEST_METHOD']
+        handler.server, handler.rfile = server, environ['wsgi.input']
+        handler.headers = Message()
+        for name, value in (('Origin', environ.get('HTTP_ORIGIN')),
+                            ('Authorization', environ.get('HTTP_AUTHORIZATION')),
+                            ('Content-Type', environ.get('CONTENT_TYPE')),
+                            ('Content-Length', environ.get('CONTENT_LENGTH'))):
+            if value is not None:
+                handler.headers[name] = value
+        response = []
+
+        def send(code, document):
+            raw, headers = handler.response(document)
+            start_response(f'{code} {HTTPStatus(code).phrase}', headers)
+            response.append(raw)
+
+        handler.send = send
+        handler.route()
+        return response
+
+    return mounted
+
+
+def mount_from_environment(app):
+    try:
+        connection = configured_connection()
+        settings = configuration(connection)
+        if os.environ.get('MODEL_LAB_MIGRATE') == '1':
+            from model_lab.registry.store import initialize
+
+            initialize(connection)
+            hosted.initialize(connection)
+        return mount(app, settings)
+    except Exception:
+        # A failed optional configuration or migration must leave FPL serving.
+        def unavailable(environ, start_response):
+            if not environ.get('PATH_INFO', '').startswith(API):
+                return app(environ, start_response)
+            start_response('503 Service Unavailable', [('Content-Type', 'application/json'), ('Cache-Control', 'no-store')])
+            return [b'{"error":"Hosted research archive is unavailable"}']
+        return unavailable
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--migrate', action='store_true')
+    args = parser.parse_args()
+    connection = configured_connection()
+    if args.migrate:
+        print(hosted.initialize(connection))
+        return
+    with make_server(('0.0.0.0', int(os.environ.get('PORT','10000'))), **configuration(connection)) as server:
         server.serve_forever()
 
 

@@ -1,6 +1,7 @@
 from base64 import b64encode
 from contextlib import contextmanager
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -15,9 +16,42 @@ import pytest
 from model_lab.engine.contracts import canonical
 from model_lab.experiments.manifest import example, weight_arm
 from model_lab.registry import hosted, store
-from model_lab.site.hosted import API, make_server
+from model_lab.site.hosted import API, make_server, mount, mount_from_environment
 from model_lab.site.hosted_worker import run_one
 from model_lab.site.local_client import RunnerClient
+
+
+def test_optional_wsgi_mount_preserves_manager_traffic(monkeypatch):
+    def manager(environ, start):
+        start('202 Accepted', [('Content-Type', 'text/plain')])
+        return [environ['PATH_INFO'].encode()]
+
+    def request(app, path, *, origin=None, auth=None):
+        receipt = []
+        environ = {'PATH_INFO': path, 'REQUEST_METHOD': 'GET', 'wsgi.input': BytesIO()}
+        if origin is not None:
+            environ['HTTP_ORIGIN'] = origin
+        if auth is not None:
+            environ['HTTP_AUTHORIZATION'] = auth
+        body = b''.join(app(environ, lambda status, headers: receipt.extend((status,dict(headers)))))
+        return (*receipt, body)
+
+    def never_connect():
+        raise AssertionError('An unrelated or unauthorised request reached PostgreSQL')
+
+    settings = {'connection': never_connect, 'owners': {}, 'worker_token': b'w'*43,
+                'revision': '4'*40, 'public_key': '', 'wake_worker': never_connect,
+                'origin': 'https://pdamkier-del.github.io'}
+    mounted = mount(manager, settings)
+    for path in ('/health', '/preview/plans', '/archive/health'):
+        assert request(mounted, path) == request(manager, path)
+    allowed = request(mounted, API+'info', origin=settings['origin'])
+    assert allowed[0].startswith('401') and allowed[1]['Access-Control-Allow-Origin'] == settings['origin']
+    assert 'Access-Control-Allow-Origin' not in request(mounted, API+'info', origin='https://invalid.example')[1]
+    monkeypatch.delenv('DATABASE_URL', raising=False)
+    unavailable = mount_from_environment(manager)
+    assert request(unavailable, '/health') == request(manager, '/health')
+    assert request(unavailable, API+'info')[0].startswith('503')
 
 
 def test_hosted_worker_and_owner_restart(tmp_path):
