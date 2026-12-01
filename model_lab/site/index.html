@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' @@RUNNER@@; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="model-lab-hosted-api" content="@@RUNNER@@">
   <meta name="description" content="Undersøg FPL Analytics’ matematiske bibliotek, arkiver og beregningskæde.">
   <title>FPL Model Lab</title>
   <link rel="stylesheet" href="@@ROOT@@lab.css?v=@@BUILD@@">
@@ -62,6 +63,6 @@
       <noscript><p>JavaScript viser de søgbare biblioteker og arkivvisninger.</p><a href="@@ROOT@@library.json">Hent biblioteket som JSON</a></noscript>
     </main>
   </div>
-  <footer class="footer"><a href="@@ROOT@@data/">Arkivkilder og checksums</a><a href="@@ROOT@@library.json">Bibliotek som JSON</a><a href="@@ROOT@@publication.json">Publiceringsmanifest</a></footer>
+  <footer class="footer"><a href="@@ROOT@@data/">Arkivkilder og checksums</a><a href="@@ROOT@@library.json">Bibliotek som JSON</a><a href="@@ROOT@@publication.json">Publiceringsmanifest</a><div id="lab-hosted-access" hidden></div></footer>
 </body>
 </html>

@@ -13,6 +13,7 @@ window.ModelExperiments=(()=>{
     interrupted_process_recovered:'Den forrige proces blev afbrudt.',reference_unavailable:'Referencekørslen blev afvist eller fejlede.',
     cancelled_batch:'Tidligere kørsel i forsøget blev afbrudt.'};
   const draftKey='fpl.model-lab.experiment-builder-function/1.0';
+  const hostedSession=new Map();
   const displayMetric=name=>name.split('.').map(key=>labels[key]||key).join(' · ');
   const metricOptions=kind=>(kind==='mm'?Object.entries(C.metrics).flatMap(([target,items])=>items.map(item=>target+'.'+item)):C.response)
     .map(name=>[name,displayMetric(name)]);
@@ -32,6 +33,11 @@ window.ModelExperiments=(()=>{
     });
   }
   async function storage(method,key) {
+    if(LabRunner.hosted&&LabRunner.supports){
+      if(method==='add'){hostedSession.set(key.key,key);return key.key;}
+      if(method==='getAll')return [...hostedSession.values()];
+      return hostedSession.get(key);
+    }
     const db=await database();
     try {
       return await new Promise((resolve,reject)=>{
