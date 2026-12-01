@@ -228,7 +228,9 @@ function home(out) {
         archive.builder?card('TS','builder',{},'Redigér vægte og sammenlign transferplaner på samme starttilstand.'):null),
       add(el('div',undefined,'grid'),
         card('Historisk evaluering','evaluation',{},'Sammenlign prognoser og officielle udfald for fælles populationer.'),
-        archive.experiments?card('Experiment Lab','experiments',{},'Fastlæg kandidater, sammenlign resultater og gem konklusionen i forsøgsloggen.'):null)]:[]),
+        archive.experiments?card('Experiment Lab','experiments',{},'Fastlæg kandidater, sammenlign resultater og gem konklusionen i forsøgsloggen.'):null),
+      library.site_source?add(el('p'),link('Start egne beregninger',repository+'/blob/'+library.site_source+
+        '/docs/model-lab/RELEASE_READINESS.md#start-egne-beregninger')):null]:[]),
     sectionHead('Undersøg arkivet',goLink(origin().label+'–'+origin().gws.at(-1),'data',{id:'forecast'},'pill')),
     add(el('div',undefined,'cards'),
       card('Spillere','players',{},'Historiske observationer, minutter, point og seksugersprognoser.'),

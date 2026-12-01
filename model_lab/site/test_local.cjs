@@ -8,6 +8,34 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const payload=receipt=>JSON.parse(Buffer.from(receipt.envelope.payload,'base64'));
 const loadRunner=async filename=>new URL((await fs.readFile(filename,'utf8')).split('\n')[0]);
 
+async function checkBuilder(browser,url,width){
+  const context=await browser.newContext({viewport:{width,height:900}});
+  try{
+    const page=await context.newPage();
+    await page.goto(url.href);
+    await page.getByRole('link',{name:'Mathematical Builder',exact:true}).first().click();
+    await page.getByLabel('Funktion w(k)').waitFor();
+    await page.getByLabel('Godkendt funktion eller egen kombination').selectOption('blend');
+    await page.getByLabel('Parameterværdi').nth(0).fill('.1');
+    await page.getByLabel('Parameterværdi').nth(2).fill('40');
+    await page.getByRole('button',{name:'Anvend funktionen på TS',exact:true}).click();
+    const reply=page.waitForResponse(async response=>response.ok()&&
+      /\/jobs(?:\/[a-f0-9]{64})?$/.test(response.url())&&
+      (await response.json()).status==='complete',{timeout:175000});
+    await page.getByRole('button',{name:'Kør beregning',exact:true}).click();
+    const job=await (await reply).json();
+    await page.getByText('Beregning gennemført · signatur verificeret.',{exact:true}).or(
+      page.getByText('Gemte resultater genindlæst · signatur verificeret.',{exact:true})).waitFor();
+    const result=payload(job);
+    assert.equal(result.plan.path.length,6);
+    assert.deepEqual(result.request.function.parameters,{a:.1,tau1:2,tau2:40});
+    for(const [offset,row] of result.shortlist.entries())
+      row.weights.forEach((value,k)=>assert(Math.abs(value-.6**(k+offset))<1e-12));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    console.log('Actual TS Builder formula',width,job.elapsed_seconds,result.id);
+  }finally{await context.close();}
+}
+
 async function main(){
   const url=await loadRunner(process.env.LAB_RUNNER_URL_FILE);
   const remote=async (resource,opts={},origin=url, token=url.hash.slice(8))=>fetch(new URL('/model-lab-runner/v1/'+resource,origin),
@@ -128,6 +156,8 @@ async function main(){
     await freshPage.getByText(conclusion,{exact:false}).waitFor();
     await fresh.close();
     console.log('Finished experiment and conclusion restored from disk in a fresh browser.');
+    await checkBuilder(browser,url,1440);
+    await checkBuilder(browser,url,390);
 
     if(process.env.LAB_RUNNER_SECOND_FILE){
       const another=await loadRunner(process.env.LAB_RUNNER_SECOND_FILE);

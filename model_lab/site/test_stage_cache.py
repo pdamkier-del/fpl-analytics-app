@@ -32,6 +32,9 @@ def test_interrupted_job_is_recovered_as_interrupted(tmp_path):
     job={'method':'workspace','request':{},'runner':'test','schema':'fpl.model-lab.browser-job/1.0'}
     identity=digest(job)
     put(tmp_path/identity/'job.json',job)
+    (tmp_path/identity/'attempts/000001').mkdir(parents=True)
+    runner=Jobs(tmp_path,tmp_path/'config.json',tmp_path/'key.pem',None)
+    assert runner.get(identity)=={'id':identity,'attempt':0,'started_at':None,'status':'interrupted'}
     put(tmp_path/identity/'attempts/000001/started.json',{'at':'test-recorded-time'})
     runner=Jobs(tmp_path,tmp_path/'config.json',tmp_path/'key.pem',None)
     assert runner.get(identity)['status']=='interrupted'

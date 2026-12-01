@@ -60,7 +60,9 @@ class Jobs:
         return folder
 
     def _latest(self, folder):
-        return max((folder/'attempts').glob('[0-9]*'), default=None)
+        attempts = (folder/'attempts').glob('*/started.json')
+        return max((entry.parent for entry in attempts if entry.parent.name.isdecimal()),
+                   key=lambda attempt: int(attempt.name), default=None)
 
     def start(self, spec, *, allow_history):
         keys(spec, ('method','request','retry'), 'browser request envelope')
@@ -153,6 +155,8 @@ class Jobs:
     def get(self, identity):
         folder = self._folder(identity)
         attempt = self._latest(folder)
+        if attempt is None:
+            return dict(id=identity, attempt=0, started_at=None, status='interrupted')
         final = attempt/'finished.json'
         response = dict(id=identity, attempt=int(attempt.name), started_at=read_record(attempt/'started.json')['at'])
         if not final.exists():
@@ -181,8 +185,11 @@ class Jobs:
     def notes(self, identity, note=None):
         folder = self._folder(identity)
         job = read_record(folder/'job.json',identity)
-        finish = self._latest(folder)/'finished.json'
-        require(job['method']=='experiment' and finish.is_file() and
+        attempt = self._latest(folder)
+        require(job['method']=='experiment' and attempt is not None,
+                'Notes require a completed experiment')
+        finish = attempt/'finished.json'
+        require(finish.is_file() and
                 read_record(finish)['status']=='complete','Notes require a completed experiment')
         target = folder/'notes'
         if note is not None:

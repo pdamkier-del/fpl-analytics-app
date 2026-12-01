@@ -33,7 +33,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          npm install --prefix "$RUNNER_TEMP/lab-deps" --ignore-scripts katex@0.16.27
+          npm install --prefix "$RUNNER_TEMP/lab-deps" --ignore-scripts katex@0.16.27 playwright@1.58.2
           NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" python -m model_lab.site.prepare_local "$RUNNER_TEMP/lab"
       - name: Run and re-read a changed TS batch through the local API and CLI
         run: |
@@ -76,6 +76,9 @@ jobs:
           for port in ['b.mm-pm.fixture@1.0.0','b.pm.weekly@1.0.0']:
               assert result['output']['0']['run']['artifacts'][port] == result['output']['1']['run']['artifacts'][port]
           PY
+          LAB_RUNNER_URL_FILE="$RUNNER_TEMP/lab-runner" NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" \
+            BROWSER_PATH="$(command -v google-chrome || command -v chromium)" \
+            node model_lab/site/test_local.cjs > public-receipts/browser.txt
       - uses: actions/upload-artifact@v4
         with:
           name: verified-public-lab-smoke
