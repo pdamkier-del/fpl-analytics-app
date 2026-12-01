@@ -174,12 +174,14 @@ window.ModelBuilder = (() => {
     }
     function update() {
       preview.replaceChildren();offline.replaceChildren();runButton.disabled=true;
+      experimentButton.disabled=true;
       resultView(null,false);
       try {
         const compiled=validated();
         const tree=compiled.function.expression;
         error.textContent='Gyldig dimensionsløs funktion · 6 diskrete gameweek-offsets.';
         runButton.disabled=false;
+        experimentButton.disabled=false;
         preview.append(panel('Matematisk forhåndsvisning',add(el('div',undefined,'formula'),BuilderMath.mathML(tree),
           details('LaTeX',el('code','w(k) = '+BuilderMath.mathLabel(tree)))),
           P.line('Tidsvægte på samme akse',[
@@ -219,6 +221,9 @@ window.ModelBuilder = (() => {
     const runButton=button('Anvend funktionen på TS',()=>{
       try {apply();} catch(problem) {error.textContent=problem.message;}
     });
+    const experimentButton=button('Brug funktionen i et forsøg',()=>{
+      window.ModelExperiments.fromBuilder(validated().function,formula.value);
+    });
     function setState(state,selection='custom') {
       formula.value=state.formula;
       params.replaceChildren();rows.length=0;
@@ -236,7 +241,7 @@ window.ModelBuilder = (() => {
       labelInput('Funktion w(k)',formula),
       el('small','Brug k = 0…5, tal, navngivne parametre, parenteser, +, −, *, /, ^, exp og log. Skriv decimaltal med punktum.'),
       params,button('Tilføj parameter',()=>{appendParameter();edited();}),error,
-      add(el('div',undefined,'actions workbench-actions'),runButton),
+      add(el('div',undefined,'actions workbench-actions'),runButton,archive.experiments?experimentButton:null),
       versions(index.reference.id+'-ts',()=>{validated();return {state:makeState(),label:formula.value};},
         state=>setState(state),()=>{setState(power(.6),'reference');apply();}));
     out.append(controlPanel,preview,status,offline,result);
@@ -313,5 +318,5 @@ window.ModelBuilder = (() => {
       return goLink('Åbn funktionen i Mathematical Builder','builder',{},'button');
     return null;
   }
-  return {view,definitionLink};
+  return {view,definitionLink,validateTs};
 })();

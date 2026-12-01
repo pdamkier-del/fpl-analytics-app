@@ -3,7 +3,8 @@
 // The plot layer consumes explicit archive vectors or registered function values.
 // Tables in the Explorer expose their underlying values independently of Canvas.
 window.LabPlots = (() => {
-  const colours = ['#286951','#a5582d','#346c96','#79588b'];
+  const colours = ['#286951','#a5582d','#79588b','#6f6540','#a53258','#345b60',
+    '#334482','#6b542d','#49712a','#7f5044','#526a76','#655c80'];
   const comparisonColours = {reference:'#235d99',working:'#ad531b',delta:'#187e77'};
   const fmt = new Intl.NumberFormat('da-DK',{maximumFractionDigits:2});
   function setup(title, legend, description, draw) {
@@ -13,9 +14,10 @@ window.LabPlots = (() => {
     chart.setAttribute('role','img'); chart.setAttribute('aria-label',title+' · '+description);
     chart.textContent = title + '. ' + description;
     const names = document.createElement('div'); names.className = 'plot-legend';
-    for (const {name,role} of legend) {
+    for (const [index,{name,role}] of legend.entries()) {
       const item = document.createElement('span'); item.className='plot-key'; item.textContent=name;
       if(role) item.dataset.series=role;
+      else item.style.setProperty('--plot-key-color',colours[index%colours.length]);
       names.append(item);
     }
     const caption = document.createElement('figcaption'); caption.textContent = description;
@@ -35,7 +37,7 @@ window.LabPlots = (() => {
     observer.observe(chart);
     return figure;
   }
-  function scale(ctx,w,h, min,max,xCaption,yCaption,ticks) {
+  function scale(ctx,w,h, min,max,xCaption,yCaption,ticks,formatTick=fmt) {
     const left=38, right=w-20, top=17, bottom=h-29;
     const y = (v) => bottom - (v-min)/(max-min)*(bottom-top);
     const x = (v) => left + v*(right-left);
@@ -43,7 +45,7 @@ window.LabPlots = (() => {
     for (let i=0;i<5;i++) {
       const v=min+(max-min)*i/4, py=y(v);
       ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(right,py);ctx.stroke();
-      ctx.fillText(fmt.format(v),left-4,py+3);
+      ctx.fillText(formatTick.format(v),left-4,py+3);
     }
     ctx.textAlign='left';ctx.fillText(yCaption,left,9);
     ctx.textAlign='center';
@@ -51,26 +53,32 @@ window.LabPlots = (() => {
     ctx.fillText(xCaption,(left+right)/2,h-2);
     return {x,y,top,bottom,left,right};
   }
-  function line(title, series, labels, description, xLabel='GW', yLabel='Værdi') {
+  function line(title, series, labels, description, xLabel='GW', yLabel='Værdi', {xValues,tight=false}={}) {
     const values = series.flatMap(row=>row.values).filter(Number.isFinite);
     if (!values.length) return null;
-    const min=Math.min(0,...values), max=Math.max(1,...values);
+    const low=Math.min(...values), high=Math.max(...values);
+    const padding=(high-low)*.08||Math.max(Math.abs(high)*.08,1e-4);
+    const min=tight?low-padding:Math.min(0,low), max=tight?high+padding:Math.max(1,high);
     return setup(title,series,description,(ctx,w,h)=>{
       const last=Math.max(labels.length-1,1);
-      const ticks=labels.map((v,i)=>[i/last,v]).filter((_,i)=>!(i%Math.max(1,Math.ceil(labels.length/5))) || i===last);
-      const plot=scale(ctx,w,h,min,max,xLabel,yLabel,ticks);
+      const position=xValues&&xValues.length>1?
+        i=>(xValues[i]-xValues[0])/(xValues.at(-1)-xValues[0]):i=>i/last;
+      const ticks=labels.map((v,i)=>[position(i),v]).filter((_,i)=>!(i%Math.max(1,Math.ceil(labels.length/5))) || i===last);
+      const precision=tight?new Intl.NumberFormat('da-DK',{maximumFractionDigits:Math.min(7,Math.max(2,
+        Math.ceil(-Math.log10(max-min))+1))}):fmt;
+      const plot=scale(ctx,w,h,min,max,xLabel,yLabel,ticks,precision);
       series.forEach((row,index)=>{
         ctx.strokeStyle=ctx.fillStyle=comparisonColours[row.role]||colours[index%colours.length];ctx.lineWidth=2;
         ctx.setLineDash(row.role==='working'?[6,4]:row.role==='delta'?[2,3]:[]);
         ctx.beginPath();let open=false;
         row.values.forEach((v,i)=>{
           if (!Number.isFinite(v)) {open=false;return;}
-          const x=plot.x(i/last), y=plot.y(v);
+          const x=plot.x(position(i)), y=plot.y(v);
           if (open) ctx.lineTo(x,y); else ctx.moveTo(x,y);
           open=true;
         });
         ctx.stroke();
-        row.values.forEach((v,i)=>{if(Number.isFinite(v)){ctx.beginPath();ctx.arc(plot.x(i/last),plot.y(v),2.6,0,Math.PI*2);ctx.fill();}});
+        row.values.forEach((v,i)=>{if(Number.isFinite(v)){ctx.beginPath();ctx.arc(plot.x(position(i)),plot.y(v),2.6,0,Math.PI*2);ctx.fill();}});
       });
       ctx.setLineDash([]);
     });

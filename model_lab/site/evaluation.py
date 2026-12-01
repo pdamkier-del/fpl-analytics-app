@@ -169,20 +169,37 @@ def losses(prediction,label,metrics,roundoff,audit):
     return result
 
 
-def pair_losses(reference, working):
+RETROSPECTIVE_PAIR = 'fpl.model-lab.paired-retrospective/1.0'
+RETROSPECTIVE_CONTEXT = ('split','lead','cutoff','deadline','inputs','target_spec','cohort')
+
+
+def pair_losses(reference, working, *, contract=None):
     """Align already-scored arms on the frozen cohort and same final revision."""
+    require(contract in (None,RETROSPECTIVE_PAIR),'Unknown scoring pairing contract')
+    historical = contract==RETROSPECTIVE_PAIR
+
     def index(rows):
         found = {}
         for row in rows:
-            require(row['class'] in {'original_as_issued','admissible_historical_replay'}, 'Hypothetical scores are ineligible')
+            if historical:
+                require(row['class']=='retrospective_replay' and row['split']=='development_diagnostic'
+                        and row['lead']==0 and row['grain']=='player_fixture' and
+                        timestamp(row['cutoff'])<timestamp(row['deadline']),'Wrong retrospective pairing scope')
+            else:
+                require(row['class'] in {'original_as_issued','admissible_historical_replay'}, 'Hypothetical scores are ineligible')
             key = tuple(row[k] for k in ('season','origin','fixture','uuid','target','unit','grain','label_revision','metric'))
             require(key not in found,'Duplicate scoring key')
             found[key] = row
         return found
     ref,work = index(reference),index(working)
+    if historical:
+        require(work.keys()<=ref.keys(),'Working rows introduce another origin, unit, label revision or cohort')
     result = []
     for k,row in ref.items():
         other = work.get(k)
+        if historical and other is not None:
+            require(all(row[key]==other[key] for key in RETROSPECTIVE_CONTEXT) and row['actual']==other['actual'],
+                    'Retrospective arms differ in time, input, target, cohort or outcome')
         r,w = row['loss'], other['loss'] if other else None
         if not other or r is None or w is None:
             result.append({'key':k,'reference':r,'working':w,'delta':None,'reason':'unmatched_or_missing'})

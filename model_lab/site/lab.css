@@ -138,8 +138,7 @@ td.wrap {white-space:normal;min-width:170px}
 .chart figcaption {color:var(--muted);font-size:11px;margin-top:7px}
 .plot-legend {display:flex;flex-wrap:wrap;gap:7px 12px;margin:5px 0;min-height:14px;font-size:11px;color:var(--muted)}
 .plot-key {display:inline-flex;align-items:center;gap:4px}
-.plot-key::before {content:'●';color:var(--green)}
-.plot-key:nth-child(2)::before {color:#9e592a}.plot-key:nth-child(3)::before {color:#326d9e}
+.plot-key::before {content:'●';color:var(--plot-key-color,var(--green))}
 .plot-key[data-series]::before {content:'';width:16px;border-top:2px solid;color:#235d99}
 .plot-key[data-series=working]::before {color:#ad531b;border-top-style:dashed}
 .plot-key[data-series=delta]::before {color:#187e77;border-top-style:dotted}
