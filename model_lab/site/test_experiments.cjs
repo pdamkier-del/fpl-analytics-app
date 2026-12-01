@@ -52,6 +52,9 @@ async function historyFlow(context,page) {
     }
   };
   await expected(original,'brier');
+  const curve=page.locator('figure').filter({has:page.getByRole('heading',{name:'Score ved hver parameterstyrke',exact:true})});
+  await curve.locator('canvas[data-axis-checked]').waitFor();
+  assert.notEqual(await curve.locator('canvas').getAttribute('data-axis-checked'),'clipped');
   await page.getByLabel('Evalueringsmål',{exact:true}).selectOption('start.log_loss');
   const traffic=[];
   page.on('request',req=>traffic.push(req.url()));
@@ -171,6 +174,16 @@ async function localTransfer(context,page,width) {
     for(const width of [1440,390]) {
       const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true});
       await routeNetwork(context,address);
+      await context.addInitScript(()=>{
+        const fill=CanvasRenderingContext2D.prototype.fillText;
+        CanvasRenderingContext2D.prototype.fillText=function(text,x,...args) {
+          if(this.textAlign==='right') {
+            if(x<this.measureText(text).width) this.canvas.dataset.axisChecked='clipped';
+            else this.canvas.dataset.axisChecked||='visible';
+          }
+          return fill.call(this,text,x,...args);
+        };
+      });
       const page=await context.newPage();
       const writes=[],errors=[];
       page.on('pageerror',error=>errors.push(error.message));

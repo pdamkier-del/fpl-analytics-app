@@ -113,10 +113,12 @@ def prepare(out, asset_root, revision, receipt_path, existing_tar=None):
     print(json.dumps(result),flush=True)
 
 
-def verify_live(asset_root, receipt_path, attempts=14):
+def verify_live(asset_root, receipt_path, attempts=132):
     expected = json.loads(receipt_path.read_text())
     assets = check_lab(asset_root,expected['source'])
     require(assets['publication.json']==expected['site_manifest_sha256'],'Wrong publication receipt')
+    # Pages can retain the previous manifest for its advertised 600-second
+    # cache lifetime after returning a successful deployment status.
     for _ in range(attempts):
         try:
             if hash_bytes(get('model-lab/publication.json')) == expected['site_manifest_sha256']:
