@@ -88,6 +88,9 @@ async function check(browser,width) {
     await checkPopulation(all.filter(r=>r.gw===7));
   }
   await series.selectOption('original');
+  await page.getByText('Originale før-deadline-prognoser · Origin-GW (lead 0)',{exact:true}).waitFor();
+  await page.getByLabel('Hold ved prognosen').selectOption('');
+  await page.getByLabel('Position',{exact:true}).selectOption('');
   await checkText(count,originalCount);
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
