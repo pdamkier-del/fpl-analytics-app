@@ -10,6 +10,10 @@ on:
     - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
+      diagnose_input_run:
+        description: 'Read only the public source manifest from a failed B input run'
+        required: false
+        type: string
       validated_run:
         description: 'Optional successful exact-source mm-current-live-preview run to publish without recomputation'
         required: false
@@ -21,6 +25,51 @@ env:
   PREVIEW_SOURCE_SHA: 161b67b6fb8786a38e78c245b92a03ad841575d8
   PREVIEW_UI_SHA: 6661e9d064a1d9f9c2945028d03043e463f2c084
 jobs:
+  diagnose-inputs:
+    if: github.event_name == 'workflow_dispatch' && inputs.diagnose_input_run != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Confirm the run and its public evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_RUN: ${{ inputs.diagnose_input_run }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          run = os.environ['EVIDENCE_RUN']
+          assert re.fullmatch(r'[0-9]+', run)
+          root = 'repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/runs/'+run
+          get = lambda path: json.loads(subprocess.check_output(['gh','api',path]))
+          origin = get(root)
+          assert origin['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
+          assert origin['path']=='.github/workflows/mm-current-preview-publication.yml' and origin['conclusion']=='failure'
+          assert any(a['name']=='current-B-origin-input-evidence' and not a['expired'] for a in get(root+'/artifacts')['artifacts'])
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.diagnose_input_run }}
+          name: current-B-origin-input-evidence
+          path: .b-source-diagnostic
+      - name: Print source collection evidence only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, re
+          root = Path('.b-source-diagnostic')
+          manifests = list(root.rglob('live-final-model/source_manifest.json'))
+          assert len(manifests)==1, 'No unique public B source manifest was archived'
+          m = json.loads(manifests[0].read_bytes())
+          def clean(value):
+              value = re.sub(r'https?://\S+', '[URL]', str(value))
+              return ''.join(c for c in value if c.isprintable())[:180]
+          errors = [{k:clean(v) for k,v in entry.items() if k in ('source','competition','error','match_id')}
+                    for entry in m['errors']]
+          print(json.dumps({key:m[key] for key in ('target_gw','observed_at','deadline')}, sort_keys=True))
+          print(json.dumps({'sources': len(m['sources']), 'errors': errors[:30], 'total_errors': len(errors)}, sort_keys=True))
+          print('Canonical rebuild receipt archived:', any(root.rglob('live-final-model/canonical_raw_rebuild.json')))
+          PY
   verified:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' || inputs.validated_run != '' }}
     runs-on: ubuntu-latest
@@ -56,7 +105,7 @@ jobs:
           printf 'source_run=%s\n' "$VALIDATED_RUN" >> "$GITHUB_OUTPUT"
   current:
     needs: verified
-    if: ${{ always() && !cancelled() && github.event_name != 'pull_request' && inputs.validated_run == '' && needs.verified.outputs.source_run == '' }}
+    if: ${{ always() && !cancelled() && github.event_name != 'pull_request' && inputs.diagnose_input_run == '' && inputs.validated_run == '' && needs.verified.outputs.source_run == '' }}
     uses: pdamkier-del/fpl-analytics-app/.github/workflows/mm-current-live-preview.yml@161b67b6fb8786a38e78c245b92a03ad841575d8
     with:
       source_ref: 161b67b6fb8786a38e78c245b92a03ad841575d8
