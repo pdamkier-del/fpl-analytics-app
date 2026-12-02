@@ -207,7 +207,8 @@ window.ModelWorkspace = (() => {
     const modelField=options([['reference','Referencekonfiguration'],...Object.entries(names)],kind);
     const inputs=[labelInput('Godkendt ændring',modelField)];
     const status=run?(imported?'Importeret, signaturverificeret beregning':'Publiceret, faktisk genberegning'):
-      spec?'Afventer lokal beregning for denne version. Graferne viser den frosne reference.':'Frosset reference · TS v3, ρ = 0,60';
+      spec?(window.FormulaWorkspace&&LabRunner.hosted?'Afventer signeret beregning. Graferne viser den frosne reference.':
+        'Afventer lokal beregning for denne version. Graferne viser den frosne reference.'):'Frosset reference · TS v3, ρ = 0,60';
     const state=el('p',status);
     state.id='workspace-run-status';state.setAttribute('role','status');
     const update=(next,extra)=>apply(next,{...extra,player:params.get('player'),value:params.get('value')});

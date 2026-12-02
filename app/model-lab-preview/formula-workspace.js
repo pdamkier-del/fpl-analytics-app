@@ -299,10 +299,15 @@ window.FormulaWorkspace = (() => {
       return details(value.hypothesis,el('p',value.conclusion),button('Verificér signeret resultat',async()=>{
         try {
           const [result]=await LabRunner.readJob(value.job);
-          if(result.id!==value.result) throw new Error('Resultatets identitet afviger.');
+          if(result.id!==value.result||result.request.reference!==value.ref) throw new Error('Resultatets identitet afviger.');
+          const workspace=result.schema==='fpl.model-lab.workspace-run/1.0';
+          const index=await part(workspace?archive.workspace.index:archive.builder.index);
+          const original=await part(workspace?index.examples.find(item=>item.request.intervention.kind==='reference').file:
+            index.examples.reference.path);
           output.replaceChildren(readout([['Verificeret resultat',el('code',result.id)],['Modelversion',el('code',value.version)]]),
-            result.schema==='fpl.model-lab.workspace-run/1.0'?goLink('Åbn konfigurationen','formula',{
-              model:value.model,lens:'effect',ws:JSON.stringify(result.request)}):el('p','Funktionen fremgår af den signerede TS-kvittering.'));
+            workspace?goLink('Åbn konfigurationen','formula',{
+              model:value.model,lens:'effect',ws:JSON.stringify(result.request)}):el('p','Funktionen fremgår af den signerede TS-kvittering.'),
+            W.planPanel(original,result,{builder:!workspace}));
         } catch(error) {output.textContent=error.message;}
       }),output);
     })));
