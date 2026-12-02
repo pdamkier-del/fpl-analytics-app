@@ -7,6 +7,8 @@ const katex = require('katex');
 
 const [input, directory, dataDirectory] = process.argv.slice(2);
 if (!input || !directory || !dataDirectory) throw new Error('Usage: build.cjs <catalogue.json> <site directory> <exported data directory>');
+const hosted = process.env.LAB_HOSTED_API || '';
+if (hosted && !/^https:\/\/[a-z0-9][a-z0-9-]*\.onrender\.com$/.test(hosted)) throw new Error('Invalid configured hosted runner');
 const library = JSON.parse(fs.readFileSync(input, 'utf8'));
 const audit = JSON.parse(fs.readFileSync(path.join(__dirname, '../PHASE_1C_AUDIT.json'), 'utf8'));
 const evidence = new Map(audit.field_and_dependency_coverage.definitions.map(([id, status, check]) => [id, {status, check}]));
@@ -31,9 +33,9 @@ library.audit = {checks: audit.checks, counts: audit.field_and_dependency_covera
   ports: audit.ports, decision: audit.decision, revision: audit.base_audit_revision};
 library.site_source = process.env.LAB_SOURCE_REVISION || null;
 const version = createHash('sha256');
-const scripts = ['lab.css','lab.js','plots.js','workspace.js','builder_math.js','builder.js','experiment_contracts.js','experiments.js'];
+const scripts = ['lab.css','lab.js','plots.js','local_runner.js','workspace.js','builder_math.js','builder.js','experiment_contracts.js','experiments.js'];
 for (const name of scripts) version.update(fs.readFileSync(path.join(__dirname,name)));
-version.update(JSON.stringify(library)).update(JSON.stringify(data));
+version.update(JSON.stringify(library)).update(JSON.stringify(data)).update(hosted);
 const build = version.digest('hex').slice(0,20);
 
 const template = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -44,7 +46,7 @@ for (const [scope, view] of Object.entries(routes)) {
   const target = scope === 'all' ? directory : path.join(directory, scope);
   fs.mkdirSync(target, {recursive: true});
   const html = template.replaceAll('@@SCOPE@@', scope).replaceAll('@@VIEW@@', view)
-    .replaceAll('@@ROOT@@', scope === 'all' ? './' : '../').replaceAll('@@BUILD@@',build);
+    .replaceAll('@@ROOT@@', scope === 'all' ? './' : '../').replaceAll('@@BUILD@@',build).replaceAll('@@RUNNER@@',hosted);
   fs.writeFileSync(path.join(target, 'index.html'), html);
 }
 for (const asset of scripts) fs.copyFileSync(path.join(__dirname, asset), path.join(directory, asset));

@@ -18,6 +18,8 @@ from model_lab.site.export_data import save
 
 REVIEW = 'bd605c60bf35f0b39c1ceb1ac85561b5869fd1de'
 REPORT_SHA = '03f78c09120721853cee63677841dc05d881b855f5d91c3b3354c889e4911506'
+ISSUED_REVIEW = '8c1e33e9bc3cd05e01b95e382caf9a27beac603f'
+ISSUED_REPORTS = {REVIEW: REPORT_SHA, ISSUED_REVIEW: '176c34fd5c8f3476b488e2544a74cdc636d9781a30aae3a33d3a615ad76b017b'}
 EVALUATOR = 'a07e8f7aef0e9bdc9e5dfbb6a31f157c37826af9'
 ARCHIVER = '161b67b6fb8786a38e78c245b92a03ad841575d8'
 SCHEMA = 'fpl.model-lab.historical-scores/1.0'
@@ -53,6 +55,11 @@ def blob(repo,commit,path):
 def check_bytes(raw,expected,what):
     require(sha256(raw).hexdigest()==expected,'Historical checksum differs: '+what)
     return raw
+
+
+def weekly_report(repo, revision):
+    require(revision in ISSUED_REPORTS, 'Unknown official review revision')
+    return json.loads(check_bytes(blob(repo,revision,REVIEW_PATH+'report.json'),ISSUED_REPORTS[revision],'weekly report'))
 
 
 @contextmanager
@@ -209,11 +216,10 @@ def pair_losses(reference, working, *, contract=None):
     return result
 
 
-def export(repo,out):
-    original_report = check_bytes(blob(repo,REVIEW,REVIEW_PATH+'report.json'),REPORT_SHA,'weekly report')
-    report = json.loads(original_report)
+def export(repo,out,revision=ISSUED_REVIEW):
+    report = weekly_report(repo,revision)
     label_revision = report['outcomes_sha256']
-    original_labels = json.loads(check_bytes(blob(repo,REVIEW,REVIEW_PATH+'outcomes.json'),label_revision,'official outcomes'))
+    original_labels = json.loads(check_bytes(blob(repo,revision,REVIEW_PATH+'outcomes.json'),label_revision,'official outcomes'))
     observed = timestamp(original_labels['observed_at'])
     require(observed==timestamp(report['updated_at']),'Report and final labels differ in capture time')
     labels = {(r['season'],r['fixture_uuid'],r['player_uuid']):r for r in original_labels['records']}
@@ -254,7 +260,7 @@ def export(repo,out):
             games.append({'gw':gw,'forecast':manifest['forecast_sha256'],'cutoff':manifest['data_asof'],
                           'deadline':manifest['origin_deadline'],'published':week['published_at'],'commit':week['publication_commit'],
                           'class':'original_as_issued','fixtures':len(seen),'eligible':len(rows),'matched':len(complete)})
-        doc = {'schema':SCHEMA,'season':report['season'],'class':'original_as_issued','review':REVIEW,'report_sha256':REPORT_SHA,
+        doc = {'schema':SCHEMA,'season':report['season'],'class':'original_as_issued','review':revision,'report_sha256':ISSUED_REPORTS[revision],
                'label_revision':label_revision,'label_observed_at':original_labels['observed_at'],'evaluator':EVALUATOR,
                'log_loss_epsilon':metrics.EPS,'roundoff_tolerance':roundoff.TOLERANCE,'roundoff':audit,
                'row_fields':ROW_FIELDS,'sources':games,'targets':TARGETS,'metrics':METRICS,'exclusions':dict(warnings),
@@ -268,8 +274,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo',type=Path,default=Path.cwd())
     parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--review',choices=ISSUED_REPORTS,default=ISSUED_REVIEW)
     args = parser.parse_args()
-    print(json.dumps(export(args.repo,args.out)),flush=True)
+    print(json.dumps(export(args.repo,args.out,args.review)),flush=True)
 
 
 if __name__=='__main__':

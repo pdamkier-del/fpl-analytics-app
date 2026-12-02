@@ -16,6 +16,10 @@ async function check(browser,width) {
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',req=>{requests.push(req.url());if(req.method()!=='GET') writes.push(req.url());});
   const data=await jsonResource(context,'archive/workspace/replay-scores.json');
+  const originals=await jsonResource(context,'archive/workspace/historical.json');
+  const matched=records(originals).filter(row=>row.values?.start);
+  assert.equal(matched.length,originals.scored);
+  const originalCount=new RegExp(new Intl.NumberFormat('da-DK').format(matched.length).replaceAll('.','\\.')+' matchede');
   const table=page.getByRole('region',{name:'Parrede historiske scores',exact:true});
   const count=page.locator('#evaluation-coverage');
   const score=(m,arm)=>table.locator(`[data-metric=${m}][data-arm=${arm}]`).getAttribute('data-value').then(Number);
@@ -34,9 +38,9 @@ async function check(browser,width) {
   };
   const all=records(data);
   await page.goto(new URL('evaluation/',address).href);
-  await checkText(count,/2\.679 matchede/);
+  await checkText(count,originalCount);
   const original=Number(await page.locator('[data-metric=brier]').getAttribute('data-value'));
-  close(original,.07502847675202434);
+  close(original,avg(matched.map(row=>(row.values.start.p-row.values.start.y)**2)));
   const series=page.getByLabel('Prognoseserie');
   await series.selectOption('replay');
   await table.waitFor();
@@ -84,7 +88,10 @@ async function check(browser,width) {
     await checkPopulation(all.filter(r=>r.gw===7));
   }
   await series.selectOption('original');
-  await checkText(count,/2\.679 matchede/);
+  await page.getByText('Originale før-deadline-prognoser · Origin-GW (lead 0)',{exact:true}).waitFor();
+  await page.getByLabel('Hold ved prognosen').selectOption('');
+  await page.getByLabel('Position',{exact:true}).selectOption('');
+  await checkText(count,originalCount);
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
   console.log(JSON.stringify({width,rows:all.length,activeOrigins:data.sources.map(r=>r.gw),sharedPopulation:true,

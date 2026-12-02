@@ -109,6 +109,8 @@ async function check(browser,width) {
   await checkText(page.locator('#detail h2'),/^ts\.recommended_action$/);
   run('A · xG → PM → TS, indgående og udgående graf, delbart link og tilbage');
 
+  const archiveMenu=page.locator('.nav-library');
+  if(await archiveMenu.count()&&!await archiveMenu.evaluate(node=>node.open)) await archiveMenu.locator('summary').click();
   await link('Spillere',page.locator('.navigation')).click();
   await checkText(title,/^Spillere$/);
   await page.getByRole('searchbox',{name:'Søg spiller'}).fill(first.name);

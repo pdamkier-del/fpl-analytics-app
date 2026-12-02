@@ -111,6 +111,9 @@ async function browserWorkflow(browser,width) {
     await definition.click();
     await wait('Kontrolleret sammenligning');
     assert.deepEqual(specIn(page.url()),working);
+    const navigation=page.locator('details.nav-library');
+    if(await navigation.count()&&await navigation.getAttribute('open')===null)
+      await navigation.locator('summary').click();
     await page.getByRole('link',{name:'Spillere',exact:true}).first().click();
     assert.deepEqual(specIn(page.url()),working);
     await page.goBack();await wait('Kontrolleret sammenligning');
@@ -142,7 +145,9 @@ async function browserWorkflow(browser,width) {
   const historicalReadyMs=Math.round(performance.now()-scoreTime);
   const data=await jsonResource(context,'archive/workspace/historical.json');
   const allowed=new Set(data.sources.map(r=>r.gw));
-  assert.deepEqual([...allowed],[8,9,10,11]);
+  const withGw12=data.review==='8c1e33e9bc3cd05e01b95e382caf9a27beac603f';
+  assert(withGw12||data.review==='bd605c60bf35f0b39c1ceb1ac85561b5869fd1de');
+  assert.deepEqual([...allowed],withGw12?[8,9,10,11,12]:[8,9,10,11]);
   const forecastRows=data.rows.map(r=>Object.fromEntries(data.row_fields.map((key,i)=>[key,r[i]])));
   async function assertScores(cohort) {
     assert.equal(Number(await coverage.getAttribute('data-n')),cohort.length);
@@ -154,7 +159,14 @@ async function browserWorkflow(browser,width) {
     }));
   }
   const since=requests.length;
-  await assertScores(forecastRows);assert.equal(forecastRows.length,2679);
+  await assertScores(forecastRows);assert.equal(forecastRows.length,withGw12?3353:2679);
+  if(withGw12) {
+    const round=forecastRows.filter(row=>row.gw===12);
+    assert.equal(round.length,674);
+    await page.getByLabel('Fra gameweek').selectOption('12');
+    await assertScores(round);
+    await page.getByLabel('Fra gameweek').selectOption('8');
+  }
   await page.getByLabel('Målemetode').selectOption('log_loss');
   await page.getByRole('heading',{name:'Log-loss pr. GW',exact:true}).waitFor();
   await page.getByLabel('Spiller',{exact:true}).selectOption('1');

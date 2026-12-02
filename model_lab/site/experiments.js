@@ -13,6 +13,7 @@ window.ModelExperiments=(()=>{
     interrupted_process_recovered:'Den forrige proces blev afbrudt.',reference_unavailable:'Referencekørslen blev afvist eller fejlede.',
     cancelled_batch:'Tidligere kørsel i forsøget blev afbrudt.'};
   const draftKey='fpl.model-lab.experiment-builder-function/1.0';
+  const hostedSession=new Map();
   const displayMetric=name=>name.split('.').map(key=>labels[key]||key).join(' · ');
   const metricOptions=kind=>(kind==='mm'?Object.entries(C.metrics).flatMap(([target,items])=>items.map(item=>target+'.'+item)):C.response)
     .map(name=>[name,displayMetric(name)]);
@@ -32,6 +33,11 @@ window.ModelExperiments=(()=>{
     });
   }
   async function storage(method,key) {
+    if(LabRunner.hosted&&LabRunner.supports){
+      if(method==='add'){hostedSession.set(key.key,key);return key.key;}
+      if(method==='getAll')return [...hostedSession.values()];
+      return hostedSession.get(key);
+    }
     const db=await database();
     try {
       return await new Promise((resolve,reject)=>{
@@ -68,7 +74,7 @@ window.ModelExperiments=(()=>{
     return Array.from({length:n},(_,i)=>Number((start+i*step).toPrecision(13)));
   }
 
-  function editor(out,kind,history,example,working) {
+  function editor(out,kind,history,example,working,accept) {
     const metric=options(metricOptions(kind),example.metric);
     const hypothesis=field('textarea',example.hypothesis);
     hypothesis.rows=2;hypothesis.maxLength=384;
@@ -120,6 +126,7 @@ window.ModelExperiments=(()=>{
       } catch(error) {status.textContent=error.message;download.disabled=true;}
     }
     const download=button('Hent forsøgsforslag',()=>W.download(proposal(),'experiment-proposal.json'));
+    const execution=LabRunner.controls('experiment',proposal,accept,{label:'Kør forsøg',historical:kind==='mm'});
     const controls=[hypothesis,metric,values,...range,budget,minimum,aggregation,...periods.map(([,input])=>input),roles,blend,...Object.values(cohort)];
     controls.forEach(node=>node.addEventListener('input',update));
     const grid=working&&!symbol.value?null:add(el('div'),labelInput('Kandidatværdier',values),
@@ -135,7 +142,7 @@ window.ModelExperiments=(()=>{
       add(el('div',undefined,'workbench'),labelInput('Primært evalueringsmål',metric),labelInput('Workerbudget i sekunder',budget),
         kind==='mm'?labelInput('Aggregering af historiske scores',aggregation):null,
         kind==='mm'?labelInput('Minimumsdækning pr. origin',minimum):null),
-      status,add(el('div',undefined,'actions'),download,source('Kør og signér manifest/resultat')),
+      status,execution,add(el('div',undefined,'actions'),download,source('Kør og signér manifest/resultat')),
       el('p','Den lokale runner fastlåser input, udfald og alle konfigurationer i et manifest, før den starter beregningen.')));
     update();
   }
@@ -305,10 +312,15 @@ window.ModelExperiments=(()=>{
         proof.adjacent.map(p=>[number.format(p.left),number.format(p.right),p.same_actions+' / '+horizon.length]),'TS-følsomhed')):null);
   }
 
-  async function researchLog(out,doc,recordKey,remembered) {
+  async function researchLog(out,doc,recordKey,remembered,runnerJob) {
     const {spec,data,events,latest}=doc;
     const notes=remembered.filter(row=>row.type==='note'&&row.experiment===data.id);
-    const noteList=el('ul');for(const note of notes) noteList.append(el('li',note.decision+' · '+note.text));
+    const decisions={further:'Afprøv på nye data',continue:'Fortsæt undersøgelse',stop:'Afvis kandidaten'};
+    const noteList=el('ul');
+    const stored=runnerJob&&LabRunner.supports?await LabRunner.notes(runnerJob).catch(()=>[]):[];
+    const combined=new Map(notes.map(note=>[note.key,note]));
+    for(const note of stored) combined.set(note.key,{...note,decision:decisions[note.decision]});
+    for(const note of combined.values()) noteList.append(el('li',note.decision+' · '+note.text));
     const conclusion=field('textarea','');conclusion.rows=2;conclusion.maxLength=512;
     const decision=options([['further','Afprøv på nye data'],['continue','Fortsæt undersøgelse'],['stop','Afvis kandidaten']],'further');
     const status=el('p','','workbench-status');
@@ -316,10 +328,14 @@ window.ModelExperiments=(()=>{
       const text=conclusion.value.trim();
       if(!text) {status.textContent='Skriv en konklusion.';return;}
       try {
-        const note={key:crypto.randomUUID(),type:'note',experiment:data.id,decision:decision.selectedOptions[0].text,text};
+        const key=crypto.randomUUID();
+        const note={key,type:'note',experiment:data.id,decision:decision.selectedOptions[0].text,text};
+        if(runnerJob&&LabRunner.supports) await LabRunner.notes(runnerJob,{key,text,decision:decision.value});
         await storage('add',note);
         noteList.append(el('li',note.decision+' · '+note.text));
-        conclusion.value='';status.textContent='Konklusionen er gemt i denne browser.';
+        conclusion.value='';
+        status.textContent=runnerJob&&LabRunner.supports?'Konklusionen er gemt i det lokale forskningsarkiv.':
+          'Konklusionen er gemt i denne browser.';
       } catch(error) {status.textContent=error.message;}
     });
     const attemptRows=spec.attempts.map(arm=>{
@@ -362,20 +378,32 @@ window.ModelExperiments=(()=>{
     const choices=add(el('div',undefined,'actions'),studyLink('MM-forsøg · GW6–8',{study:'mm'},'button'),
       studyLink('TS-forsøg · GW13–18',{study:'ts'},'button'),studyLink('Afvist kontrolforsøg',{study:'invalid'}),
       studyLink('Nyt MM-forsøg',{new:'mm'}),studyLink('Nyt TS-forsøg',{new:'ts'}));
-    const imported=W.signedFiles(async(data,receipt)=>{
+    async function accept(data,receipt,runnerJob){
       const doc=await verify(data,index,history,builderIndex,baseline);
       const key=await C.hash(receipt.envelope.payload);
       const existing=await storage('get',key);
-      if(!existing) await storage('add',{key,type:'run',receipt,hypothesis:doc.spec.proposal.hypothesis});
+      if(!existing) await storage('add',{key,type:'run',receipt,runnerJob,hypothesis:doc.spec.proposal.hypothesis});
       if(out.isConnected) navigate(address('experiments',{record:key}));
-    },8_000_000);
+    }
+    const imported=W.signedFiles(accept,8_000_000);
     out.append(panel('Forsøg',choices,details('Gem en signeret lokal kørsel',el('p','Vælg din offentlige Ed25519-nøgle og den signerede forsøgslog.'),
       imported,source('Lokal runner og signering')),
       add(el('ul'),...saved.filter(row=>row.type==='run').map(row=>add(el('li'),studyLink(row.hypothesis,{record:row.key}))))));
+    const localJob=params.get('job');
+    if(localJob&&LabRunner.supports){
+      try{await accept(...await LabRunner.readJob(localJob));}
+      catch(error){out.append(notice(error.message));}
+      return;
+    }
+    if(LabRunner.supports){
+      const disk=await LabRunner.experiments().catch(()=>[]);
+      if(disk.length&&out.isConnected) out.append(details('Genåbn fra det lokale forskningsarkiv',
+        add(el('ul'),...disk.map(job=>add(el('li'),studyLink(job.hypothesis,{job:job.id}))))));
+    }
     if(['mm','ts'].includes(kind)) {
       const working=kind==='ts'&&params.get('function')==='builder'?
         JSON.parse(sessionStorage.getItem(draftKey)||'null'):null;
-      editor(out,kind,history,index.proposals[kind],working);return;
+      editor(out,kind,history,index.proposals[kind],working,accept);return;
     }
     if(record&&!activeRecord) {out.append(notice('Denne browser har ikke den valgte signerede log.'));return;}
     const item=index.examples[preset]||index.examples.mm;
@@ -384,7 +412,7 @@ window.ModelExperiments=(()=>{
     const doc=await verify(data,index,history,builderIndex,baseline);
     if(!out.isConnected) return;
     out.append(doc.spec.proposal.kind==='mm'?historicalView(doc,history):transferView(doc));
-    await researchLog(out,doc,activeRecord?.key,saved);
+    await researchLog(out,doc,activeRecord?.key,saved,activeRecord?.runnerJob);
   }
   return {view,fromBuilder};
 })();

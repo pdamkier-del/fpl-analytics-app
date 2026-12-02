@@ -1,5 +1,6 @@
-# FPL Model Lab — masterplan v0.4
-Opdateret 2026-11-29. MM, PM og TS deler et kildeforankret bibliotek, offline operatorer og én offentlig side med læseadgang.
+# FPL Model Lab — masterplan v0.5
+
+Opdateret 2026-12-01. Model Lab deler bibliotek, scenariearkiver og kompatible operatorer mellem den offentlige side og den private lokale beregningsmotor.
 
 ## Vision og afgrænsning
 Ét matematisk framework, to brugerflader: eksisterende FPL Analytics til spillet og separat Model Lab til forskning. Produktionsmodeller og præregistrerede observationer forbliver frosne. Fortsat forskning er ønsket, men ingen matematisk optimering under kortlægning og strukturel etablering. Registrér spørgsmål i backlog uden at undersøge dem nu. Genbrug eksisterende kode, data, PR44/45/C1/66 og ældre app/model-lab.html, efter audit af deres faktiske anvendelighed.
@@ -103,3 +104,9 @@ Builder registrerer et udskiftningspunkt for TS-horisontens dimensionsløse væg
 ## Experiment Lab og forskningslog
 
 Experiment Lab fastlåser de godkendte TS- og MM-konfigurationer med reference, data, mål og budget før eksekvering. To verificerede serier viser transferrespons i GW13–18 og historisk udviklingsdiagnostik for rolletildeling i GW6–8. Forsøg og alle statusovergange bevares lokalt, og de signerede resultater kan genåbnes i browseren. Den fælles sammenligning bruger samme officielle udfald pr. spiller–kamp. Ablation, følsomhed og betingelser for usikkerhedsintervaller kommer fra samme evalueringskontrakt. Den næste samlede validering starter fra den dokumenterede A1–A12-matrix. [Forsøgsresultater, afgrænsning og reproduktion](docs/model-lab/EXPERIMENT_LAB.md)
+
+## Fase 6 og releasegodkendelse
+
+Issue #87 styrer releasearbejdet. Browser, API og CLI anvender samme dispatcher, protokoller og signerede resultater. Identiske stagekontrakter kan genbruges på tværs af beregninger. Den offentlige Pages-side giver adgang til arkiverede resultater og matematiske værktøjer. Forskere kan logge ind og køre de godkendte Workspace-interventioner, TS-formler og TS-batches via den eksisterende Render-service og Actions-worker. Neon gemmer forskningsresultater under separate ejere. En frisk mobilprofil har genåbnet en signeret beregning, en modelversion og en konklusion efter Render-genstart. Ny historisk oktoberreplay bruger den lokale motor. [Offentligt Model Lab](https://pdamkier-del.github.io/fpl-analytics-app/model-lab/) · [Pages-kvittering](https://github.com/pdamkier-del/fpl-analytics-app/actions/runs/46929881032)
+
+Brug releasejournalen til PASS, PARTIAL, FAIL og BLOCKED pr. kriterium, reproduktionskommandoer og arbejdsrækkefølge. Nye releases følger fastfrysning 15. december, uafhængig accept 16.–18. december og deadline 19. december 2026. Evidensen skal dække både den faktisk publicerede revision og nye numeriske kørsler. [Releaseaudit, onboarding og næste opgave](docs/model-lab/RELEASE_READINESS.md) · [Issue #87](https://github.com/pdamkier-del/fpl-analytics-app/issues/87)

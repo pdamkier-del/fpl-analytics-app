@@ -1,0 +1,165 @@
+name: Model Lab release validation
+on:
+  push:
+    branches: [model-lab/release-readiness]
+    paths: [model_lab/**, '.github/workflows/model-lab-release-validation.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [validate, hosted]
+        default: validate
+permissions:
+  contents: read
+concurrency:
+  group: model-lab-${{ inputs.mode || 'validate' }}-${{ github.ref }}
+  cancel-in-progress: ${{ inputs.mode != 'hosted' }}
+jobs:
+  public-smoke:
+    if: inputs.mode != 'hosted'
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: model-lab-validation
+        ports:
+          - 5432/tcp
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test release contracts
+        run: |
+          python -m pip install pytest numpy==2.3.5 pandas==2.2.3 scipy==1.17.0 scikit-learn==1.8.0
+          python -m pytest -q model_lab/site/test_stage_cache.py model_lab/site/test_experiments.py model_lab/site/test_builder.py
+          for script in model_lab/site/*.js model_lab/site/*.cjs; do node --check "$script"; done
+      - name: Restore the checked public model and page inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lab-deps" --ignore-scripts katex@0.16.27 playwright@1.58.2
+          NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" python -m model_lab.site.prepare_local "$RUNNER_TEMP/lab"
+      - name: Run and re-read a changed TS batch through the local API and CLI
+        shell: bash
+        run: |
+          umask 077
+          runtime="$RUNNER_TEMP/lab"
+          mkdir public-receipts
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from model_lab.experiments.manifest import example, weight_arm
+
+          proposal = example('ts')
+          proposal['candidates'] = [weight_arm(.73)]
+          proposal['budget_seconds'] = 120
+          Path('public-receipts/proposal.json').write_text(json.dumps(proposal))
+          PY
+          python -m model_lab.site.local --site "$runtime/model-lab" --paths "$runtime/paths.json" \
+            --state "$RUNNER_TEMP/lab-state" --port 0 > "$RUNNER_TEMP/lab-runner" 2> "$RUNNER_TEMP/lab-stderr" &
+          runner=$!
+          trap 'kill -INT "$runner" || true' EXIT
+          for i in {1..30}; do
+            if test -s "$RUNNER_TEMP/lab-runner"; then break; fi
+            kill -0 "$runner"
+            sleep 1
+          done
+          python -m model_lab.site.local_client --url-file "$RUNNER_TEMP/lab-runner" run --method experiment \
+            --request public-receipts/proposal.json --out public-receipts/result.json > public-receipts/run.json
+          python -m model_lab.site.local_client --url-file "$RUNNER_TEMP/lab-runner" run --method experiment \
+            --request public-receipts/proposal.json > public-receipts/readback.json
+          cmp public-receipts/run.json public-receipts/readback.json
+          python - <<'PY'
+          import base64
+          import json
+          from pathlib import Path
+
+          signed = json.loads(Path('public-receipts/result.json').read_bytes())
+          result = json.loads(base64.b64decode(signed['payload']))
+          assert json.loads(result['manifest'])['attempts'][1]['value'] == .73
+          assert len(result['output']['1']['path']) == 6
+          for port in ['b.mm-pm.fixture@1.0.0','b.pm.weekly@1.0.0']:
+              assert result['output']['0']['run']['artifacts'][port] == result['output']['1']['run']['artifacts'][port]
+          PY
+          LAB_RUNNER_URL_FILE="$RUNNER_TEMP/lab-runner" NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" \
+            BROWSER_PATH="$(command -v google-chrome || command -v chromium)" \
+            node model_lab/site/test_local.cjs | tee public-receipts/browser.txt
+          LAB_URL="$(cut -d'#' -f1 "$RUNNER_TEMP/lab-runner")" NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" \
+            BROWSER_PATH="$(command -v google-chrome || command -v chromium)" \
+            node model_lab/site/test_workspace.cjs | tee public-receipts/workspace-browser.txt
+          LAB_URL="$(cut -d'#' -f1 "$RUNNER_TEMP/lab-runner")" NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" \
+            BROWSER_PATH="$(command -v google-chrome || command -v chromium)" \
+            node model_lab/site/test_historical.cjs | tee public-receipts/historical-browser.txt
+      - name: Validate the hosted browser and owner records against disposable PostgreSQL
+        env:
+          FPL_TEST_POSTGRES_URL: postgresql://postgres:model-lab-validation@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+        run: |
+          python -m pip install 'psycopg[binary]==3.3.9'
+          runtime="$RUNNER_TEMP/lab"
+          PYTHONPATH="$runtime/manager" python - <<'PY'
+          import os
+          import psycopg
+          from service.neon_private_archive import initialize
+
+          assert initialize(lambda: psycopg.connect(os.environ['FPL_TEST_POSTGRES_URL']))
+          PY
+          export NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules"
+          LAB_HOSTED_API=https://model-lab-test.onrender.com node model_lab/site/build.cjs \
+            "$runtime/public/app/model-lab/library.json" "$RUNNER_TEMP/hosted-browser" "$runtime/archive"
+          FPL_EXPLORER_RUNTIME="$runtime/paths.json" FPL_HOSTED_BROWSER_SITE="$RUNNER_TEMP/hosted-browser" \
+            BROWSER_PATH="$(command -v google-chrome || command -v chromium)" python -m pytest -q model_lab/site/test_hosted.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-public-lab-smoke
+          path: public-receipts/
+          retention-days: 30
+  hosted-worker:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'hosted'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Require authorized hosting bindings before restoring models
+        env:
+          MODEL_LAB_HOSTED_API: ${{ vars.MODEL_LAB_HOSTED_API }}
+          MODEL_LAB_WORKER_TOKEN: ${{ secrets.MODEL_LAB_WORKER_TOKEN }}
+          MODEL_LAB_SIGNING_KEY: ${{ secrets.MODEL_LAB_SIGNING_KEY }}
+        run: test -n "$MODEL_LAB_HOSTED_API" && test -n "$MODEL_LAB_WORKER_TOKEN" && test -n "$MODEL_LAB_SIGNING_KEY"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore only the public reference and its checked runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install numpy==2.3.5 pandas==2.2.3 scipy==1.17.0 scikit-learn==1.8.0
+          npm install --prefix "$RUNNER_TEMP/lab-deps" --ignore-scripts katex@0.16.27
+          NODE_PATH="$RUNNER_TEMP/lab-deps/node_modules" python -m model_lab.site.prepare_local "$RUNNER_TEMP/lab"
+      - name: Run one private leased request
+        env:
+          MODEL_LAB_HOSTED_API: ${{ vars.MODEL_LAB_HOSTED_API }}
+          MODEL_LAB_WORKER_TOKEN: ${{ secrets.MODEL_LAB_WORKER_TOKEN }}
+          MODEL_LAB_SIGNING_KEY: ${{ secrets.MODEL_LAB_SIGNING_KEY }}
+        run: |
+          set -eu
+          umask 077
+          test -n "$MODEL_LAB_HOSTED_API" && test -n "$MODEL_LAB_WORKER_TOKEN" && test -n "$MODEL_LAB_SIGNING_KEY"
+          printf '%s\n' "$MODEL_LAB_SIGNING_KEY" > "$RUNNER_TEMP/model-lab-signing.pem"
+          unset MODEL_LAB_SIGNING_KEY
+          python -m model_lab.site.hosted_worker --paths "$RUNNER_TEMP/lab/paths.json" \
+            --key "$RUNNER_TEMP/model-lab-signing.pem" --state "$RUNNER_TEMP/model-lab-state"
