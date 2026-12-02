@@ -1,0 +1,774 @@
+{
+  "schema": "fpl.ts.operator-map/1.0",
+  "id": "ts.b.manager",
+  "version": "1.0.0",
+  "source_revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+  "numerical_reference": "161b67b6fb8786a38e78c245b92a03ad841575d8",
+  "status": "offline_research",
+  "stages": [
+    {
+      "id": "market",
+      "label": "Managerinput, priser og PM-forecast",
+      "requires": [],
+      "groups": [
+        "ts.market_and_forecast",
+        "ts.manager_state"
+      ],
+      "definition": "Managerinput, priser og PM-forecast",
+      "source": "scripts/run_live_locked_ts.py",
+      "symbol": "project",
+      "lines": [
+        42,
+        52
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.price_tenths",
+        "weekly.points",
+        "weekly.minutes",
+        "ts.manager_state_sha256"
+      ],
+      "typed_inputs": [
+        {
+          "name": "forecast",
+          "type": "B-MM-PM-TS-v1 JSON",
+          "contract": "season + FPL ID + UUID; authoritative public snapshot"
+        },
+        {
+          "name": "manager",
+          "type": "ReplayState input JSON",
+          "contract": "15 distinct IDs, purchase prices in £0.1m, integer bank and FT"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.price_tenths",
+          "type": "scalar",
+          "unit": "£0.1m"
+        },
+        {
+          "id": "weekly.points",
+          "type": "array",
+          "unit": "fpl_point"
+        },
+        {
+          "id": "weekly.minutes",
+          "type": "array",
+          "unit": "physical_minute"
+        },
+        {
+          "id": "ts.manager_state_sha256",
+          "type": "identifier",
+          "unit": "hash"
+        }
+      ]
+    },
+    {
+      "id": "cutoff",
+      "label": "Original beslutnings- og forecastgrænse",
+      "requires": [
+        "market"
+      ],
+      "groups": [
+        "ts.snapshot"
+      ],
+      "definition": "Original beslutnings- og forecastgrænse",
+      "source": "scripts/b_snapshot_policy.py",
+      "symbol": "validate_snapshot",
+      "lines": [
+        16,
+        27
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.snapshot.valid"
+      ],
+      "typed_inputs": [
+        {
+          "name": "decision_at",
+          "type": "UTC timestamp",
+          "contract": "decision must precede original deadline"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.snapshot.valid",
+          "type": "boolean",
+          "unit": "bool"
+        }
+      ]
+    },
+    {
+      "id": "economy",
+      "label": "Salg, køb og tilstand",
+      "requires": [
+        "market"
+      ],
+      "groups": [
+        "ts.economics"
+      ],
+      "definition": "Salg, køb og tilstand",
+      "source": "src/fpl_xpts/transfer_planner.py",
+      "symbol": "_apply_selected_squad",
+      "lines": [
+        427,
+        455
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.selling_price",
+        "ts.bank_after",
+        "ts.squad_after",
+        "ts.free_transfers_after"
+      ],
+      "typed_inputs": [
+        {
+          "name": "selected",
+          "type": "set[FPL element ID]",
+          "contract": "15 legal players and an affordable balanced bundle"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.selling_price",
+          "type": "scalar",
+          "unit": "£0.1m"
+        },
+        {
+          "id": "ts.bank_after",
+          "type": "scalar",
+          "unit": "£0.1m"
+        },
+        {
+          "id": "ts.squad_after",
+          "type": "structured",
+          "unit": "map"
+        },
+        {
+          "id": "ts.free_transfers_after",
+          "type": "integer",
+          "unit": "count"
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "label": "B’s fælles scenariescorer",
+      "requires": [
+        "market"
+      ],
+      "groups": [
+        "ts.lineup"
+      ],
+      "definition": "B’s fælles scenariescorer",
+      "source": "scripts/b_preview_ts.py",
+      "symbol": "ScenarioScorer.decision",
+      "lines": [
+        62,
+        87
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.xi",
+        "ts.bench",
+        "ts.captain",
+        "ts.vice",
+        "ts.autosub.base",
+        "ts.projected_manager_score"
+      ],
+      "typed_inputs": [
+        {
+          "name": "points_minutes",
+          "type": "aligned int[draw, player, GW]",
+          "contract": "points and regulation minutes in original draw order"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.xi",
+          "type": "structured",
+          "unit": "set"
+        },
+        {
+          "id": "ts.bench",
+          "type": "structured",
+          "unit": "ordered set"
+        },
+        {
+          "id": "ts.captain",
+          "type": "identifier",
+          "unit": "id"
+        },
+        {
+          "id": "ts.vice",
+          "type": "identifier",
+          "unit": "id"
+        },
+        {
+          "id": "ts.autosub.base",
+          "type": "array",
+          "unit": "points vector"
+        },
+        {
+          "id": "ts.projected_manager_score",
+          "type": "scalar",
+          "unit": "points"
+        }
+      ]
+    },
+    {
+      "id": "v3",
+      "label": "TS v3, objektiv og shortlist med rho 0,60",
+      "requires": [
+        "cutoff",
+        "score",
+        "economy"
+      ],
+      "groups": [
+        "ts.search"
+      ],
+      "definition": "TS v3, objektiv og shortlist med rho 0,60",
+      "source": "src/fpl_xpts/transfer_planner.py",
+      "symbol": "plan_transfer_path",
+      "lines": [
+        538,
+        710
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.weights",
+        "ts.objective_increment",
+        "ts.beam",
+        "ts.path"
+      ],
+      "typed_inputs": [
+        {
+          "name": "manager_scores",
+          "type": "float[GW, squad]",
+          "contract": "points including autosubs and conditional captain"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.weights",
+          "type": "array",
+          "unit": "vector"
+        },
+        {
+          "id": "ts.objective_increment",
+          "type": "scalar",
+          "unit": "points"
+        },
+        {
+          "id": "ts.beam",
+          "type": "structured",
+          "unit": "list"
+        },
+        {
+          "id": "ts.path",
+          "type": "structured",
+          "unit": "list"
+        }
+      ]
+    },
+    {
+      "id": "v41",
+      "label": "TS v4.1, objektiv og beam med rho 0,90",
+      "requires": [
+        "cutoff",
+        "score",
+        "economy"
+      ],
+      "groups": [
+        "ts.search"
+      ],
+      "definition": "TS v4.1, objektiv og beam med rho 0,90",
+      "source": "service/preview_manager_job.py",
+      "symbol": "research_plan",
+      "lines": [
+        14,
+        57
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.weights_v41",
+        "ts.shortlist_weights",
+        "ts.path"
+      ],
+      "typed_inputs": [
+        {
+          "name": "manager_scores",
+          "type": "float[GW, squad]",
+          "contract": "same scorer and shortlist as v3"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.weights_v41",
+          "type": "array",
+          "unit": "vector"
+        },
+        {
+          "id": "ts.shortlist_weights",
+          "type": "array",
+          "unit": "vector"
+        },
+        {
+          "id": "ts.path",
+          "type": "structured",
+          "unit": "list"
+        }
+      ]
+    },
+    {
+      "id": "fh",
+      "label": "Free Hit som ét-GW MILP-proposal og B-rescoring",
+      "requires": [
+        "v3"
+      ],
+      "groups": [
+        "ts.free_hit",
+        "ts.milp"
+      ],
+      "definition": "Free Hit som ét-GW MILP-proposal og B-rescoring",
+      "source": "src/fpl_xpts/chip_planner.py",
+      "symbol": "optimize_free_hit_squad",
+      "lines": [
+        449,
+        536
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.fh.score",
+        "ts.fh.persistent_state"
+      ],
+      "typed_inputs": [
+        {
+          "name": "budget",
+          "type": "int",
+          "contract": "£0.1m; purchase prices in proposal converted to £m"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.fh.score",
+          "type": "scalar",
+          "unit": "points"
+        },
+        {
+          "id": "ts.fh.persistent_state",
+          "type": "structured",
+          "unit": "state"
+        }
+      ]
+    },
+    {
+      "id": "wc",
+      "label": "Wildcard med permanent trup, bevarede FT og efterfølgende TS",
+      "requires": [
+        "v3"
+      ],
+      "groups": [
+        "ts.wildcard",
+        "ts.milp"
+      ],
+      "definition": "Wildcard med permanent trup, bevarede FT og efterfølgende TS",
+      "source": "src/fpl_xpts/wildcard_ts_action.py",
+      "symbol": "compare_wc_as_ts_action",
+      "lines": [
+        134,
+        183
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.wc.chosen_squad",
+        "ts.wc.objective",
+        "ts.wc.persistent_state"
+      ],
+      "typed_inputs": [
+        {
+          "name": "projection",
+          "type": "forecast table",
+          "contract": "as-of six-GW forecast; no permanent FT charge in WC"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.wc.chosen_squad",
+          "type": "structured",
+          "unit": "set"
+        },
+        {
+          "id": "ts.wc.objective",
+          "type": "scalar",
+          "unit": "points"
+        },
+        {
+          "id": "ts.wc.persistent_state",
+          "type": "structured",
+          "unit": "state"
+        }
+      ]
+    },
+    {
+      "id": "bb",
+      "label": "Bench Boost fra samme træk og samme autosubs",
+      "requires": [
+        "v3"
+      ],
+      "groups": [
+        "ts.bench_boost"
+      ],
+      "definition": "Bench Boost fra samme træk og samme autosubs",
+      "source": "scripts/b_preview_ts.py",
+      "symbol": "ScenarioScorer.bench_boost",
+      "lines": [
+        103,
+        114
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.bb.incremental_xp"
+      ],
+      "typed_inputs": [
+        {
+          "name": "lineup",
+          "type": "rows of SquadPlan",
+          "contract": "same nominated XI, captain and bench as normal"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.bb.incremental_xp",
+          "type": "scalar",
+          "unit": "points"
+        }
+      ]
+    },
+    {
+      "id": "tc",
+      "label": "Triple Captain fra særskilt verificeret full-half input",
+      "requires": [
+        "score",
+        "cutoff"
+      ],
+      "groups": [
+        "ts.triple_captain",
+        "ts.tc_source"
+      ],
+      "definition": "Triple Captain fra særskilt verificeret full-half input",
+      "source": "src/fpl_xpts/tc_chip_bridge.py",
+      "symbol": "tc_v2_opportunity",
+      "lines": [
+        20,
+        36
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.tc.action",
+        "ts.tc.use_edge"
+      ],
+      "typed_inputs": [
+        {
+          "name": "samples",
+          "type": "verified gzip CSV",
+          "contract": "current through half-end; separate original vFinal receipt"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.tc.action",
+          "type": "categorical",
+          "unit": "category"
+        },
+        {
+          "id": "ts.tc.use_edge",
+          "type": "scalar",
+          "unit": "points"
+        }
+      ]
+    },
+    {
+      "id": "coordinate",
+      "label": "Versionsfastsat chipkoordinator",
+      "requires": [
+        "fh",
+        "wc",
+        "bb",
+        "tc"
+      ],
+      "groups": [
+        "ts.chips"
+      ],
+      "definition": "Versionsfastsat chipkoordinator",
+      "source": "src/fpl_xpts/final_chip_coordinator.py",
+      "symbol": "choose_final_chip",
+      "lines": [
+        23,
+        56
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.chip_choice"
+      ],
+      "typed_inputs": [
+        {
+          "name": "opportunities",
+          "type": "chip value record",
+          "contract": "points and eligibility, plus normal baseline zero"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.chip_choice",
+          "type": "categorical",
+          "unit": "category"
+        }
+      ]
+    },
+    {
+      "id": "post_wc",
+      "label": "BB kan lægges oven på den eksisterende WC-sti",
+      "requires": [
+        "wc",
+        "bb",
+        "coordinate"
+      ],
+      "groups": [
+        "ts.bench_boost",
+        "ts.wildcard"
+      ],
+      "definition": "BB kan lægges oven på den eksisterende WC-sti",
+      "source": "service/wildcard_bb_plan.py",
+      "symbol": "add_bench_boost",
+      "lines": [
+        10,
+        50
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.bb.followup_selected"
+      ],
+      "typed_inputs": [
+        {
+          "name": "plan",
+          "type": "transfer path",
+          "contract": "original WC and subsequent normal TS actions"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.bb.followup_selected",
+          "type": "integer",
+          "unit": "GW"
+        }
+      ]
+    },
+    {
+      "id": "actual",
+      "label": "Afregning med officielle udfald, se særskilt historisk autosub",
+      "requires": [
+        "economy"
+      ],
+      "groups": [
+        "ts.realized_replay"
+      ],
+      "definition": "Afregning med officielle udfald, se særskilt historisk autosub",
+      "source": "src/fpl_xpts/season_replay.py",
+      "symbol": "actual_team_points",
+      "lines": [
+        376,
+        427
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.actual.net_score",
+        "ts.actual.autosubs"
+      ],
+      "typed_inputs": [
+        {
+          "name": "outcome",
+          "type": "official table[id,minutes,points]",
+          "contract": "final outcomes plus verified chip and hit labels"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.actual.net_score",
+          "type": "scalar",
+          "unit": "points"
+        },
+        {
+          "id": "ts.actual.autosubs",
+          "type": "structured",
+          "unit": "list"
+        }
+      ]
+    },
+    {
+      "id": "observation",
+      "label": "Uændret capture og versionsbundne starttilstande",
+      "requires": [
+        "v3",
+        "v41"
+      ],
+      "groups": [
+        "ts.observation"
+      ],
+      "definition": "Uændret capture og versionsbundne starttilstande",
+      "source": "service/neon_private_archive.py",
+      "symbol": "prepare",
+      "lines": [
+        108,
+        127
+      ],
+      "revision": "5984798ac567340f9693c489c24b08f7f0e7d26a",
+      "outputs": [
+        "ts.guard.recommendation",
+        "ts.guard.following_state"
+      ],
+      "typed_inputs": [
+        {
+          "name": "reference",
+          "type": "archive reference",
+          "contract": "checksummed original and independent state IDs"
+        }
+      ],
+      "typed_outputs": [
+        {
+          "id": "ts.guard.recommendation",
+          "type": "structured",
+          "unit": "record"
+        },
+        {
+          "id": "ts.guard.following_state",
+          "type": "structured",
+          "unit": "state"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "ts.b.v3",
+      "version": "3.0.0",
+      "stage": "v3",
+      "entrypoint": "model_lab.ts.adapter:plan_chip_free",
+      "selector": "0.plan",
+      "parameters": {
+        "rho": 0.6,
+        "shortlist_rho": 0.6,
+        "chips": false
+      }
+    },
+    {
+      "id": "ts.b.v4_1",
+      "version": "4.1.0",
+      "stage": "v41",
+      "entrypoint": "model_lab.ts.adapter:plan_chip_free",
+      "selector": "1.plan",
+      "parameters": {
+        "rho": 0.9,
+        "shortlist_rho": 0.6,
+        "chips": false
+      }
+    },
+    {
+      "id": "ts.b.scorer",
+      "version": "1.0.0",
+      "stage": "score",
+      "entrypoint": "model_lab.ts.adapter:score_shared",
+      "selector": "",
+      "parameters": {
+        "draw_count": 400
+      }
+    },
+    {
+      "id": "ts.b.fh",
+      "version": "1.0.0",
+      "stage": "fh",
+      "entrypoint": "model_lab.ts.adapter:recommend",
+      "selector": "chip_assessment.candidate_lineups.free_hit",
+      "parameters": {
+        "pool_per_position": 45,
+        "solver_limit_seconds": 25
+      }
+    },
+    {
+      "id": "ts.b.wc",
+      "version": "1.0.0",
+      "stage": "wc",
+      "entrypoint": "model_lab.ts.adapter:recommend",
+      "selector": "chip_assessment.candidate_lineups.wildcard",
+      "parameters": {
+        "max_milp_proposals": 2,
+        "solver_limit_seconds": 8
+      }
+    },
+    {
+      "id": "ts.b.bb",
+      "version": "1.0.0",
+      "stage": "bb",
+      "entrypoint": "model_lab.ts.adapter:recommend",
+      "selector": "chip_assessment.bb_gain",
+      "parameters": {
+        "timing_lambda": 20
+      }
+    },
+    {
+      "id": "ts.b.tc",
+      "version": "2.0.0",
+      "stage": "tc",
+      "entrypoint": "model_lab.ts.adapter:assess_tc",
+      "selector": "",
+      "parameters": {
+        "headroom_points": 0.5,
+        "baseline_points": 8.57,
+        "full_half_required": true
+      }
+    },
+    {
+      "id": "ts.b.chip_coordinator",
+      "version": "1.0.0",
+      "stage": "coordinate",
+      "entrypoint": "model_lab.ts.adapter:recommend",
+      "selector": "chip_assessment",
+      "parameters": {
+        "timing_lambda_fh": 10,
+        "timing_lambda_wc": 20,
+        "timing_lambda_bb": 20
+      }
+    },
+    {
+      "id": "ts.b.wc_bb_followup",
+      "version": "1.0.0",
+      "stage": "post_wc",
+      "entrypoint": "model_lab.ts.adapter:recommend",
+      "selector": "wildcard_followup.bench_boost",
+      "parameters": {
+        "fixed_wildcard_path": true
+      }
+    },
+    {
+      "id": "ts.settle",
+      "version": "1.0.0",
+      "stage": "actual",
+      "entrypoint": "model_lab.ts.adapter:settled_points",
+      "selector": "",
+      "parameters": {
+        "historical_autosubs": true
+      }
+    },
+    {
+      "id": "ts.state_transition",
+      "version": "1.0.0",
+      "stage": "economy",
+      "entrypoint": "model_lab.ts.adapter:apply_squad",
+      "selector": "",
+      "parameters": {
+        "currency": "integer tenths GBP million"
+      }
+    }
+  ],
+  "failure": "Missing original forecast/scenarios or incompatible manager state fails closed. TC stays unavailable without its matching full-half receipt."
+}
