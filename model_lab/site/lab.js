@@ -1188,6 +1188,7 @@ async function researchView(out,params) {
   if(F) {
     out.append(heading('Forskningslogbog'));
     try {await F.log(out);} catch(error) {out.append(notice(error.message));}
+    try {await window.DataLaboratory?.log(out);} catch(error) {out.append(notice(error.message));}
     if(archive.experiments) await X.view(out,params,{embedded:true});
     out.append(details('Registrerede forskningsspørgsmål',...library.research_log.map(row=>panel(row.question||row.label||row.id,
       el('p',row.status||row.definition||''),add(el('div',undefined,'pills'),...row.references.map(id=>defLink(id,id,'pill')))))));

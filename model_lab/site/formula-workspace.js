@@ -333,6 +333,13 @@ window.FormulaWorkspace = (() => {
     analysis.append(pane);
     out.append(header,ribbon(model,selected,params),add(el('div',undefined,'formula-grid'),outline(model,selected,params),analysis));
     if(lens==='quality') {
+      if(model==='mm'&&window.DataLaboratory) {
+        if(params.get('data')==='1') {
+          pane.append(formulaLink('Tilbage til historiske prognosescores',params,{data:null}));
+          await window.DataLaboratory.view(pane);return;
+        }
+        pane.append(formulaLink('Åbn Data Laboratory og Minimal MM',params,{data:1},'button primary'));
+      }
       if(model==='ts') {
         pane.append(notice('Historiske TS-anbefalinger har ingen fuld kampafregning i arkivet.'),
           goLink('Se TS-forsøg og seksugers sammenligning','experiments',{study:'ts'},'button'));
