@@ -5,13 +5,32 @@ on:
     branches: [main]
     paths: ['.github/workflows/publish-parameter-explorer.yml']
   workflow_dispatch:
+    inputs:
+      model_lab_revision:
+        description: 'Optional exact Model Lab source revision for an Explorer-only Pages overlay'
+        required: false
+        type: string
+      production_team_news_run:
+        description: 'Current successful team-news Pages run, when the original B Pages artifact has expired'
+        required: false
+        type: string
+      formula_preview_assets_revision:
+        description: 'Exact separately built formula-preview asset revision'
+        required: false
+        type: string
+      formula_preview_base_run:
+        description: 'Current successful Model Lab overlay run to use as the preview baseline'
+        required: false
+        type: string
 permissions:
   contents: read
   actions: read
+  deployments: read
   pages: write
   id-token: write
 jobs:
   deploy:
+    if: ${{ inputs.model_lab_revision == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -95,3 +114,118 @@ jobs:
       - uses: actions/deploy-pages@v4
         with:
           artifact_name: parameter-explorer-pages-${{ github.run_id }}
+
+  publish-model-lab:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.model_lab_revision != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    concurrency:
+      group: fpl-pages-publication
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ inputs.formula_preview_assets_revision != '' && 'https://pdamkier-del.github.io/fpl-analytics-app/model-lab-preview/' || 'https://pdamkier-del.github.io/fpl-analytics-app/model-lab/' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.model_lab_revision }}
+          path: lab-source
+          sparse-checkout: model_lab/site
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.formula_preview_assets_revision || 'free-github-static-20261010' }}
+          path: lab-assets
+          sparse-checkout: |
+            app/model-lab
+            app/model-lab-preview
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Locate the validated Pages artifact that supplied the live forecast
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEAM_NEWS_RUN: ${{ inputs.production_team_news_run }}
+          PREVIEW_ASSETS: ${{ inputs.formula_preview_assets_revision }}
+          PREVIEW_BASE_RUN: ${{ inputs.formula_preview_base_run }}
+        run: |
+          if [ -z "$TEAM_NEWS_RUN$PREVIEW_ASSETS$PREVIEW_BASE_RUN" ]; then
+            python lab-source/model_lab/site/publish.py locate --github-env "$GITHUB_ENV"
+          else
+            python - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          repo = os.environ['GITHUB_REPOSITORY']
+          team_news, preview, baseline = (os.environ[key] for key in ('TEAM_NEWS_RUN','PREVIEW_ASSETS','PREVIEW_BASE_RUN'))
+          if preview or baseline:
+              if team_news or not re.fullmatch(r'[0-9a-f]{40}', preview):
+                  raise SystemExit('A preview requires its exact asset revision and a Pages baseline run')
+              run, path, prefix = baseline, '.github/workflows/publish-parameter-explorer.yml', 'model-lab-pages-'
+          else:
+              run, path, prefix = team_news, '.github/workflows/mm-team-news-publication.yml', 'team-news-pages-'
+          if not re.fullmatch(r'[0-9]+', run):
+              raise SystemExit('Expected a numeric Pages run')
+
+          def api(path):
+              return json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/{path}']))
+
+          receipt = api(f'actions/runs/{run}')
+          if receipt['path'] != path or receipt['conclusion'] != 'success':
+              raise SystemExit('Expected a successful workflow run for the selected Pages baseline')
+          deployment_url = f'https://github.com/{repo}/actions/runs/{run}/job/'
+          for deployment in api('deployments?environment=github-pages&per_page=20'):
+              statuses = api(f"deployments/{deployment['id']}/statuses?per_page=1")
+              if statuses and statuses[0]['state'] == 'success':
+                  if not statuses[0]['log_url'].startswith(deployment_url):
+                      raise SystemExit('Selected run is not the latest successful Pages deployment')
+                  break
+          else:
+              raise SystemExit('No successful Pages deployment found')
+
+          name = prefix+run
+          artifacts = api(f'actions/runs/{run}/artifacts')['artifacts']
+          if not any(item['name'] == name and not item['expired'] for item in artifacts):
+              raise SystemExit('Current Pages baseline artifact is unavailable')
+          with Path(os.environ['GITHUB_ENV']).open('a') as output:
+              output.write(f'MODEL_LAB_PRODUCTION_RUN={run}\nMODEL_LAB_PRODUCTION_ARTIFACT={name}\n')
+          PY
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.MODEL_LAB_PRODUCTION_RUN }}
+          name: ${{ env.MODEL_LAB_PRODUCTION_ARTIFACT }}
+          path: .production-artifact
+      - name: Validate and overlay Model Lab on the currently served production artifact
+        env:
+          LAB_REVISION: ${{ inputs.model_lab_revision }}
+          PREVIEW_ASSETS: ${{ inputs.formula_preview_assets_revision }}
+        run: |
+          target=model-lab
+          flags=()
+          if [ -n "$PREVIEW_ASSETS" ]; then target=model-lab-preview; flags=(--preview); fi
+          python lab-source/model_lab/site/publish.py prepare --assets "lab-assets/app/$target" "${flags[@]}" \
+            --revision "$LAB_REVISION" --out .lab-pages --receipt lab-publication.json \
+            --existing-tar .production-artifact/artifact.tar
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .lab-pages
+          name: model-lab-pages-${{ github.run_id }}
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: model-lab-pages-${{ github.run_id }}
+      - name: Read back served Explorer assets and production checksums
+        env:
+          PREVIEW_ASSETS: ${{ inputs.formula_preview_assets_revision }}
+        run: |
+          target=model-lab
+          if [ -n "$PREVIEW_ASSETS" ]; then target=model-lab-preview; fi
+          python lab-source/model_lab/site/publish.py verify --assets "lab-assets/app/$target" \
+            --receipt lab-publication.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-lab-publication-receipt
+          path: lab-publication.json
