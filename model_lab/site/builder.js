@@ -223,7 +223,8 @@ window.ModelBuilder = (() => {
       }
       const cached=localRuns.find(run=>W.same(run.request,expected));
       resultView(cached||null,Boolean(cached));
-      if(!cached) status.textContent='Gyldig modellering · Afventer faktisk genberegning fra den lokale Python-runtime.';
+      if(!cached) status.textContent=window.FormulaWorkspace&&LabRunner.hosted?'Gyldig funktion · Afventer signeret beregning.':
+        'Gyldig modellering · Afventer faktisk genberegning fra den lokale Python-runtime.';
       function accept(run,receipt,job){
         if(!out.isConnected||!W.same(compiled.function,validated().function)) throw new Error('Åbn samme funktion før import.');
         validateTs(run,expected,compiled,index,baseline);
