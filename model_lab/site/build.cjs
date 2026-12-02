@@ -9,6 +9,8 @@ const [input, directory, dataDirectory] = process.argv.slice(2);
 if (!input || !directory || !dataDirectory) throw new Error('Usage: build.cjs <catalogue.json> <site directory> <exported data directory>');
 const hosted = process.env.LAB_HOSTED_API || '';
 const design = process.env.LAB_DESIGN_PREVIEW === '1';
+const dataFolder = process.env.LAB_DATA_DIRECTORY;
+if(dataFolder&&!design) throw new Error('Data Laboratory is only built into the separate model preview');
 if (hosted && !/^https:\/\/[a-z0-9][a-z0-9-]*\.onrender\.com$/.test(hosted)) throw new Error('Invalid configured hosted runner');
 const library = JSON.parse(fs.readFileSync(input, 'utf8'));
 const audit = JSON.parse(fs.readFileSync(path.join(__dirname, '../PHASE_1C_AUDIT.json'), 'utf8'));
@@ -37,6 +39,12 @@ const version = createHash('sha256');
 const scripts = ['lab.css','lab.js','plots.js','local_runner.js','workspace.js','builder_math.js','builder.js','experiment_contracts.js','experiments.js'];
 const designFiles=['formula.css','formula-analysis.js','formula-workspace.js'];
 if(design) scripts.push(...designFiles);
+const dataScripts=['minimal-mm.js','data-lab.js'];
+const dataFiles=['registry.json','report.json'];
+if(dataFolder){
+  scripts.push(...dataScripts,'data-lab-worker.js','mm-generator.js');
+  for(const name of dataFiles) version.update(fs.readFileSync(path.join(dataFolder,name)));
+}
 for (const name of scripts) version.update(fs.readFileSync(path.join(__dirname,name)));
 version.update(JSON.stringify(library)).update(JSON.stringify(data)).update(hosted);
 const build = version.digest('hex').slice(0,20);
@@ -48,7 +56,7 @@ const nav=design?`<nav class="research-nav" aria-label="Primær navigation">
   <a data-area="library" href="@@ROOT@@library/">Matematisk bibliotek</a>
   <a data-area="research" href="@@ROOT@@?view=research">Forskningslogbog</a>
 </nav>`:'';
-const designAssets=design?['<meta name="robots" content="noindex">',...designFiles.map(name=>name.endsWith('.css')?
+const designAssets=design?['<meta name="robots" content="noindex">',...[...designFiles,...(dataFolder?dataScripts:[])].map(name=>name.endsWith('.css')?
   `<link rel="stylesheet" href="@@ROOT@@${name}?v=@@BUILD@@">`:`<script defer src="@@ROOT@@${name}?v=@@BUILD@@"></script>`)].join('\n  '):'';
 const routes = {all:'home', mm:'variables', pm:'variables', ts:'variables', library:'variables',
   players:'players', teams:'teams', matches:'matches', data:'data', models:'models',
@@ -64,6 +72,11 @@ for (const [scope, view] of Object.entries(routes)) {
 }
 for (const asset of scripts) fs.copyFileSync(path.join(__dirname, asset), path.join(directory, asset));
 fs.cpSync(dataDirectory, path.join(directory,'archive'), {recursive:true});
+if(dataFolder){
+  const target=path.join(directory,'data-lab');
+  fs.mkdirSync(target,{recursive:true});
+  for(const name of dataFiles) fs.copyFileSync(path.join(dataFolder,name),path.join(target,name));
+}
 fs.writeFileSync(path.join(directory, 'library.json'), JSON.stringify(library) + '\n');
 
 function fileInventory(folder, prefix='') {

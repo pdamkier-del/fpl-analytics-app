@@ -114,3 +114,7 @@ Brug releasejournalen til PASS, PARTIAL, FAIL og BLOCKED pr. kriterium, reproduk
 ## Formelcentreret designpreview
 
 MM, PM, TS og samlet system deler nu et arbejdsrum med fast formelbånd, rekursive afhængigheder og tre analytiske perspektiver. En afgrænset lokal analyse kan åbne den understøttede modelændring med samme reference. En ny hosted MM-kørsel blev signeret, gemt med modelversion og konklusion og genåbnet med sin seks-GW-plan i en frisk mobilprofil på den separate designpublicering. Previewet afventer designgodkendelse. [Åbn preview](https://pdamkier-del.github.io/fpl-analytics-app/model-lab-preview/) · [Metoder og reproduktion](docs/model-lab/FORMULA_WORKSPACE.md)
+
+## Data Laboratory og Minimal MM
+
+Det separate formelpreview registrerer fem verificerede sæsoner, klassificerer kilder og mangler pr. variabel og beregner forskningskandidater A–D på identiske udfald. Browseren og CLI deler beregningskode. Forskningslogbogen genbruger den private, ejerisolerede lagerkontrakt. De signerede hosted operatorer har deres eksisterende releaseforløb. Frossen MM er fortsat reference. Fremtidige GWs og bedre historiske tilgængeligheds-/eksponeringsdata er de næste videnskabelige forudsætninger. [Dataaudit, metode og reproduktion](docs/model-lab/DATA_LABORATORY.md)
