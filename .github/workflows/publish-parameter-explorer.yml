@@ -10,9 +10,14 @@ on:
         description: 'Optional exact Model Lab source revision for an Explorer-only Pages overlay'
         required: false
         type: string
+      production_team_news_run:
+        description: 'Current successful team-news Pages run, when the original B Pages artifact has expired'
+        required: false
+        type: string
 permissions:
   contents: read
   actions: read
+  deployments: read
   pages: write
   id-token: write
 jobs:
@@ -131,7 +136,43 @@ jobs:
       - name: Locate the validated Pages artifact that supplied the live forecast
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python lab-source/model_lab/site/publish.py locate --github-env "$GITHUB_ENV"
+          TEAM_NEWS_RUN: ${{ inputs.production_team_news_run }}
+        run: |
+          if [ -z "$TEAM_NEWS_RUN" ]; then
+            python lab-source/model_lab/site/publish.py locate --github-env "$GITHUB_ENV"
+          else
+            python - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          repo, run = os.environ['GITHUB_REPOSITORY'], os.environ['TEAM_NEWS_RUN']
+          if not re.fullmatch(r'[0-9]+', run):
+              raise SystemExit('Expected a numeric team-news run')
+
+          def api(path):
+              return json.loads(subprocess.check_output(['gh', 'api', f'repos/{repo}/{path}']))
+
+          receipt = api(f'actions/runs/{run}')
+          if receipt['path'] != '.github/workflows/mm-team-news-publication.yml' or receipt['conclusion'] != 'success':
+              raise SystemExit('Expected a successful team-news workflow run')
+          deployment_url = f'https://github.com/{repo}/actions/runs/{run}/job/'
+          for deployment in api('deployments?environment=github-pages&per_page=20'):
+              statuses = api(f"deployments/{deployment['id']}/statuses?per_page=1")
+              if statuses and statuses[0]['state'] == 'success':
+                  if not statuses[0]['log_url'].startswith(deployment_url):
+                      raise SystemExit('Team-news run is not the latest successful Pages deployment')
+                  break
+          else:
+              raise SystemExit('No successful Pages deployment found')
+
+          name = f'team-news-pages-{run}'
+          artifacts = api(f'actions/runs/{run}/artifacts')['artifacts']
+          if not any(item['name'] == name and not item['expired'] for item in artifacts):
+              raise SystemExit('Current team-news Pages artifact is unavailable')
+          with Path(os.environ['GITHUB_ENV']).open('a') as output:
+              output.write(f'MODEL_LAB_PRODUCTION_RUN={run}\nMODEL_LAB_PRODUCTION_ARTIFACT={name}\n')
+          PY
+          fi
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
