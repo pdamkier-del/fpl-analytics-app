@@ -135,7 +135,7 @@ window.ModelBuilder = (() => {
           spec.identity.join(', ')+' · '+spec.scenario_order]),'Typed operatorporte')),
       goLink('Referencekomposition i Model Explorer','composition'));
   }
-  function tsEditor(out,index,presets) {
+  function tsEditor(out,index,presets,rho) {
     const baseline=presets.reference;
     const result=el('div'), preview=el('div'), params=el('div'), offline=el('div');
     result.id='builder-ts-result';
@@ -190,6 +190,8 @@ window.ModelBuilder = (() => {
       }
     }
     function update() {
+      window.FormulaWorkspace?.clear('ts');
+      window.FormulaWorkspace?.refreshRecord();
       preview.replaceChildren();offline.replaceChildren();runButton.disabled=true;
       experimentButton.disabled=true;
       resultView(null,false);
@@ -222,12 +224,14 @@ window.ModelBuilder = (() => {
       const cached=localRuns.find(run=>W.same(run.request,expected));
       resultView(cached||null,Boolean(cached));
       if(!cached) status.textContent='Gyldig modellering · Afventer faktisk genberegning fra den lokale Python-runtime.';
-      function accept(run){
+      function accept(run,receipt,job){
         if(!out.isConnected||!W.same(compiled.function,validated().function)) throw new Error('Åbn samme funktion før import.');
         validateTs(run,expected,compiled,index,baseline);
         localRuns.push(run);
         if(localRuns.length>8) localRuns.shift();
         resultView(run,true);
+        window.FormulaWorkspace?.capture(job,run);
+        window.FormulaWorkspace?.refreshRecord();
       }
       const files=W.signedFiles(accept);
       const compute=LabRunner.controls('ts-function',()=>expected,accept);
@@ -264,7 +268,7 @@ window.ModelBuilder = (() => {
       versions(index.reference.id+'-ts',()=>{validated();return {state:makeState(),label:formula.value};},
         state=>setState(state),()=>{setState(power(.6),'reference');apply();}));
     out.append(controlPanel,preview,status,offline,result);
-    setState(power(.6),'reference');
+    setState(power(rho??.6),rho===undefined||rho===.6?'reference':rho===.9?'v41':'custom');
     apply();
   }
   function roleEditor(out,index,history) {
@@ -304,8 +308,8 @@ window.ModelBuilder = (() => {
         value=>{strength.value=value;update();},()=>{strength.value=.5;update();})));
     update();
   }
-  async function view(out,params) {
-    out.append(heading('Mathematical Builder','Redigér funktioner og kør afgrænsede ændringer mod den frosne reference.',
+  async function view(out,params,{embedded=false}={}) {
+    if(!embedded) out.append(heading('Mathematical Builder','Redigér funktioner og kør afgrænsede ændringer mod den frosne reference.',
       goLink('Model Workspace','workspace',{},'button')));
     if(!archive.builder) {out.append(notice('Builder er ikke tilgængelig i denne publicering.'));return;}
     const current=params.get('slot')==='role'?'role':'ts';
@@ -314,7 +318,7 @@ window.ModelBuilder = (() => {
     const index=await part(archive.builder.index);
     if(!out.isConnected) return;
     if(index.schema!=='fpl.model-lab.builder/1.0'||!W.same(index.reference,archive.workspace.reference)) throw new Error('Builder har en anden låst reference.');
-    out.append(panel(null,labelInput('Godkendt udskiftningspunkt',slot)));
+    if(!embedded) out.append(panel(null,labelInput('Godkendt udskiftningspunkt',slot)));
     if(current==='role') {
       const history=await part(archive.builder.role_scores);
       if(!out.isConnected) return;
@@ -327,7 +331,8 @@ window.ModelBuilder = (() => {
         return [name,run];
       })));
       if(!out.isConnected) return;
-      tsEditor(out,index,presets);
+      const rho=params.has('rho')&&params.get('rho').trim()?Number(params.get('rho')):NaN;
+      tsEditor(out,index,presets,embedded&&rho>=0&&rho<=1?rho:undefined);
     }
     out.append(structure(index,current));
   }

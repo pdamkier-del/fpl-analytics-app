@@ -7,6 +7,7 @@ const P = window.LabPlots;
 const W = window.ModelWorkspace;
 const B = window.ModelBuilder;
 const X = window.ModelExperiments;
+const F = window.FormulaWorkspace;
 const integer = new Intl.NumberFormat('da-DK');
 const number = new Intl.NumberFormat('da-DK',{maximumFractionDigits:4});
 const percent = new Intl.NumberFormat('da-DK',{style:'percent',maximumFractionDigits:2});
@@ -15,7 +16,7 @@ const localDay = new Intl.DateTimeFormat('da-DK',{day:'numeric',month:'short',ti
 const routeNames = {home:'Forside',variables:'Variabler',functions:'Funktioner',parameters:'Parametre',operator:'Operatorer',
   models:'Model Explorer',players:'Spillere',teams:'Hold',matches:'Kampe',data:'Data og arkiver',workspace:'Model Workspace',
   builder:'Mathematical Builder',experiments:'Experiment Lab',evaluation:'Historisk evaluering',
-  evidence:'Verifikation',research:'Forskningslog',composition:'Komposition',compare:'Spillersammenligning',search:'Søgning',trace:'Numerisk spor'};
+  evidence:'Verifikation',research:'Forskningslog',formula:'Modeller',composition:'Komposition',compare:'Spillersammenligning',search:'Søgning',trace:'Numerisk spor'};
 const routes = {home:'',variables:'library/',models:'models/',players:'players/',teams:'teams/',matches:'matches/',data:'data/',
   workspace:'workspace/',builder:'builder/',experiments:'experiments/',evaluation:'evaluation/'};
 const captions = {mm:'MM · Minutter',pm:'PM · Point',ts:'TS · Transfers',shared:'Fælles'};
@@ -137,6 +138,16 @@ function backLink(fallback,label='Tilbage') {
   return node;
 }
 function navigate(url) {
+  if(F&&context().view==='formula') {
+    const target=new URL(url,base);
+    const pathname=target.pathname.slice(base.pathname.length);
+    if(['workspace/','builder/','evaluation/'].includes(pathname)&&!target.searchParams.has('view')) {
+      const current=context().params;
+      const transfer=pathname==='builder/'&&target.searchParams.get('slot')!=='role';
+      if(pathname!=='builder/'||transfer) url=address('formula',{model:transfer?'ts':current.get('model'),
+        term:transfer?null:current.get('term'),lens:pathname==='evaluation/'?'quality':'effect',...Object.fromEntries(target.searchParams)});
+    }
+  }
   history.pushState({labDepth:(history.state?.labDepth||0)+1},'',url);
   window.scrollTo(0,0);
   render();
@@ -1172,8 +1183,17 @@ function evidenceView(out) {
       add(el('ul'),...library.gaps.map(item=>el('li',typeof item==='string'?item:item.definition||item.note||item.id))),
       sourceFile('PHASE_1_AUDIT.md')));
 }
-function researchView(out) {
-  headingRef('research');out.append(heading('Forskningslog','Registrerede spørgsmål og deres matematiske referencepunkter.'));
+async function researchView(out,params) {
+  headingRef('research');
+  if(F) {
+    out.append(heading('Forskningslogbog'));
+    try {await F.log(out);} catch(error) {out.append(notice(error.message));}
+    if(archive.experiments) await X.view(out,params,{embedded:true});
+    out.append(details('Registrerede forskningsspørgsmål',...library.research_log.map(row=>panel(row.question||row.label||row.id,
+      el('p',row.status||row.definition||''),add(el('div',undefined,'pills'),...row.references.map(id=>defLink(id,id,'pill')))))));
+    return;
+  }
+  out.append(heading('Forskningslog','Registrerede spørgsmål og deres matematiske referencepunkter.'));
   if(archive.experiments) out.append(goLink('Åbn forsøgsloggen','experiments',{},'button'));
   out.append(...library.research_log.map((row)=>panel(row.question||row.label||row.id,el('p',row.status||row.definition||''),
     add(el('div',undefined,'pills'),...row.references.map(id=>defLink(id,id,'pill'))))));
@@ -1184,7 +1204,7 @@ function context() {
   const scope=['mm','pm','ts'].includes(part)?part:'all';
   const defaults={library:'variables',players:'players',teams:'teams',matches:'matches',data:'data',models:'models',
     workspace:'workspace',builder:'builder',experiments:'experiments',evaluation:'evaluation'};
-  const view=url.searchParams.get('view') || defaults[part] || (scope==='all'?'home':'variables');
+  const view=url.searchParams.get('view') || defaults[part] || (scope==='all'?(F?'formula':'home'):'variables');
   return {view:view==='shared'?'variables':view,scope:view==='shared'?'shared':scope,params:url.searchParams};
 }
 async function render() {
@@ -1194,10 +1214,17 @@ async function render() {
   const routes={home,variables,functions:(o,p)=>dimensionLibrary(o,p,'functions'),parameters:(o,p)=>dimensionLibrary(o,p,'parameters'),
     operator:(o,p)=>modelView(o,p,true),models:(o,p)=>modelView(o,p),players:playerView,teams:teamView,matches:matchView,data:dataView,
     compare:compareView,trace:traceView,search:searchView,evidence:evidenceView,research:researchView,workspace:W.view,
-    builder:B.view,experiments:X.view,evaluation:W.evaluation,
+    builder:B.view,experiments:X.view,evaluation:W.evaluation,formula:F?.view,
     composition:(o)=>modelView(o,new URLSearchParams({id:library.compositions.find(v=>v.flow).composition_sha256}))};
   const handler=routes[view] || home;
   const main=view==='compare'?'players':view==='composition'?'models':view;
+  if(F) {
+    document.body.dataset.activeView=view;
+    document.body.dataset.activeArea=F.area(view);
+    document.querySelectorAll('[data-area]').forEach(a=>{
+      if(a.dataset.area===F.area(view)) a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+  }
   document.querySelectorAll('[data-nav]').forEach(a=>{
     if(a.dataset.nav===main) {
       a.setAttribute('aria-current','page');
@@ -1222,7 +1249,8 @@ async function render() {
     if(archive.schema!=='fpl.model-lab.explorer-data/1.0' || !library.compositions.some(c=>c.forecast_sha256===origin().sha256))
       throw new Error('Bibliotek og arkiv har forskellige origin-identiteter');
     prepareIndexes();
-    document.querySelectorAll('[data-nav], .brand, .footer a:first-child').forEach((a)=>{a.dataset.route='';a.dataset.navOrigin=a.href;});
+    document.querySelectorAll('[data-nav], [data-area], .brand, .footer a:first-child').forEach((a)=>{a.dataset.route='';a.dataset.navOrigin=a.href;});
+    if(F) document.querySelector('.top-inner').append($('lab-hosted-access'));
     document.addEventListener('click',(event)=>{
       const anchor=event.target.closest('a[data-route]');
       if(!anchor||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;

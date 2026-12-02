@@ -101,13 +101,20 @@ window.LabRunner=(()=>{
       action.onclick=async()=>{
         const key=input.value.trim();
         if(!/^[A-Za-z0-9_-]{43}$/.test(key)){status.textContent='Indtast din forskeradgangsnøgle.';return;}
+        const preview=document.body.classList.contains('formula-design');
+        action.disabled=true;
+        if(preview) status.textContent='Forbinder med forskerarkivet …';
+        let response;
         try{
-          const response=await fetch(configured+'/model-lab-runner/v1/info',{credentials:'omit',cache:'no-store',
-            headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(15000)});
+          response=await fetch(configured+'/model-lab-runner/v1/info',{credentials:'omit',cache:'no-store',
+            headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(preview?70000:15000)});
           if(!response.ok)throw new Error();
           sessionStorage.setItem(hostedKey,key);
           location.reload();
-        }catch{status.textContent='Forskerarkivet kunne ikke godkende forbindelsen.';}
+        }catch{
+          status.textContent=preview&&response?.status!==401?'Forskerarkivet svarer ikke. Prøv forbindelsen igen.':
+            'Forskerarkivet kunne ikke godkende forbindelsen.';
+        }finally{action.disabled=false;}
       };
       box.append(summary,input,action,status);mount.append(box);
     }

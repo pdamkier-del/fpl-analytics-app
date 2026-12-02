@@ -131,5 +131,40 @@ window.LabPlots = (() => {
     a.forEach((value,i)=>{const u=value-x,v=b[i]-y;xx+=u*u;yy+=v*v;xy+=u*v;});
     return xx && yy ? xy/Math.sqrt(xx*yy) : null;
   }
-  return {line,distribution,frequencies,scatter,correlation};
+  function surface(title,grid,xValues,yValues,description,xLabel,yLabel,unit,contours=false) {
+    const values=grid.flat().filter(Number.isFinite);
+    const min=Math.min(...values),max=Math.max(...values);
+    const levels=contours&&max>min?[.25,.5,.75].map(fraction=>min+fraction*(max-min)):[];
+    return setup(title,[{name:`${fmt.format(min)}–${fmt.format(max)} ${unit}`},
+      ...(levels.length?[{name:'Konturer · '+levels.map(v=>fmt.format(v)).join(' / ')}]:[])],description,(ctx,w,h)=>{
+      const axis=scale(ctx,w,h,yValues[0],yValues.at(-1),xLabel,yLabel,
+        [0,Math.floor(xValues.length/2),xValues.length-1].map(i=>[(i+.5)/xValues.length,fmt.format(xValues[i])]));
+      const dx=(axis.right-axis.left)/xValues.length,dy=(axis.bottom-axis.top)/yValues.length;
+      const point=(i,j)=>[axis.left+(i+.5)*dx,axis.bottom-(j+.5)*dy];
+      for(const [j,row] of grid.entries()) for(const [i,value] of row.entries()) {
+        const [x,y]=point(i,j);
+        const fraction=Number.isFinite(value)?(value-min)/(max-min||1):null;
+        ctx.fillStyle=fraction===null?'#e1e5eb':`hsl(208 55% ${94-60*fraction}%)`;
+        ctx.fillRect(x-dx/2,y-dy/2,dx+.5,dy+.5);
+      }
+      ctx.strokeStyle='#293c52';ctx.lineWidth=1.2;
+      for(const level of levels) for(let j=0;j<yValues.length-1;j++) for(let i=0;i<xValues.length-1;i++) {
+        const corners=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];
+        const zs=corners.map(([x,y])=>grid[y][x]);
+        if(!zs.every(Number.isFinite)) continue;
+        const intersections=[];
+        for(let side=0;side<4;side++) {
+          const next=(side+1)%4;
+          if((zs[side]<level)===(zs[next]<level)) continue;
+          const start=point(...corners[side]),end=point(...corners[next]);
+          const t=(level-zs[side])/(zs[next]-zs[side]);
+          intersections.push(start.map((value,axis)=>value+t*(end[axis]-value)));
+        }
+        for(let k=0;k+1<intersections.length;k+=2) {
+          ctx.beginPath();ctx.moveTo(...intersections[k]);ctx.lineTo(...intersections[k+1]);ctx.stroke();
+        }
+      }
+    });
+  }
+  return {line,distribution,frequencies,scatter,correlation,surface};
 })();
