@@ -1,5 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
 const MM=require('./minimal-mm.js');
 const G=require('./mm-generator.js');
 
@@ -78,9 +80,70 @@ async function browsers(){
       await page.getByText('Syntetisk robusthedsberegning gennemført.',{exact:true}).waitFor({timeout:120000});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       console.log(JSON.stringify({width,empirical:true,reference:true,synthetic:true}));
+      if(width===1440&&process.env.LAB_DATA_DIRECTORY){
+        const importPage=await context.newPage();
+        await importPage.goto(address+'?view=formula&model=mm&lens=quality&data=1');
+        const input=importPage.getByLabel('Importér registrerede sæsonfiler');
+        await input.setInputFiles({name:'invalid.json.gz',mimeType:'application/gzip',buffer:Buffer.from('invalid')});
+        await importPage.getByText('Filens SHA-256 findes ikke i det registrerede datasæt.',{exact:true}).waitFor();
+        await input.setInputFiles(path.join(process.env.LAB_DATA_DIRECTORY,'minutes-2024-25.json.gz'));
+        await importPage.getByText('Kontrolsum og rækker verificeret. Vælg sæsoner og indlæs.',{exact:true}).waitFor();
+        await importPage.getByRole('button',{name:'Indlæs valgte observationer',exact:true}).click();
+        await importPage.getByText(/27[.\s]283 valgte observationer/).waitFor();
+        await importPage.getByRole('button',{name:'Beregn Minimal MM på udvalget',exact:true}).click();
+        const row=importPage.getByRole('region',{name:'Minimal MM · forventede minutter'}).locator('tbody tr').nth(2);
+        assert.match(await row.textContent(),/11590.*23[,.]13/);
+        console.log('Checksum rejection and 2024/25 import passed');
+      }
       await context.close();
     }
+    if(process.env.LAB_QA_TOKENS_DIRECTORY)await archive(browser,address,process.env.LAB_QA_TOKENS_DIRECTORY);
   }finally{await browser.close();}
+}
+async function archive(browser,address,directory){
+  const credentials=await Promise.all(['a','b'].map(async owner=>(await fs.readFile(path.join(directory,`qa-${owner}.token`),'utf8')).trim()));
+  const hypothesis='QA Data Lab '+new Date().toISOString();
+  const conclusion='Syntetisk test af gemning og ejerisolation.';
+  async function connect(width,owner){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    const page=await context.newPage();
+    await page.goto(address+'?view=formula&model=mm&lens=quality&data=1');
+    await page.getByText('Forskeradgang til beregning',{exact:true}).click();
+    await page.getByLabel('Forskeradgangsnøgle').fill(credentials[owner]);
+    await page.getByRole('button',{name:'Forbind forskerarkiv',exact:true}).click();
+    await page.getByRole('button',{name:'Log af forskerarkivet',exact:true}).waitFor({timeout:80000});
+    return {context,page};
+  }
+  try{
+    const desktop=await connect(1440,0);
+    await desktop.page.getByLabel('Observationsklasse').selectOption('synthetic');
+    await desktop.page.getByLabel('Generatorregime').selectOption('G6');
+    await desktop.page.getByRole('button',{name:'Indlæs valgte observationer',exact:true}).click();
+    await desktop.page.getByLabel('Data Lab-hypotese').fill(hypothesis);
+    await desktop.page.getByRole('button',{name:'Beregn Minimal MM på udvalget',exact:true}).click();
+    await desktop.page.getByLabel('Konklusion til Data Lab-forsøget').fill(conclusion);
+    await desktop.page.getByRole('button',{name:'Gem Data Lab-forsøg i Neon',exact:true}).click();
+    await desktop.page.getByText('Forsøgsrecepten er gemt.',{exact:false}).waitFor({timeout:80000});
+    await desktop.context.close();
+    for(const owner of [0,1]){
+      const mobile=await connect(390,owner);
+      const records=mobile.page.waitForResponse(r=>r.request().method()==='GET'&&new URL(r.url()).pathname.includes('/records/experiment'));
+      await mobile.page.goto(address+'?view=research');
+      assert.equal((await records).status(),200);
+      await mobile.page.getByText('Registrerede forskningsspørgsmål',{exact:true}).waitFor();
+      const record=mobile.page.getByText(hypothesis,{exact:true});
+      if(owner===0){
+        await record.click();
+        await mobile.page.locator('details').filter({has:record}).getByText(conclusion,{exact:true}).waitFor();
+      }else assert.equal(await record.count(),0);
+      await mobile.context.close();
+    }
+    console.log('Neon save, fresh mobile readback and separate-owner isolation passed');
+  }catch(error){
+    let message=error.message;
+    for(const credential of credentials)message=message.replaceAll(credential,'[redacted]');
+    throw new Error(message);
+  }
 }
 async function main(){math();if(!process.argv.includes('--math-only'))await browsers();}
 main().catch(error=>{console.error(error);process.exitCode=1;});
