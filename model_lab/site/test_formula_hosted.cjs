@@ -19,7 +19,8 @@ async function main(){
   const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH||'/usr/bin/chromium',args:[
     '--no-sandbox',...(pins?[`--ignore-certificate-errors-spki-list=${pins}`]:[])]});
   try {
-    const context=await browser.newContext({viewport:{width:1440,height:940}});
+    const width=Number(process.env.LAB_HOSTED_TEST_WIDTH)||1440;
+    const context=await browser.newContext({viewport:{width,height:940},isMobile:width<500,hasTouch:width<500});
     if(folder){
       const base=new URL(site);
       await context.route(new URL('**',base).href,async route=>{
@@ -59,6 +60,8 @@ async function main(){
     await page.getByText(hypothesis,{exact:true}).first().click();
     await page.getByRole('button',{name:'Verificér signeret resultat',exact:true}).first().click();
     await page.getByText('Verificeret resultat',{exact:true}).first().waitFor();
+    await page.getByRole('region',{name:'Seks-GW-plan',exact:true}).first().waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     console.log('Signed result, configuration and conclusion reopened from the owner journal');
   } finally {await browser.close();}
 }
