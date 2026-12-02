@@ -15,13 +15,15 @@
   <script defer src="@@ROOT@@builder.js?v=@@BUILD@@"></script>
   <script defer src="@@ROOT@@experiment_contracts.js?v=@@BUILD@@"></script>
   <script defer src="@@ROOT@@experiments.js?v=@@BUILD@@"></script>
+  @@FORMULA_ASSETS@@
   <script defer src="@@ROOT@@lab.js?v=@@BUILD@@"></script>
 </head>
-<body data-scope="@@SCOPE@@" data-view="@@VIEW@@" data-root="@@ROOT@@" data-build="@@BUILD@@">
+<body class="@@BODY_CLASS@@" data-scope="@@SCOPE@@" data-view="@@VIEW@@" data-root="@@ROOT@@" data-build="@@BUILD@@">
   <a class="skip" href="#workspace">Hop til indhold</a>
   <header class="top">
     <div class="top-inner">
       <a class="brand" href="@@ROOT@@" aria-label="FPL Model Lab · Forside"><span class="mark" aria-hidden="true">∑</span><strong>FPL Model Lab</strong></a>
+      @@FORMULA_NAV@@
       <form class="global-search" role="search" id="global-form">
         <label class="sr-only" for="global-query">Søg på tværs af Model Lab</label>
         <input id="global-query" type="search" placeholder="Søg spiller, variabel eller model" autocomplete="off" required>

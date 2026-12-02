@@ -22,7 +22,7 @@ window.ModelExperiments=(()=>{
     const node=el(tag);if(type) node.type=type;
     node.value=value;return node;
   };
-  const studyLink=(name,params,style)=>goLink(name,'experiments',params,style);
+  const studyLink=(name,params,style)=>goLink(name,document.body.dataset.activeView==='research'&&!params.new?'research':'experiments',params,style);
 
   function database() {
     return new Promise((resolve,reject)=>{
@@ -364,8 +364,8 @@ window.ModelExperiments=(()=>{
         labelInput('Konklusion og begrænsning',conclusion),persist,status)));
   }
 
-  async function view(out,params) {
-    out.append(heading('Experiment Lab','Afprøv godkendte modelparametre på frosne input og genåbn kørsler fra forskningsloggen.'));
+  async function view(out,params,{embedded=false}={}) {
+    if(!embedded) out.append(heading(window.FormulaWorkspace?'Eksperimenter':'Experiment Lab','Afprøv godkendte modelparametre på frosne input og genåbn kørsler fra forskningsloggen.'));
     if(!archive.experiments) {out.append(notice('Forsøg er ikke tilgængelige i denne publicering.'));return;}
     const [index,history,builderIndex,saved]=await Promise.all([
       part(archive.experiments.index),part(archive.workspace.replay),part(archive.builder.index),storage('getAll').catch(()=>[])]);
@@ -383,7 +383,7 @@ window.ModelExperiments=(()=>{
       const key=await C.hash(receipt.envelope.payload);
       const existing=await storage('get',key);
       if(!existing) await storage('add',{key,type:'run',receipt,runnerJob,hypothesis:doc.spec.proposal.hypothesis});
-      if(out.isConnected) navigate(address('experiments',{record:key}));
+      if(out.isConnected) navigate(address(embedded?'research':'experiments',{record:key}));
     }
     const imported=W.signedFiles(accept,8_000_000);
     out.append(panel('Forsøg',choices,details('Gem en signeret lokal kørsel',el('p','Vælg din offentlige Ed25519-nøgle og den signerede forsøgslog.'),

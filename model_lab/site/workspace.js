@@ -180,7 +180,7 @@ window.ModelWorkspace = (() => {
       labelInput('Signeret beregningsresultat',resultFile)),message);
   }
   function offlinePanel(spec,original) {
-    function accept(run) {
+    function accept(run,receipt,job) {
         if(run.schema!==runSchema||run.class!=='hypothetical'||!same(run.request,spec)||
             ![original.runtime,archive.builder?.workspace_runtime].includes(run.runtime)||!run.runtime||
             !/^[a-f0-9]{64}$/.test(run.id)||run.plan.manager!==original.plan.manager||run.clock!==original.clock||
@@ -189,6 +189,7 @@ window.ModelWorkspace = (() => {
             !same(selected(new URLSearchParams(location.search)).spec,spec))
           throw new Error('Resultatet matcher ikke den viste konfiguration og låste runtime.');
         signedRuns.set(JSON.stringify(spec),run);
+        window.FormulaWorkspace?.capture(job,run);
         render();
     }
     const files=signedFiles(accept);
@@ -206,7 +207,8 @@ window.ModelWorkspace = (() => {
     const modelField=options([['reference','Referencekonfiguration'],...Object.entries(names)],kind);
     const inputs=[labelInput('Godkendt ændring',modelField)];
     const status=run?(imported?'Importeret, signaturverificeret beregning':'Publiceret, faktisk genberegning'):
-      spec?'Afventer lokal beregning for denne version. Graferne viser den frosne reference.':'Frosset reference · TS v3, ρ = 0,60';
+      spec?(window.FormulaWorkspace&&LabRunner.hosted?'Afventer signeret beregning. Graferne viser den frosne reference.':
+        'Afventer lokal beregning for denne version. Graferne viser den frosne reference.'):'Frosset reference · TS v3, ρ = 0,60';
     const state=el('p',status);
     state.id='workspace-run-status';state.setAttribute('role','status');
     const update=(next,extra)=>apply(next,{...extra,player:params.get('player'),value:params.get('value')});
@@ -370,8 +372,8 @@ window.ModelWorkspace = (() => {
     return panel('Matematisk forhåndsvisning',details('Undersøg tidsvægten ρᵏ',
       add(el('div',undefined,'workbench'),labelInput('ρ til forhåndsvisning',range),defLink('ts.weights_v41','Åbn vægtens definition')),target));
   }
-  async function view(out,params) {
-    out.append(heading('Model Workspace','Frosset reference og kontrollerede genberegninger af MM, PM og TS.',
+  async function view(out,params,{embedded=false}={}) {
+    if(!embedded) out.append(heading('Model Workspace','Frosset reference og kontrollerede genberegninger af MM, PM og TS.',
       add(el('div',undefined,'actions'),goLink('Historisk evaluering','evaluation',{},'button'),
         archive.builder?goLink('Mathematical Builder','builder',{},'button'):null)));
     if(!reference()) {out.append(notice('Model Workspace er ikke tilgængelig i denne publicering.'));return;}
@@ -729,6 +731,6 @@ window.ModelWorkspace = (() => {
     const kind={'pm.mm.start_minutes_mean':'mm','pm.appearance_pts':'pm','ts.weights_v41':'ts'}[id];
     return kind?goLink('Åbn godkendt ændring i Model Workspace','workspace',{intervention:kind},'button'):null;
   }
-  return {carry,showContext,view,evaluation,playerPanel,matchPanel,tracePanel,interventionLink,
+  return {carry,showContext,selected,view,evaluation,playerPanel,matchPanel,tracePanel,interventionLink,
     signedFiles,restoreSigned,same,download,planPanel,populationControls,populationLabels,inPopulation};
 })();
