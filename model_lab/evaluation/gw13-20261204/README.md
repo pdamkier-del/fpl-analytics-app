@@ -44,8 +44,8 @@ PM-komponenterne er i FPL-point. De arkiverede scenarier har samlede point og mi
 
 | Spiller | Minutter forventet → faktisk | Point forventet → faktisk | Mest sandsynlige forklaring |
 |---|---:|---:|---|
-| Saliba | 0,25 → 90 | 0,01 → 3 | Modelsvaghed mistænkt i starter-/rollefordelingen. Han var tilgængelig i frosne FPL-data. Minut-z +14,11, øvre hale 0,75 %. Kontrollér den frosne rollefordeling og lineupkilde før en dataklassifikation. |
-| Konsa | 84,67 → 0 | 3,88 → 0 | Sandsynlig fejl i starterfordelingen i samme forsvar. P(start) 93,4 %, minut-z −4,61 og nedre hale 3,24 %. Årsagen til fraværet er ikke bekræftet. |
+| Saliba | 0,25 → 90 | 0,01 → 3 | Modelsvaghed mistænkt i starter-/rollefordelingen. Han var tilgængelig i frosne FPL-data. Minut-z +14,11, øvre hale 0,75 %. Det var hans første kamp i sæsonen. Arteta havde før deadline varslet minutter i de kommende kampe. Kontrollér om signalet indgik i den frosne rolle- og lineupkilde. |
+| Konsa | 84,67 → 0 | 3,88 → 0 | Sandsynlig fejl i starterfordelingen i samme forsvar. P(start) 93,4 %, minut-z −4,61 og nedre hale 3,24 %. Han sad på bænken, mens Saliba startede. Det er foreneligt med rotation og ændret konkurrence om pladsen. |
 | Diomande / Milenković | 5,43 → 90 / 83,77 → 0 | 0,30 → 4 / 4,03 → 0 | FPL registrerede først sygdomsnyt om Milenković efter deadline. Diomandes start passer med den ændrede opstilling, men dokumenterer ikke i sig selv et én-til-én-skifte. |
 | McAtee | 78,18 → 0 | 4,41 → 0 | FPL registrerede en baglårsskade efter deadline. Sen information er den bedst underbyggede forklaring. |
 | Dalot / Havertz | 85,09 → 15 / 79,67 → 5 | 2,80 → 1 / 3,54 → 1 | Cameos i stedet for stærkt forventede starter. Minuthalen var 0,50 % for begge. Sandsynlig rotations-/rollefejl med uafklaret klubårsag. |
@@ -54,11 +54,13 @@ PM-komponenterne er i FPL-point. De arkiverede scenarier har samlede point og mi
 | Yates | 15,32 → 81 | 1,10 → 10 | Start mod P(start) 13,7 %, mål og tre bonus med 0,08 realiseret xG. PM-z +5,78, øvre hale 0,75 %. Starterisiko og scoringsvarians. |
 | Bergvall | 11,29 → 45 | 0,52 → 7 | Indhop med mål og bonus. Øvre hale 0,75 %. Almindelig scoringsvarians i et usædvanligt udfald. |
 | Van Hecke | 86,13 → 45 | 4,78 → 0 | Største negative absolutte PM-afvigelse. Kort spilletid og gult kort gav 0. Minuthale 4,24 %, pointhale 5,74 %. Klubårsag til udskiftningen uafklaret. |
-| Tavernier | 87,09 → 28 | 5,75 → 1 | Cameo frem for forventet lang spilletid. Nedre minuthale 4,24 %. Mulig rotation efter 76 timers PL-hvile, uden bekræftet årsag. |
+| Tavernier | 87,09 → 28 | 5,75 → 1 | Cameo frem for forventet lang spilletid. Nedre minuthale 4,24 %. Træner Marco Rose forklarede efter kampen, at Tavernier var syg samme morgen. Sandsynlig ny information efter deadline. |
 | Haaland | 84,96 → 90 | 4,81 → 8 | Mål og to bonus. Øvre pointhale 22,94 %, forenelig med normal kampvarians. |
 | Wirtz | 80,39 → 90 | 5,35 → 10 | Mål og tre bonus. Øvre pointhale 17,71 %, forenelig med normal kampvarians. |
 | Nicolas Jackson | 68,77 → 73 | 3,79 → 2 | Spilletiden var tæt på prognosen. Ingen offensive returns ved 0,18 xG og 0,01 xA. |
 | Elvedi | 87,00 → 77 | 3,82 → 1 | Høj forventning til en fuld kamp, observerede 77 minutter, nedre minuthale 2,99 %. To fremmødepoint minus ét for indkasserede mål. |
+
+[Artetas opstillingsforklaring](https://www.fantasyfootballscout.co.uk/2026/12/03/fpl-notes-arteta-on-saliba-konsa-benching-rice-update/) · [Roses forklaring om Tavernier](https://www.fantasyfootballscout.co.uk/2026/12/03/fpl-notes-de-cuyper-nears-ban-why-tavernier-was-benched/) · [Bournemouths officielle kamprapport](https://www.afcb.co.uk/news/2026/december/02/match-report-v-brighton/)
 
 ## Forskningshypoteser
 
