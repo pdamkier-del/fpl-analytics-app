@@ -6,7 +6,7 @@
 
 Den registrerede GW13-udgave er `0b3f799bfb1eda89b0b18f49bf22507de4572200b562ce2bd2b23e06cdf85598`. Data blev frosset 30. november kl. 22.46.21 dansk tid. Producerjobbet var færdigt senest kl. 23.04.43, og offentliggørelsen var verificeret afsluttet kl. 23.16.47. GW13-deadline var 1. december kl. 19.30. Alle 11 komprimerede/fysiske arkivfiler og alle syv dekomprimerede JSON-filer matchede manifestets SHA-256. Den dekomprimerede forecastfil matcher også den serverede previewfil byte for byte (`b026f64cd8e1fd72feccc99372744d11598d26102fc207779eae18a637aff130`). Det semantiske forecast-id er `3aa790066afa1a3692a8b2e5b23dbc28bd6e30abb54e3e946432d36ec4ce4133`. Numerisk kode `161b67b6fb8786a38e78c245b92a03ad841575d8`, MM `individual-B-formation-pmf-preview.1`, PM `B_separate_nonpenalty_and_penalty_goals`, releasekæde `B-MM-PM-TS-v1`, TS v3 som arkivets referencekonfiguration. [Registreret udvælgelse](https://github.com/pdamkier-del/fpl-analytics-app/releases/tag/fpl-research-mm-pm-v1-selection-gw13) · [Originalarkiv](https://github.com/pdamkier-del/fpl-analytics-app/releases/tag/fpl-forecast-2026-27-gw13-0b3f799bfb1eda89b0b18f49bf22507de4572200b562ce2bd2b23e06cdf85598) · [Producer](https://github.com/pdamkier-del/fpl-analytics-app/actions/runs/46516783771)
 
-Observationer er matchet på FPL-element og officielt kamp-id. Point er afstemt mod de officielle pointkomponenter for kampen. Det frosne officielle `ep_next` dækker GW13 og sammenlignes på det samme udsnit. Aktuelle spillerstatusser bruges kun til årsagsundersøgelse efter scoring. [Officielle resultater](https://fantasy.premierleague.com/api/event/13/live/) · [FPL-kampe](https://fantasy.premierleague.com/api/fixtures/)
+Observationer er matchet på FPL-element og officielt kamp-id. Point er afstemt mod de officielle pointkomponenter for kampen. Den frosne **formbaserede FPL-reference** bruger feltet `ep_next` på samme udsnit. Feltet er numerisk identisk med `form` for alle tilgængelige spillere med positiv form i både GW12 og begge undersøgte GW13-snapshots. Der er afvigelser i den samlede population. [Kildekontrol](https://github.com/pdamkier-del/fpl-analytics-app/tree/audit/gw15-source-recovery/model_lab/evaluation/gw15-source-recovery) Aktuelle spillerstatusser bruges kun til årsagsundersøgelse efter scoring. [Officielle resultater](https://fantasy.premierleague.com/api/event/13/live/) · [FPL-kampe](https://fantasy.premierleague.com/api/fixtures/)
 
 ## Målinger
 
@@ -16,7 +16,7 @@ Bias er realiseret minus forventet. Lavere MAE, RMSE, Brier og log-loss er bedre
 |---|---:|---:|---:|---:|---:|---:|
 | MM-minutter | 12,4575 | 22,4011 | −0,1007 | 12,3549 | 21,8519 | −0,2300 |
 | PM-point | 0,9956 | 1,8313 | −0,0066 | 1,0886 | 2,1221 | −0,0523 |
-| FPL `ep_next` | 1,1428 | 2,1862 | +0,0652 | 1,1291 | 2,3128 | +0,0374 |
+| Formbaseret FPL-reference (`ep_next`) | 1,1428 | 2,1862 | +0,0652 | 1,1291 | 2,3128 | +0,0374 |
 
 MM-start gav Brier 0,09040 og log-loss 0,28572. Deltagelse gav 0,08052 og 0,29902. Ved tærsklerne 60 og 90 minutter var Brier 0,09859 og 0,09216. Der var 80 numeriske randafvigelser i deltagelsessandsynlighederne inden for 1e−12 af den gyldige grænse. Scoringen afrundede disse til 0 eller 1 og klippede log-loss til [1e−12, 1−1e−12]. Arkivet er uændret.
 
