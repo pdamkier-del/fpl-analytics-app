@@ -31,6 +31,7 @@ class PlannerConfig:
     # permanent squad scores zero in that GW, makes no permanent transfers,
     # and carries bank/FT state through unchanged.
     free_hit_gw: int | None = None
+    first_transfer_count: int | None = None
 
 
 @dataclass
@@ -551,6 +552,8 @@ def plan_transfer_path(
     """
     if not valid_squad(meta, state.squad):
         raise ValueError("planner requires a valid 15-player starting squad")
+    if config.first_transfer_count is not None and not 0 <= config.first_transfer_count <= min(5, config.max_transfers_per_week):
+        raise ValueError("Invalid required first transfer count")
 
     available = set(int(gw) for gw in origin.gw.unique())
     horizon_gws = [
@@ -596,6 +599,8 @@ def plan_transfer_path(
             # permanent TS state is not allowed to buy/sell anyone in this step.
             # Before/after the bridge, ordinary 0-5 transfer search is unchanged.
             search_count = 0 if is_fh_bridge else max_count
+            if depth == 0 and config.first_transfer_count is not None and not is_fh_bridge:
+                search_count = config.first_transfer_count
             if is_fh_bridge:
                 pass
             elif str(config.candidate_backend) == "fast_local":
@@ -631,6 +636,8 @@ def plan_transfer_path(
 
                 after, outgoing, incoming = _apply_selected_squad(node.state, selected, meta, prices)
                 transfers = len(incoming)
+                if depth == 0 and config.first_transfer_count is not None and transfers != config.first_transfer_count:
+                    continue
                 if is_fh_bridge:
                     if transfers != 0:
                         raise RuntimeError("FH bridge produced permanent transfers")

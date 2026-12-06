@@ -106,11 +106,20 @@ def _sample_calibrated_saves(rng:Any,lam:float,tilts:tuple[float,float,float,flo
     arr/=s
     return int(rng.choice(len(arr),p=arr))
 
-def simulate_match(inp:MatchSimInput,rng:Any)->dict[str,PlayerSimResult]:
+def simulate_match(inp:MatchSimInput,rng:Any,*, minute_intervals:dict[str,tuple[int,int]]|None=None)->dict[str,PlayerSimResult]:
     if inp.lambda_home_goals<0 or inp.lambda_away_goals<0: raise ValueError("goal means must be non-negative")
     ps=list(inp.players); out={p.player_id:PlayerSimResult() for p in ps}; intervals={}
+    if minute_intervals is not None and set(minute_intervals) != set(out):
+        raise ValueError("Provided minute intervals must cover the exact roster")
     for p in ps:
-        m,a,b=_sample_minutes(rng,p); out[p.player_id].minutes=m; out[p.player_id].started=int(m>0 and a==0); intervals[p.player_id]=(a,b)
+        if minute_intervals is None:
+            m,a,b=_sample_minutes(rng,p)
+        else:
+            a,b=minute_intervals[p.player_id]
+            if not 0 <= a <= b <= 90:
+                raise ValueError("Minute interval is out of bounds")
+            m=b-a
+        out[p.player_id].minutes=m; out[p.player_id].started=int(m>0 and a==0); intervals[p.player_id]=(a,b)
 
     # Shared penalty process. Expected scored-penalty mass is removed from the
     # ordinary team-goal Poisson before explicit penalties are simulated, so
