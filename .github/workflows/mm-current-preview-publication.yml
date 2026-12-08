@@ -330,6 +330,8 @@ jobs:
         with:
           path: .mm-preview-site
           name: mm-current-preview-pages-${{ github.run_id }}
+          # Keep a bounded recovery window for verified Pages overlays.
+          retention-days: 7
       - uses: actions/deploy-pages@v4
         if: ${{ github.event_name != 'pull_request' }}
         with:
