@@ -43,7 +43,8 @@ jobs:
           from pathlib import Path
           from fpl_only.plan import run
           from scripts.run_live_locked_ts import project
-          from fpl_xpts.season_replay import ReplayState, OwnedPlayer, valid_squad, clone_state
+          from fpl_xpts.season_replay import ReplayState, OwnedPlayer, valid_squad
+          from fpl_xpts.transfer_planner import clone_state
           f = json.loads(Path('/tmp/fpl-forecast.json').read_text())
           meta, origin = project(f)
           eligible = {p['id'] for p in f['players'] if p['can_transact']}
