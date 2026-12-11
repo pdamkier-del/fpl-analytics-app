@@ -9,7 +9,7 @@ permissions:
 jobs:
   diagnostic:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       PYTHONPATH: src:scripts:.
     steps:
@@ -34,4 +34,55 @@ jobs:
           assert all(len(p['weeks']) == 6 for p in f['players'])
           assert all(math.isfinite(w['xpts']) and math.isfinite(w['xmins']) and len(w['scenarios']['points']) == f['draws'] for p in f['players'] for w in p['weeks'])
           print(json.dumps({k:f[k] for k in ('model','data_asof','origin_deadline','gws','draws','history_through','individual_non_pl_workload','locked_model_active')} | {'players': len(f['players']), 'scope':'experimental diagnostic only; not approved for decision or publication', 'manager_data':False},allow_nan=False))
+          PY
+
+      - name: Validate TS and FH/BB timing on synthetic state only
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from fpl_only.plan import run
+          from scripts.run_live_locked_ts import project
+          from fpl_xpts.season_replay import ReplayState, OwnedPlayer, valid_squad, clone_state
+          f = json.loads(Path('/tmp/fpl-forecast.json').read_text())
+          meta, origin = project(f)
+          eligible = {p['id'] for p in f['players'] if p['can_transact']}
+          pool = meta[meta.id.isin(eligible)].sort_values(['price_tenths','id'])
+          selected = []
+          counts = {}
+          prices = meta.set_index('id').price_tenths.to_dict()
+          for position, count in [('GKP',2),('DEF',5),('MID',5),('FWD',3)]:
+              added = 0
+              for p in pool[pool.position.eq(position)].itertuples():
+                  if counts.get(p.team,0)>=3: continue
+                  selected.append(int(p.id))
+                  counts[p.team] = counts.get(p.team,0)+1
+                  added += 1
+                  if added == count: break
+              assert added == count
+          bank = 1000-sum(int(prices[i]) for i in selected)
+          assert bank >= 0 and valid_squad(meta,selected)
+          state = ReplayState({i:OwnedPlayer(i,int(prices[i])) for i in selected},bank,3)
+          all_strategies = []
+          for fh in [None,15,16,17,18,19]:
+              print('Synthetic FH arm:',fh,flush=True)
+              plan = run(f,clone_state(state),None,.6,fh)
+              assert len(plan['rows'])==6
+              if fh is not None:
+                  bridge = next(r for r in plan['rows'] if r['gw']==fh)
+                  assert bridge['transfers']==0 and bridge['official_hit_points']==0
+                  assert bridge['bank_before']==bridge['bank_after']
+                  assert bridge['free_transfers_before']==bridge['free_transfers_after']
+                  assert len(set(bridge['fh']['xi'])|set(bridge['fh']['bench']))==15
+                  assert valid_squad(meta,set(bridge['fh']['xi'])|set(bridge['fh']['bench']))
+              for bb in [None]+[g for g in range(15,20) if g!=fh]:
+                  value=0.
+                  for i,r in enumerate(plan['rows']):
+                      score=r['fh']['score'] if r['gw']==fh else r['score']
+                      if r['gw']==bb: score += r['bb_gain']
+                      value += .6**i*score-r['official_hit_points']
+                  assert math.isfinite(value)
+                  all_strategies.append((fh,bb,value))
+          assert len(all_strategies)==31
+          print(json.dumps({'status':'PASS','scope':'synthetic technical diagnostic, not personal recommendations','fh_paths':6,'strategies':31,'bb_independently_optimized':False,'manager_data':False}),flush=True)
           PY
