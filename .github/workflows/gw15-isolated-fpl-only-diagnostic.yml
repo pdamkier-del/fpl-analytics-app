@@ -1,0 +1,37 @@
+name: GW15 isolated FPL-only diagnostic
+on:
+  push:
+    branches: [audit/gw15-fpl-only-20261211]
+    paths: ['.github/workflows/gw15-isolated-fpl-only-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src:scripts:.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy pandas scipy pytest requests
+      - run: python -m pytest -q fpl_only/test_contract.py tests/test_run_live_vfinal_joint_simulation.py tests/test_live_locked_ts_bridge.py
+      - name: Capture current official FPL data and run existing experimental MM/PM
+        run: |
+          python -m fpl_only.capture --out /tmp/fpl-capture
+          python -m fpl_only.forecast --bootstrap /tmp/fpl-capture/bootstrap.json --fixtures /tmp/fpl-capture/fixtures.json --round-dir /tmp/fpl-capture/pl --cutoff "$(cat /tmp/fpl-capture/cutoff.txt)" --out /tmp/fpl-forecast.json --draws 200
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          f = json.loads(Path('/tmp/fpl-forecast.json').read_text())
+          assert f['gws'] == list(range(15,21)), f['gws']
+          assert not f['locked_model_active']
+          assert all(len(p['weeks']) == 6 for p in f['players'])
+          assert all(math.isfinite(w['xpts']) and math.isfinite(w['xmins']) and len(w['scenarios']['points']) == f['draws'] for p in f['players'] for w in p['weeks'])
+          print(json.dumps({k:f[k] for k in ('model','data_asof','origin_deadline','gws','draws','history_through','individual_non_pl_workload','locked_model_active')} | {'players': len(f['players']), 'scope':'experimental diagnostic only; not approved for decision or publication', 'manager_data':False},allow_nan=False))
+          PY
