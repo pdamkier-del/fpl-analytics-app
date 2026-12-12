@@ -106,5 +106,4 @@ def run():
         results.append(row)
     print(json.dumps({'python':platform.python_version(),'numpy':np.__version__,'platform':platform.platform(),'source_sha256':hashlib.sha256(open(__file__,'rb').read()).hexdigest(),'integer_xi_comparisons':comparisons,'integer_max_diff':maxdiff,'float_xi_comparisons':100,'float_max_diff':floatdiff,'results':results,'assertions':'passed'},indent=2))
 
-
 if __name__=='__main__': run()
