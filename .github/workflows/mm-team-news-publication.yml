@@ -10,6 +10,6 @@ permissions:
   id-token: write
 jobs:
   news:
-    uses: pdamkier-del/fpl-analytics-app/.github/workflows/mm-team-news.yml@9c5095e7802af7414b51b3c81578b71000dbd025
+    uses: ./.github/workflows/mm-team-news.yml
     with:
       source_ref: 9c5095e7802af7414b51b3c81578b71000dbd025
