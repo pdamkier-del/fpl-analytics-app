@@ -10,6 +10,7 @@
 Preserve current MM/PM/TS behavior and locked parameters unless explicitly asked. Verify actual model versions, data timestamps, forecast archives and live app routes from code. Prevent temporal leakage; use chronological validation, regression tests and baseline comparisons. Never commit private user data or runtime artifacts.
 
 ## Standing development principle: composable model operators
+- Read [MODEL_LAB_MASTERPLAN.md](MODEL_LAB_MASTERPLAN.md) for the phased development roadmap. It is a provisional plan, not authorization for a wholesale rewrite or simultaneous implementation.
 - User-approved direction (2026-11-28): continue research throughout the season using modular, versioned operators rather than rewriting the production pipeline. Production, frozen prospective observation and experimental Model Lab are separate execution tracks.
 - Reuse existing model interfaces and research registry (PR44, PR45, C1, PR66) before introducing new abstractions. First wrap the current MM B, PM vFinal, TS v3 and TS v4.1 without numerical changes; verify identical baseline outputs on original archived inputs and shared draws.
 - Declare each operator's typed input/output schema, version, configuration, source revision, dependencies, units, player/fixture identity, information cutoff, RNG/scenario semantics, and failure behavior. Preserve joint PM scenarios; never replace them with independent marginals silently. Reject incompatible compositions.
