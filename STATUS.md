@@ -2,6 +2,13 @@
 
 Updated 2026-11-28. Archive and workflow receipts use UTC.
 
+
+## 2026-12-19 — isolated source audit (fpl-D17; no release)
+
+[Technical evidence](docs/checkpoints/2026-12-19-free-source-fallback-audit.md) records the current FotMob 403/TURNSTILE block, the verified 120-vs-150 PL archive gap, limitations of free alternatives, and the reuse of the existing isolated FPL-only composition. Three existing contract tests, 78 unchanged source-blob checks, five chronological cases and 64 private-policy constraint checks passed. Narrow Monte Carlo checks do not certify the fallback: availability marginals, goalkeeper goal priors, future suspensions, incomplete workload/BPS and sensitivity to actual defensive goals versus xGC remain review findings. Provider terms/permission are an explicit gate for future automated ingestion.
+
+The global Codex hold, existing task owners/reservations, locked numerical reference, runtime, workflows and release gates are unchanged. No manager payloads or decisions are in this repository. No merge or deployment occurred. Earlier operational observations below retain their original dates; they are not newly verified live-state claims.
+
 ## Active versions
 
 | Scope | Revision and evidence |
