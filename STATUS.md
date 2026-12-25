@@ -3,6 +3,10 @@
 Updated 2026-11-28. Archive and workflow receipts use UTC.
 
 
+## 2026-12-25 — D18 conditional archive diagnostic; current-data gate unresolved
+
+[Technical evidence](docs/checkpoints/2026-12-25-gw17-source-audit.md) records public documentation HTTP200 checks for Premierlytics/BigBalls, remaining rights/authentication/field-coverage gates and 3 passing existing contract tests. No operational provider match/GW/six-GW test passed and no adapter was implemented. A local stale-input six-GW diagnostic took 3847 seconds and **failed the 30-minute resource gate**; no completed TS policy comparison or independent confirmation is claimed. Private interim outputs remain local. The unverified search derivative is quarantined because it retains full-sample start/cameo summaries. FPL automated extraction was not restarted. D02/D03/D10 acceptance, current-data analysis and release remain unresolved. The original hold, owners, model parameters and production remain unchanged; no account, expense, deployment or merge.
+
 ## 2026-12-19 — isolated source audit (fpl-D17; no release)
 
 [Technical evidence](docs/checkpoints/2026-12-19-free-source-fallback-audit.md) records the current FotMob 403/TURNSTILE block, the verified 120-vs-150 PL archive gap, limitations of free alternatives, and the reuse of the existing isolated FPL-only composition. Three existing contract tests, 78 unchanged source-blob checks, five chronological cases and 64 private-policy constraint checks passed. Narrow Monte Carlo checks do not certify the fallback: availability marginals, goalkeeper goal priors, future suspensions, incomplete workload/BPS and sensitivity to actual defensive goals versus xGC remain review findings. Provider terms/permission are an explicit gate for future automated ingestion.
