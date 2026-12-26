@@ -183,19 +183,60 @@ def load_origin(root, manifest):
     return snapshot, fixtures, targets, horizon, rows
 
 
-def export(root, module, draws=DRAWS):
+def minimal(module, **payload):
+    return json.loads(subprocess.run(
+        ["node", "--disable-wasm-trap-handler", "--max-old-space-size=1100", Path(__file__).with_name("minimal.cjs"), module],
+        input=json.dumps(payload, allow_nan=False), text=True,
+        stdout=subprocess.PIPE, check=True, timeout=300
+    ).stdout)
+
+
+def freeze_fit(root, module, output):
+    """One-time development step. The review pin lives outside each origin."""
+    verify_sources()
+    manifest = read(root/"manifest.json")
+    *_, history = load_origin(root, manifest)
+    freeze = utc(manifest["freeze"]).timestamp()*1000
+    rows = [row for row in history if row["known"] < freeze]
+    frozen = minimal(module, mode="freeze", rows=rows, freeze=freeze)
+    artifact = dict(schema="fpl.model-lab.d10.fit/1", season=SEASON,
+                    kind=manifest["kind"], freeze=manifest["freeze"], source=MM_SOURCE,
+                    training=rows, training_sha256=fingerprint(rows),
+                    frozen=frozen, calibration_sha256=fingerprint(frozen))
+    encoded = json.dumps(artifact, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+    with output.open("xb") as out:
+        out.write(encoded)
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def checked_fit(path, pin, manifest):
+    encoded = path.read_bytes()
+    require(hashlib.sha256(encoded).hexdigest() == pin, "Frozen fit pin mismatch")
+    artifact = json.loads(encoded)
+    require(artifact["schema"] == "fpl.model-lab.d10.fit/1" and artifact["source"] == MM_SOURCE
+            and all(artifact[k] == manifest[k] for k in ("season", "kind", "freeze"))
+            and artifact["training_sha256"] == fingerprint(artifact["training"])
+            and artifact["calibration_sha256"] == fingerprint(artifact["frozen"])
+            and all(row["known"] < utc(manifest["freeze"]).timestamp()*1000
+                    for row in artifact["training"]), "Incompatible frozen fit")
+    return artifact
+
+
+def export(root, module, draws=DRAWS, *, fit_path, fit_pin):
     verify_sources()
     manifest = read(root/"manifest.json")
     require(draws == DRAWS or manifest["kind"] == "synthetic" and 0 < draws < DRAWS,
             "Reduced draws only for synthetic checks")
     snapshot, fixtures, targets, horizon, rows = load_origin(root, manifest)
     cutoff, origin = manifest["cutoff"], manifest["origin"]
-    payload = dict(rows=rows, freeze=utc(manifest["freeze"]).timestamp()*1000,
-                   cutoff=utc(cutoff).timestamp()*1000)
-    mm = json.loads(subprocess.run(
-        ["node", Path(__file__).with_name("minimal.cjs"), module],
-        input=json.dumps(payload), text=True, stdout=subprocess.PIPE, check=True, timeout=300
-    ).stdout)
+    artifact = checked_fit(fit_path, fit_pin, manifest)
+    frozen = artifact["frozen"]
+    forecasts = minimal(module, mode="predict", rows=rows, frozen=frozen,
+                        freeze=utc(manifest["freeze"]).timestamp()*1000,
+                        cutoff=utc(cutoff).timestamp()*1000)
+    mm = dict(fit=frozen["fit"], forecasts=forecasts, fit_sha256=fit_pin,
+              training_sha256=artifact["training_sha256"],
+              calibration_sha256=artifact["calibration_sha256"])
     squads = defaultdict(list)
     for p in snapshot["elements"]:
         if p["status"] not in {"u", "n"}:
@@ -231,9 +272,15 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("minimal", type=Path)
     parser.add_argument("output", type=Path)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--freeze-fit", action="store_true")
+    modes.add_argument("--fit", nargs=2, metavar=("ARTIFACT", "REVIEWED_SHA256"))
     args = parser.parse_args()
     signal.alarm(1800)
-    result = export(args.root, args.minimal)
+    if args.freeze_fit:
+        print(freeze_fit(args.root, args.minimal, args.output))
+        raise SystemExit
+    result = export(args.root, args.minimal, fit_path=Path(args.fit[0]), fit_pin=args.fit[1])
     encoded = json.dumps(result, allow_nan=False, separators=(",", ":")).encode()
     require(len(encoded) <= 250*1024**2, "Output size gate")
     with args.output.open("xb") as out:

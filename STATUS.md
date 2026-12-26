@@ -19,31 +19,50 @@ fpl_only aef5696f7e976bb849cba86a9831d7665bad254d.
 
 ## Offline reproduction (Linux, Python 3.12.14, Node v24.19.0)
 
-Run from repository root with PR91 commit available locally. Only synthetic files
-are generated here. Keep outputs local and outside version control.
+Run from repository root with PR91 commit available locally. Forecasts use only synthetic inputs. Cohort checks use local archives. Keep outputs local and outside version control.
 
 ```sh
 set -e
-export PYTHONPATH=src:scripts:.
+export PYTHONPATH=src:scripts:. OPENBLAS_NUM_THREADS=1
+ulimit -v 2097152
 tmp=$(mktemp -d)
 git archive 235593cd7ac62da28276919753f80004b6f89831 model_lab/site/{minimal-mm.js,mm-generator.js,test_data_lab.cjs} | tar -x -C "$tmp"
 export D10_MINIMAL_MM="$tmp/model_lab/site/minimal-mm.js"
-(cd "$tmp" && node model_lab/site/test_data_lab.cjs --math-only)
+(cd "$tmp" && node --disable-wasm-trap-handler model_lab/site/test_data_lab.cjs --math-only)
 timeout 1800 python -m pytest -q model_lab/d10 fpl_only/test_contract.py tests/test_run_live_vfinal_joint_simulation.py tests/test_live_locked_ts_bridge.py
 python -c 'import sys,pathlib; from model_lab.d10.test_contract_d10 import synthetic; synthetic(pathlib.Path(sys.argv[1]))' "$tmp"
-timeout 1800 python -m model_lab.d10.contract "$tmp" "$D10_MINIMAL_MM" "$tmp/result.json"
+timeout 1800 python -m model_lab.d10.check_cohorts "$D10_MINIMAL_MM"
+pin=$(timeout 1800 python -m model_lab.d10.contract "$tmp" "$D10_MINIMAL_MM" "$tmp/fit.json" --freeze-fit)
+timeout 1800 python -m model_lab.d10.contract "$tmp" "$D10_MINIMAL_MM" "$tmp/result.json" --fit "$tmp/fit.json" "$pin"
 sha256sum "$tmp/result.json"
 git diff --exit-code 7830caee56a48940a5c92b2132be9edde9eaf611 -- src scripts fpl_only
 ```
 
-29 passed (13 adapter, 16 existing), 3.12 s. PR91 math-only passed exact weights,
-leakage, aligned scoring, reproducibility, censoring and team constraints.
-Two synthetic CLI exports with 28 players, three fixtures including a double,
-400 draws each, 84 expected rows, 858848 bytes, SHA-256
-ccbd1a5333dfed0f65b2e99b272250da2a9d9162a01b76e88badb77af79f4b38.
-Last run 2.383 s wall, 2.704 s CPU, max RSS 87308 KiB (Linux RUSAGE_CHILDREN,
-individual high-water mark, no simultaneous process sum). No result cache.
-These are smoke checks only. PR93's 3847.085 s run still fails the resource gate.
+## QA rework after 53bce4a · PARTIAL
+
+30 passed (14 adapter, 16 existing), 4.59 s. PR91 math-only passed. The separate
+freeze step wrote synthetic fit SHA-256
+e57074a4d0c92de52177e289f0847ca6134bd0db93472b701c9b834a018df2fc.
+Two CLI exports (28 synthetic players, three fixtures, 400 draws each, 84 keys)
+took 2.212 and 2.444 s, yielding identical 864429-byte files, SHA-256
+e4b903240cb5ad73c1f2a8f08a38c6538126437030520a62ed1c1e75af5ccd6e.
+
+Replayed PR91 offline with the original evaluator and the D10 fit bridge.
+The checksum-verified Core database and app/model-lab/archive projection
+reproduce all published primary test counts and A–D RMSE to table precision.
+The adapter check took 16.595 s, maximum reported RSS 243616 KiB per process.
+Each job used a 2 GiB per-process address-space limit. No result cache.
+No optional role/news extensions, rolling windows or prospective inference.
+PR91 uses season-scoped UUIDs and proxy times here. Keep these rows separate
+from the official-ID prediction track. The replay creates temporary local files.
+
+| Season | Input | Test | A | B | C | D |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022/23 | 26505 | 12020 | 26.05 | 24.57 | 23.62 | 23.94 |
+| 2023/24 | 29725 | 12777 | 23.25 | 22.16 | 21.66 | 21.88 |
+| 2024/25 | 27283 | 11590 | 25.70 | 24.28 | 23.13 | 23.18 |
+| 2025/26 | 29747 | 12346 | 24.43 | 23.74 | 22.61 | 22.60 |
+| 2026/27 | 7506 | 2949 | 24.80 | 23.77 | 23.42 | 23.92 |
 
 ## Contract and review boundaries
 
@@ -68,15 +87,29 @@ These are smoke checks only. PR93's 3847.085 s run still fails the resource gate
   no enforcement of three substitution windows, no individual non-PL workload.
   Penalty rates default to zero, so no explicit penalty miss/save forecast.
   BPS and bonus are approximate. No change to those assumptions.
-* minimal.cjs uses PR91 evaluate on history known strictly before the fit freeze,
-  then prediction with A–D fitted parameters on one origin history for all leads.
-  D ages from the latest observed kickoff. Reuse identical frozen fit inputs
-  across origins. The report includes PR91 calibration diagnostics. Target
-  distributions are raw minute PMFs, without calibrated target start probabilities
-  or a joint PM stream. Compare on matched outcomes only. No common RNG claim.
-* Open for independent QA. No eligible original pilot bundle or PR91 recorded
-  cohort supplied in these checkouts. Historical parity, capture provenance,
-  cross-origin freeze continuity, prospective coverage, 2000-draw sensitivity,
-  full resource benchmark including chip-free TS, and release gates remain open.
-  Do not use as a current forecast. D11, D12, D16, P05 and the advanced trial
-  remain separate. Review exact branch head and rerun above before any decision.
+* Freeze exactly once on the development capture. The write-exclusive fit file
+  binds pre-freeze rows, their hash, PR91 revision, ranges, parameters, training
+  population, start bins and shrinkage. Retain its independently reviewed SHA-256
+  outside origin manifests. Only the synthetic example derives it on the fly.
+  Every prediction requires that same external pin. Substituting both file and
+  trusted pin would be a new experiment and is outside this contract.
+  Origin prediction never calls evaluate. The QA revision of GW10 known time to
+  freeze + 1 hour keeps 260 selected rows. Subsequent minute revisions and GW12
+  change A predictions 60 → 45 → 75 with identical frozen fit and calibration.
+  The test also replays the archived rows and rejects a changed fit.
+* minimal.cjs checks PR91 source bytes before exposing private training and
+  probability helpers and the original calibrated expression in memory.
+  D ages from the latest observed kickoff. Per-arm p.start, p.play and p.sixty
+  use frozen calibration on each origin PMF. All 12 synthetic Brier scores
+  reproduce native PR91 test scores within 1e-14. No joint PM stream for A–D.
+* BLOCKED for F historical parity. fpl_only/validation.json contains aggregates.
+  Local project, scratch and shared archive searches did not locate the 2026/27
+  pl/gw1.json through gw14.json set, the original GW12 and GW13
+  official-bootstrap.json.gz and official-fixtures.json.gz pairs with manifests
+  for cases 12→12, 13→13 and 13→14, or a verified matching GW14 advanced
+  mm.json.gz and manifest for the paired check in fpl_only/validate.py.
+  Core and published minute projections cannot replace those original snapshots.
+  No new collection. Full six-GW chip-free TS benchmark and 2000-draw sensitivity
+  remain unverified. PR93's 3847.085 s run still fails the resource gate.
+  No current forecast or promotion. Keep D11, D12, D16 and P05 closed pending
+  their separate decisions. Independent review required on the new exact head.
