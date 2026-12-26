@@ -112,4 +112,23 @@ from the official-ID prediction track. The replay creates temporary local files.
   No new collection. Full six-GW chip-free TS benchmark and 2000-draw sensitivity
   remain unverified. PR93's 3847.085 s run still fails the resource gate.
   No current forecast or promotion. Keep D11, D12, D16 and P05 closed pending
-  their separate decisions. Independent review required on the new exact head.
+  their separate decisions. Independent review is recorded below.
+
+## Independent QA closure · 2026-12-26 · BLOCKED
+
+Dot accepted the isolated fit and calibration fix on PR94 revision
+15fe9c5a408494a97c09f5a59b941161b3040a21. Independent results were 30 Python
+passes in 4.84 s (one plugin deprecation warning), PR91 math-only PASS and
+all five published cohort counts and RMSE rows reproduced under a 2 GiB
+per-process cap (244972 KiB peak reported). This checkpoint changes documentation only.
+
+Dot located release manifest metadata for
+[GW12](https://github.com/pdamkier-del/fpl-analytics-app/releases/tag/fpl-forecast-2026-27-gw12-9e03db632b5297c24238e55002baa9992156f9006e510993adc6d501552f2a41)
+at 2026-11-23T13:19:06.692127Z and
+[GW13](https://github.com/pdamkier-del/fpl-analytics-app/releases/tag/fpl-forecast-2026-27-gw13-0b3f799bfb1eda89b0b18f49bf22507de4572200b562ce2bd2b23e06cdf85598)
+at 2026-11-30T21:46:21.998838Z. Both match validation.json and list bootstrap
+and fixture hashes. Package bytes remain unverified. Neither supplies the
+original pl/gw1.json through pl/gw14.json history. The original GW14 advanced
+comparator and matching manifest also remain unverified. Original F parity
+and the full six-GW chip-free TS benchmark within 30 min and 2 GiB remain
+blocked. No further retrieval, simulation or release action at closure.
