@@ -132,3 +132,58 @@ original pl/gw1.json through pl/gw14.json history. The original GW14 advanced
 comparator and matching manifest also remain unverified. Original F parity
 and the full six-GW chip-free TS benchmark within 30 min and 2 GiB remain
 blocked. No further retrieval, simulation or release action at closure.
+
+## A04 short synthetic checkpoint · 2026-12-27 UTC
+
+Session dot-fpl-A04-audit-20261227T1324Z. Pending independent Dot QA. Full acceptance unchanged.
+PR94 base 92375597c0489ff89c1d0d8aa9b6460f2c226c56 (STATUS only over code 15fe9c5a408494a97c09f5a59b941161b3040a21).
+Linux, Python 3.12.16, NumPy 2.3.5. Selected source blobs matched the Git tree. pytest unavailable, so extract only the existing synthetic helper. Replay from that base:
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=src timeout -k 1 119 prlimit --as=2147483648 python3 -B - <<'EOF'
+from pathlib import Path
+from datetime import datetime,timedelta,timezone
+import tempfile,json,os,time,resource,cProfile,pstats
+from model_lab.d10 import contract as lab
+lab.verify_sources()
+src=Path('model_lab/d10/test_contract_d10.py').read_text()
+exec(src[src.index('def synthetic'):src.index('def test_joint_parity')])
+with tempfile.TemporaryDirectory() as d:
+    root=Path(d)
+    m=synthetic(root)
+    s,f,t,_,_=lab.load_origin(root,m)
+    args=(s,f,root/'pl',m['cutoff'],11,range(11,13),8,10)
+    print([x['id'] for x in t if x['event'] in args[5]],lab.fingerprint(m))
+    for i in range(3):
+        pr=cProfile.Profile()
+        w,c=time.perf_counter(),time.process_time()
+        if i==2: pr.enable()
+        y=lab.F.build(*args)
+        if i==2: pr.disable()
+        print(i,time.perf_counter()-w,time.process_time()-c,resource.getrusage(0).ru_maxrss,lab.fingerprint(y))
+        if i: assert y==first
+        else: first=y
+    pstats.Stats(pr).strip_dirs().sort_stats('cumulative').print_stats(12)
+EOF
+```
+
+GW11–12, eight draws per match, fixture IDs 11, 12, 50. NumPy default_rng seed 20261206 + fixture ID.
+Manifest fingerprint 142f26d47efea0b10754893f69de62cdf2744b04769fa88ca0b797efff836553.
+All three full weekly outputs compared equal, SHA-256 via lab.fingerprint
+977fe9ea88ede2872f80caf15bc85ec22542cf75629992d26a12e68ca939cbd7.
+
+| F.build call | wall ms | process CPU ms | process peak RSS KiB |
+|---|---:|---:|---:|
+| first |29.494|29.338|80968|
+| repeat |26.338|26.342|81096|
+| cProfile |41.707|41.704|81352|
+
+Imports and fixture preparation precede timing. RSS is cumulative high water. Single samples cannot establish a warm speedup.
+cProfile counted 74,283 calls. Within build (41 ms cumulative), simulate_match took 20 ms across 24 calls and choose_intervals 11 ms across 48 calls. Two hypotheses for later testing:
+
+* Interval selection rebuilds IDs, positions and valid indices. Prepare these once per unchanged ordered squad and parameters. Compare every interval and RNG state after each draw including substitutions, tied ranks and zero start probabilities.
+* Inside simulation, BPSComponents.__post_init__ took 5 ms cumulative across 580 calls including 20,300 generator calls. Test replacing repeated list construction with ordered field checks retaining integer conversion and all validation. Compare errors for invalid counts and saves, bonus ties and each player's draw-level points.
+
+Times overlap. Require identical source/version records for unchanged dependencies, explicit candidate revision, unchanged seeds, exact scenario and weekly equality plus the baseline hash before comparing timings. No optimization applied.
+
+PR93 at 2d4b0cea8e728276b1767b5af81a7bce7b2e5be8 recorded 3847.085 s for a conditional six-week diagnostic with archive through GW15 and 2400 draws per match. The 30-minute gate failed and peak memory remains unknown. This microprofile cannot attribute that runtime or certify the 2 GiB gate. No hosted, manager, chip, end-to-end D10 export, full horizon, queue, retry, service timeout or cost validation. No release decision.
